@@ -4,7 +4,7 @@ How a word list becomes a playable lesson. All generation happens in `scripts/`
 at authoring time; the app only plays back static assets.
 
 > Status: **planned**. Open decisions (TTS engine, voices, pause tuning) are
-> tracked as ADRs in [decisions/](decisions/) once settled.
+> tracked as ADRs in [adr/](adr/) once settled.
 
 ## Pipeline overview
 

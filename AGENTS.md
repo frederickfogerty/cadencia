@@ -35,7 +35,7 @@ Product spec: [docs/PROJECT.md](docs/PROJECT.md).
 - Any UI/styling work → [DESIGN.md](../DESIGN.md) + `src/app/globals.css` first
 - Lesson generation, TTS, word lists → [docs/AUDIO-PIPELINE.md](docs/AUDIO-PIPELINE.md)
 - Product intent, lesson format, roadmap → [docs/PROJECT.md](docs/PROJECT.md)
-- Settling an architectural decision → record an ADR in `docs/decisions/`
+- Settling an architectural decision → record an ADR in `docs/adr/`
 
 ## Git
 
