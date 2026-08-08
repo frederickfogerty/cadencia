@@ -310,13 +310,13 @@ def run_elevenlabs(base: Path) -> None:
     en_map = {en: words_dir / f"en--{en}.mp3" for _, en, _ in WORDS}
     stitch_lesson(es_map, en_map, words_dir / "instruction.mp3",
                   base / "lesson-stitched.mp3")
-    # Single-call multi-voice dialogue (no exact break control on v3)
+    # Single-call multi-voice dialogue (eleven_v3; no exact break control)
     inputs = [{"text": INSTRUCTION, "voice_id": EL_EN_VOICE}]
     for es, en, _ in WORDS:
         inputs += [{"text": es + " ...", "voice_id": EL_ES_VOICE},
                    {"text": en + " ...", "voice_id": EL_EN_VOICE}]
     (base / "lesson-single-dialogue.mp3").write_bytes(
-        el_post("/v1/text-to-dialogue", {"inputs": inputs, "model_id": EL_MODEL}))
+        el_post("/v1/text-to-dialogue", {"inputs": inputs, "model_id": "eleven_v3"}))
 
 # --- main --------------------------------------------------------------------
 
