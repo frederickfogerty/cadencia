@@ -37,6 +37,15 @@ Product spec: [docs/PROJECT.md](docs/PROJECT.md).
 - Product intent, lesson format, roadmap → [docs/PROJECT.md](docs/PROJECT.md)
 - Settling an architectural decision → record an ADR in `docs/adr/`
 
+## Subagents
+
+Implementation is delegated to worker subagents (pi subagent extension):
+
+- **Frontend** (components, styling, `globals.css`, views) → `k3-worker` only
+- **Everything else** (scripts, data, audio pipeline, tooling) → `deepseek-worker`
+
+Definitions live in `.pi/agents/` (symlinked to `~/.pi/agent/agents/`).
+
 ## Git
 
 Commit as you go — each logical change gets its own commit.
