@@ -3,16 +3,11 @@
 How a word list becomes a playable lesson. All generation happens in `scripts/`
 at authoring time; the app only plays back static assets.
 
-> Status: **bake-off in progress**. Engine selection is empirical: candidate
-> engines generate comparable clips via `scripts/tts-bakeoff/`, and the pick is
-> made by ear. Settled decisions and the final engine are recorded as ADRs in
-> [adr/](adr/).
->
-> Settled so far: no TTS provider abstraction (YAGNI — a swap is a small
-> rewrite if it ever happens). Under test: **single-generation** (whole lesson
-> in one call, needs one engine good at both languages + exact pause support)
-> vs **per-word stitch** (per-word clips + computed silences, allows
-> best-of-breed engine per language and exact timing).
+> Status: **engine settled** — edge-tts, per [adr/0002](adr/0002-tts-edge-voice-bank-stitch.md):
+> per-word stitch architecture, `en-GB-RyanNeural` narrator, rotating
+> 10-voice Spanish bank (CU/MX/CO/ES/PR × 2 genders). Selection was empirical
+> via `scripts/tts-bakeoff/`. Pause/rate constants are tuned by ear on real
+> lessons.
 
 ## Pipeline overview
 
@@ -48,6 +43,9 @@ asset must be regenerable from source data.
 
 ## Voices
 
-One Spanish voice and one English voice, fixed per generated corpus so a lesson
-sounds coherent. Spanish voice choice (region) is an open decision — Cuban
-salsa is the target domain.
+One fixed English narrator (`en-GB-RyanNeural`) and a rotating Spanish voice
+bank (see [adr/0002](adr/0002-tts-edge-voice-bank-stitch.md)): each Spanish
+word occurrence draws a random bank voice, so a lesson sounds like the real
+world — many speakers, Caribbean-weighted. Spanish is synthesized at −10%
+rate; the narrator at native rate. Clips are cached per (text, voice, rate)
+and reused across lessons.

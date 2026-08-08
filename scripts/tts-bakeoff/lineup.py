@@ -14,18 +14,18 @@ from bakeoff import EN_RATE, ES_RATE, WORDS, concat_encode, edge_synth, silence,
 OUT = Path(__file__).parent / "output" / "lineup"
 ANNOUNCER = "en-GB-RyanNeural"
 
-# (voice, spoken label) — shortlists only, full menu is in the README
+# (voice, spoken label) — the settled Spanish voice bank + EN shortlist
 SPANISH = [
     ("es-CU-BelkysNeural", "Belkys. Cuban."),
     ("es-CU-ManuelNeural", "Manuel. Cuban."),
-    ("es-PR-KarinaNeural", "Karina. Puerto Rican."),
-    ("es-PR-VictorNeural", "Victor. Puerto Rican."),
-    ("es-DO-RamonaNeural", "Ramona. Dominican."),
-    ("es-DO-EmilioNeural", "Emilio. Dominican."),
     ("es-MX-DaliaNeural", "Dalia. Mexican."),
     ("es-MX-JorgeNeural", "Jorge. Mexican."),
-    ("es-US-PalomaNeural", "Paloma. U S Hispanic."),
-    ("es-US-AlonsoNeural", "Alonso. U S Hispanic."),
+    ("es-CO-SalomeNeural", "Salome. Colombian."),
+    ("es-CO-GonzaloNeural", "Gonzalo. Colombian."),
+    ("es-ES-ElviraNeural", "Elvira. Spanish."),
+    ("es-ES-AlvaroNeural", "Alvaro. Spanish."),
+    ("es-PR-KarinaNeural", "Karina. Puerto Rican."),
+    ("es-PR-VictorNeural", "Victor. Puerto Rican."),
 ]
 ENGLISH = [
     ("en-GB-RyanNeural", "Ryan. British."),
