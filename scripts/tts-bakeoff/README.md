@@ -5,10 +5,27 @@ Empirical engine selection for Cadencia lessons. Listen, compare, pick.
 ```bash
 pip install edge-tts                      # only dep for the keyless engine
 python3 bakeoff.py edge                   # runs now, no keys
-python3 bakeoff.py openai                 # needs OPENAI_API_KEY
-python3 bakeoff.py google                 # needs GOOGLE_APPLICATION_CREDENTIALS (+ pip install google-cloud-texttospeech)
-python3 bakeoff.py elevenlabs            # needs ELEVENLABS_API_KEY (+ EL_VOICE_ES / EL_VOICE_EN, script lists candidates)
+python3 bakeoff.py openai google elevenlabs   # after adding keys (below)
+python3 bakeoff.py all
 ```
+
+## Getting API keys
+
+Keys go in a `.env` file at the **repo root** (already gitignored; the script
+loads it automatically):
+
+```bash
+# .env
+OPENAI_API_KEY=sk-...
+ELEVENLABS_API_KEY=...
+GOOGLE_TTS_API_KEY=AIza...
+```
+
+| Key | Where to create it | Notes |
+|---|---|---|
+| `OPENAI_API_KEY` | [platform.openai.com/api-keys](https://platform.openai.com/api-keys) → "Create new secret key" | Requires billing set up (pay-as-you-go); this bake-off costs cents |
+| `ELEVENLABS_API_KEY` | [elevenlabs.io](https://elevenlabs.io) → sign in → profile icon → "API keys" | Free tier (10K credits/mo) is enough for the bake-off. Also set `EL_VOICE_ES`/`EL_VOICE_EN` — run once without them and the script lists your Spanish-capable voices |
+| `GOOGLE_TTS_API_KEY` | [console.cloud.google.com](https://console.cloud.google.com) → create project → [enable the Text-to-Speech API](https://console.cloud.google.com/apis/library/texttospeech.googleapis.com) → "APIs & Services" → "Credentials" → "Create credentials" → "API key" | 1M chars/month free; the whole corpus is ~50K chars |
 
 ## What gets generated (per engine, under `output/<engine>/`)
 

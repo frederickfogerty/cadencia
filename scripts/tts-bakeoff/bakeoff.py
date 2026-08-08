@@ -20,6 +20,7 @@ All output is normalized to 24 kHz mono 64 kbps mp3 for fair listening tests.
 from __future__ import annotations
 
 import asyncio
+import base64
 import json
 import os
 import subprocess
@@ -29,6 +30,21 @@ from pathlib import Path
 
 ROOT = Path(__file__).parent
 OUT = ROOT / "output"
+
+
+def load_dotenv() -> None:
+    """Load KEY=value lines from the repo-root .env (already gitignored)."""
+    env_file = ROOT.parents[1] / ".env"
+    if not env_file.exists():
+        return
+    for line in env_file.read_text().splitlines():
+        line = line.strip()
+        if line and not line.startswith("#") and "=" in line:
+            key, _, value = line.partition("=")
+            os.environ.setdefault(key.strip(), value.strip().strip('"').strip("'"))
+
+
+load_dotenv()
 
 # --- Test corpus (fixed across engines) -------------------------------------
 
@@ -175,29 +191,40 @@ def run_openai(base: Path) -> None:
         openai_synth(" ".join(lines), voice,
                      base / f"lesson-single-{voice}.mp3")
 
-# --- Engine: Google Cloud TTS (GOOGLE_APPLICATION_CREDENTIALS) ---------------
+# --- Engine: Google Cloud TTS -------------------------------------------------
+# Auth: GOOGLE_TTS_API_KEY (simple REST, recommended) or
+# GOOGLE_APPLICATION_CREDENTIALS (service-account JSON + client lib).
 
 GOOGLE_ES = ("es-US-Neural2-A", "es-US")  # female
 GOOGLE_EN = ("en-US-Neural2-D", "en-US")  # male narrator
 
 
-def google_client():
-    from google.cloud import texttospeech
-    return texttospeech
-
-
 def google_synth(text_or_ssml, voice, dst, *, ssml=False) -> None:
-    tts = google_client()
-    client = tts.TextToSpeechClient()
     name, lang = voice
-    synthesis_input = (tts.SynthesisInput(ssml=text_or_ssml) if ssml
-                       else tts.SynthesisInput(text=text_or_ssml))
+    payload = {
+        "input": {"ssml": text_or_ssml} if ssml else {"text": text_or_ssml},
+        "voice": {"languageCode": lang, "name": name},
+        "audioConfig": {"audioEncoding": "MP3",
+                        "speakingRate": 0.9 if lang.startswith("es") else 1.0},
+    }
+    if os.environ.get("GOOGLE_TTS_API_KEY"):
+        req = urllib.request.Request(
+            "https://texttospeech.googleapis.com/v1/text:synthesize"
+            f"?key={os.environ['GOOGLE_TTS_API_KEY']}",
+            data=json.dumps(payload).encode(),
+            headers={"Content-Type": "application/json"})
+        audio = json.loads(urllib.request.urlopen(req).read())["audioContent"]
+        dst.write_bytes(base64.b64decode(audio))
+        return
+    from google.cloud import texttospeech as tts
+    client = tts.TextToSpeechClient()
     resp = client.synthesize_speech(
-        input=synthesis_input,
+        input=(tts.SynthesisInput(ssml=text_or_ssml) if ssml
+               else tts.SynthesisInput(text=text_or_ssml)),
         voice=tts.VoiceSelectionParams(language_code=lang, name=name),
         audio_config=tts.AudioConfig(
             audio_encoding=tts.AudioEncoding.MP3,
-            speaking_rate=0.9 if lang.startswith("es") else 1.0))
+            speaking_rate=payload["audioConfig"]["speakingRate"]))
     dst.write_bytes(resp.audio_content)
 
 
@@ -294,10 +321,10 @@ def run_elevenlabs(base: Path) -> None:
 # --- main --------------------------------------------------------------------
 
 ENGINES = {
-    "edge": (run_edge, None),
-    "openai": (run_openai, "OPENAI_API_KEY"),
-    "google": (run_google, "GOOGLE_APPLICATION_CREDENTIALS"),
-    "elevenlabs": (run_elevenlabs, "ELEVENLABS_API_KEY"),
+    "edge": (run_edge, []),
+    "openai": (run_openai, ["OPENAI_API_KEY"]),
+    "google": (run_google, ["GOOGLE_TTS_API_KEY", "GOOGLE_APPLICATION_CREDENTIALS"]),
+    "elevenlabs": (run_elevenlabs, ["ELEVENLABS_API_KEY"]),
 }
 
 
@@ -306,9 +333,9 @@ def main() -> None:
     if which == ["all"]:
         which = list(ENGINES)
     for name in which:
-        fn, env_var = ENGINES[name]
-        if env_var and not os.environ.get(env_var):
-            print(f"[{name}] skipped: set {env_var}")
+        fn, env_vars = ENGINES[name]
+        if env_vars and not any(os.environ.get(v) for v in env_vars):
+            print(f"[{name}] skipped: set one of {', '.join(env_vars)}")
             continue
         print(f"[{name}] generating → output/{name}/")
         fn(OUT / name)
