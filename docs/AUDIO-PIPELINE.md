@@ -3,8 +3,16 @@
 How a word list becomes a playable lesson. All generation happens in `scripts/`
 at authoring time; the app only plays back static assets.
 
-> Status: **planned**. Open decisions (TTS engine, voices, pause tuning) are
-> tracked as ADRs in [adr/](adr/) once settled.
+> Status: **bake-off in progress**. Engine selection is empirical: candidate
+> engines generate comparable clips via `scripts/tts-bakeoff/`, and the pick is
+> made by ear. Settled decisions and the final engine are recorded as ADRs in
+> [adr/](adr/).
+>
+> Settled so far: no TTS provider abstraction (YAGNI — a swap is a small
+> rewrite if it ever happens). Under test: **single-generation** (whole lesson
+> in one call, needs one engine good at both languages + exact pause support)
+> vs **per-word stitch** (per-word clips + computed silences, allows
+> best-of-breed engine per language and exact timing).
 
 ## Pipeline overview
 
