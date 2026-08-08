@@ -30,3 +30,10 @@ a TTS provider abstraction (YAGNI — a swap is a small, deliberate rewrite).
 **Consequences:** ElevenLabs community-library voices require a paid plan (API
 access blocked on free tier) — noted if edge-tts ever falls over. Regeneration
 cost is zero, so voice-bank changes are cheap: edit the bank, regenerate.
+
+**Wildcard voices (easter egg):** occasionally — ~1 in 20 narrator segments —
+an English translation or instruction is spoken by a wildcard voice instead of
+Ryan: `en-AU-WilliamMultilingualNeural`, `en-AU-NatashaNeural`,
+`en-NZ-MitchellNeural`, or `en-NZ-MollyNeural`. Purely for delight. Spanish
+words always come from the native bank — the joke never costs phonetic
+accuracy. The wildcard probability is a config constant.

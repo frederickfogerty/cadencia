@@ -37,6 +37,9 @@ ENGLISH = [
     ("en-US-AndrewNeural", "Andrew. American."),
     ("en-US-AriaNeural", "Aria. American."),
     ("en-AU-WilliamMultilingualNeural", "William. Australian."),
+    ("en-AU-NatashaNeural", "Natasha. Australian."),
+    ("en-NZ-MitchellNeural", "Mitchell. New Zealand."),
+    ("en-NZ-MollyNeural", "Molly. New Zealand."),
     ("en-IE-ConnorNeural", "Connor. Irish."),
 ]
 EN_SAMPLE = "You will hear a Spanish word. Think of the English translation."
