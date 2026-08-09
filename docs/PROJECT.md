@@ -38,10 +38,21 @@ Each lesson opens with **spoken instructions** (English):
 
 The initial word list combines:
 
-- the **most frequent words in Cuban salsa** lyrics, and
+- a curated list of **really common salsa phrases** (jaleos, Cuban slang,
+  musical calls) — taught first, and
+- the **most frequent words in Cuban salsa** lyrics, computed from a ~200-song
+  corpus built from two curated Spotify playlists, blended with
 - **high-frequency general Spanish** words,
 
 so learners build vocabulary that transfers directly to understanding salsa.
+Sourcing details: [VOCABULARY.md](VOCABULARY.md).
+
+## Salsa fun facts
+
+A rotating banner in the app shows bite-size salsa culture facts — especially
+the non-literal meanings behind phrases being learned (e.g. *"Dale Mambo"
+doesn't mean "dance mambo" — it calls in the mambo/high-energy section of the
+song*). Facts ship as data alongside the vocabulary, not hardcoded.
 
 Word lists live as versioned data (JSON) in the repo — never hardcoded in app
 code. See [AUDIO-PIPELINE.md](AUDIO-PIPELINE.md) for how lists become audio.
@@ -57,8 +68,10 @@ built SPA with a real design system.
 ## Roadmap
 
 **Now**
-1. Decide TTS engine and generate lessons from an initial word list.
-2. Build the mobile-first SPA around the lessons (player, progress).
+1. Curate the salsa phrase list (jaleos + slang) and generate phrase lessons.
+2. Build the hybrid word list (general frequency + salsa corpus re-ranking).
+3. Build the mobile-first SPA around the lessons (player, progress, fun-facts
+   banner).
 
 **Future**
 - **Song mode**: enter a song (e.g. from Spotify), pull its lyrics, inject the

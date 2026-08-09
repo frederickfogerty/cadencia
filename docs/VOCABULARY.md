@@ -1,0 +1,41 @@
+# Vocabulary — sources, schema, and build order
+
+How Cadencia's word/phrase lists are sourced and built. Data lives in `data/`;
+lesson generation consumes it per [AUDIO-PIPELINE.md](AUDIO-PIPELINE.md).
+
+## Build order
+
+1. **Salsa phrases first** (`data/phrases.json`) — a curated list of really
+   common salsa/timba phrases: jaleos (dance-floor shouts), Cuban slang, and
+   musical calls. These are the words that make songs feel alive, and most have
+   non-literal meanings (see fun facts below). Sources:
+   - [casacubana — list of jaleos](https://www.casacubana.com.au/list-of-jaleos/)
+     (10 jaleos captured: ¡Aguaaa!, ¡Esooo!, ¡Ay nema!, ¡Dale!, ¡Asere!,
+     ¡Ricooo!, ¡Sabroso!, ¡Se fue!, ¡Que viva!, ¡Candelaaa!)
+   - [vda.dance — Cuban slang in salsa songs](https://vda.dance/culture/cuban-slang-in-salsa-songs/)
+     (unreachable at capture time — retry)
+   - Fred's own list: Dale Mambo, bulla/buya, mano por arriba, …
+   - Brainstormed with the agent, Fred curates.
+2. **Hybrid word list** (`data/words.json`) — published Spanish frequency list
+   as the backbone, re-ranked by salsa-corpus frequency so song words outrank
+   news words. Lemmas as main entries; top inflected song forms as their own
+   entries marked `form_of`; ~10% phrase entries (`pos: "phrase"`). V1 target:
+   500 entries ≈ 33 lessons at 15 new/lesson.
+
+## Salsa corpus
+
+Track lists are versioned in `data/corpus/playlists/` (two Spotify playlists,
+~200 tracks, Cuban timba-heavy). Lyrics are fetched at build time via
+[lyricsgenius](https://github.com/johnwmillr/LyricsGenius) (needs a free Genius
+API token in `.env` as `GENIUS_ACCESS_TOKEN`).
+
+**Copyright rule:** raw lyrics never enter the repo — `data/corpus/lyrics/` is
+gitignored. Only the derived frequency table (`data/frequencies-salsa.json`,
+word → count) is committed.
+
+## Fun facts (in-app)
+
+Phrases with non-literal meanings carry a `fact` field (e.g. *"Dale Mambo"
+doesn't mean "dance mambo" — it calls in the mambo (high-energy) section of the
+song*). The app shows these in a rotating fun-facts banner — see
+[PROJECT.md](PROJECT.md). Facts ship in the phrase/word data, not in code.

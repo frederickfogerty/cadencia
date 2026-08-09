@@ -3,4 +3,5 @@ dist/
 .env
 .env.*
 *.local
+data/corpus/lyrics/
 .DS_Store
