@@ -10,6 +10,10 @@ understanding Spanish songs — starting with **Cuban salsa**.
   user's device (localStorage / IndexedDB). No backend, no accounts, no sync.
 - **Mobile-first**: the primary device is a phone. Desktop works but is never
   optimised for.
+- **Distributed as an iOS app**: the SPA is wrapped in a **Capacitor** shell
+  (ADR 0003) for App Store distribution, giving on-device scheduled
+  practice-reminder notifications. The same build also ships to the web as an
+  installable PWA.
 - **Pre-generated audio**: lessons are generated ahead of time by scripts using a
   text-to-speech engine that supports both Spanish and English, and shipped as
   static assets (also stored online, e.g. deployed with the app).
@@ -72,6 +76,8 @@ built SPA with a real design system.
 2. Build the hybrid word list (general frequency + salsa corpus re-ranking).
 3. Build the mobile-first SPA around the lessons (player, progress, fun-facts
    banner).
+4. Wrap the SPA in a Capacitor shell (iOS) and add scheduled practice-reminder
+   local notifications (ADR 0003).
 
 **Future**
 - **Song mode**: enter a song (e.g. from Spotify), pull its lyrics, inject the
