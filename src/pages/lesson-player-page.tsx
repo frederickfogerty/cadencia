@@ -1,9 +1,10 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Link, useLocation, useParams } from "wouter";
 import { WarningCircle } from "@phosphor-icons/react";
 
 import { EntryReveal } from "@/components/lesson/entry-reveal";
 import { GradingConfirmation } from "@/components/lesson/grading-confirmation";
+import { OfflineSaveNotice } from "@/components/lesson/offline-save-notice";
 import { TransportCard } from "@/components/lesson/transport-card";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -11,6 +12,7 @@ import { formatDuration } from "@/lib/duration";
 import { useCourseManifest } from "@/lib/course";
 import { toggleMissed } from "@/lib/grading";
 import { useLessonPlayer } from "@/hooks/use-lesson-player";
+import { useSaveLessonOffline } from "@/hooks/use-save-lesson-offline";
 import { useProgressStore } from "@/stores/progress-store";
 import { useResumeStore } from "@/stores/resume-store";
 
@@ -44,6 +46,19 @@ export default function LessonPlayerPage() {
 
   const [missed, setMissed] = useState<ReadonlySet<string>>(new Set());
   const [gradingSubmitted, setGradingSubmitted] = useState(false);
+
+  // Cache-on-first-play (docs/PLAN.md P3): once playback has started the
+  // worker stores a complete copy while streaming continues; its outcome is
+  // surfaced under the transport (never during eyes-free playback).
+  const [playbackStarted, setPlaybackStarted] = useState(false);
+  useEffect(() => {
+    if (player.state === "playing") setPlaybackStarted(true);
+  }, [player.state]);
+  const offlineSave = useSaveLessonOffline({
+    lessonId,
+    audioPath: lesson?.audioPath ?? "",
+    playbackStarted,
+  });
 
   // Eyes-free rule (docs/PLAN.md P2): while audio plays the page renders the
   // transport alone - no entry text, no chrome. Pausing restores context.
@@ -158,6 +173,11 @@ export default function LessonPlayerPage() {
         </section>
 
         <TransportCard controller={player} />
+
+        {/* Hidden while playing: the eyes-free view shows nothing else. */}
+        {player.state !== "playing" ? (
+          <OfflineSaveNotice controller={offlineSave} />
+        ) : null}
 
         <p className="text-center text-muted-foreground">
           Listen straight through. You review the phrases afterwards.

@@ -3,9 +3,11 @@ import { Link } from "wouter";
 import {
   ArrowCounterClockwise,
   CheckCircle,
+  DownloadSimple,
   Lock,
   Play,
   WarningCircle,
+  WifiHigh,
 } from "@phosphor-icons/react";
 
 import { FunFactsBanner } from "@/components/fun-fact-banner";
@@ -20,6 +22,7 @@ import {
   type LessonStatus,
 } from "@/lib/lesson-status";
 import { cn } from "@/lib/utils";
+import { useDownloadsStore } from "@/stores/downloads-store";
 import { useProgressStore } from "@/stores/progress-store";
 import { useResumeStore } from "@/stores/resume-store";
 
@@ -45,15 +48,35 @@ function StatusBadge({ status }: { status: LessonStatus }) {
 }
 
 /**
+ * Offline availability chip (docs/PLAN.md P3): glyph + text so the state
+ * never rides on color alone. Entries exist only for lessons whose audio the
+ * service worker has fully cached; everything else still streams.
+ */
+function OfflineChip({ ready }: { ready: boolean }) {
+  return (
+    <span className="inline-flex w-fit items-center gap-1 rounded-xs border border-border bg-background px-2 py-1 text-body leading-tight">
+      {ready ? (
+        <DownloadSimple size={16} weight="fill" aria-hidden className="shrink-0" />
+      ) : (
+        <WifiHigh size={16} aria-hidden className="shrink-0" />
+      )}
+      {ready ? "Ready offline" : "Streams online"}
+    </span>
+  );
+}
+
+/**
  * One lesson row of the linear course. The action is the ONLY control here:
  * a link for playable states, an inert labelled control when locked.
  */
 function LessonListItem({
   lesson,
   status,
+  offlineReady,
 }: {
   lesson: Lesson;
   status: LessonStatus;
+  offlineReady: boolean;
 }) {
   const name = `Lesson ${lesson.index}: ${lesson.title}`;
   const entryLabel =
@@ -96,6 +119,12 @@ function LessonListItem({
             <p className="text-muted-foreground">
               {entryLabel}, {formatDuration(lesson.durationSeconds)}
             </p>
+            {/* Locked rows cannot be played yet: no download state to show. */}
+            {status !== "locked" ? (
+              <div className="mt-base">
+                <OfflineChip ready={offlineReady} />
+              </div>
+            ) : null}
           </div>
           <div className="flex flex-col items-end gap-base xs:flex-row xs:items-center">
             {/* Locked needs no badge: the action button already says so. */}
@@ -116,6 +145,7 @@ export default function HomePage() {
   const manifestState = useCourseManifest();
   const lessonProgress = useProgressStore((s) => s.lessons);
   const attempt = useResumeStore((s) => s.attempt);
+  const downloads = useDownloadsStore((s) => s.lessons);
 
   const statuses = useMemo(() => {
     if (manifestState.status !== "ready") return {};
@@ -130,6 +160,13 @@ export default function HomePage() {
     () => (manifestState.status === "ready" ? collectFacts(manifestState.manifest) : []),
     [manifestState],
   );
+
+  // Audio paths confirmed cached by the worker -> offline-ready badges.
+  const downloadedPaths = useMemo(() => {
+    const paths = new Set<string>();
+    for (const entry of Object.values(downloads)) paths.add(entry.audioPath);
+    return paths;
+  }, [downloads]);
 
   const completedCount =
     manifestState.status === "ready"
@@ -212,6 +249,7 @@ export default function HomePage() {
                   key={lesson.id}
                   lesson={lesson}
                   status={statuses[lesson.id] ?? "locked"}
+                  offlineReady={downloadedPaths.has(lesson.audioPath)}
                 />
               ))}
             </ol>
