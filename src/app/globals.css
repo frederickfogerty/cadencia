@@ -1,0 +1,181 @@
+/*
+ * Cadencia design tokens — derived from DESIGN.md (single source of truth).
+ *
+ * Structure follows the shadcn/ui v4 scaffold (preset b6Rf8SAmTC, ADR 0001);
+ * every value below traces to a DESIGN.md token or is a documented derivation.
+ * Component files must reference these variables/utilities — never raw
+ * hex/px values (AGENTS.md).
+ *
+ * Theme lock: DESIGN.md defines exactly one (light) palette, so the app ships
+ * light-only. The `dark` custom variant is kept for future work; there are no
+ * `.dark` overrides by design.
+ */
+
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@custom-variant dark (&:is(.dark *));
+
+:root {
+  /* ---- Color: exact DESIGN.md palette ------------------------------------ */
+  --background: #ddf4ff; /* background */
+  --foreground: #3c3c3c; /* text */
+  --primary: #a5ed6e; /* primary */
+  --primary-foreground: #111111; /* on-primary */
+  --accent: #1cb0f6; /* accent (interactive highlight / links / focus rings) */
+  --accent-foreground: #111111;
+
+  /* Cards share the page background; elevation comes from --shadow-card
+     (DESIGN.md §4: "Cards / Content Containers: use the background color …
+     with 12px radius and subtle shadow"). */
+  --card: #ddf4ff;
+  --card-foreground: #3c3c3c;
+  --popover: #ddf4ff;
+  --popover-foreground: #3c3c3c;
+
+  /* ---- Color: derivations -------------------------------------------------
+     Muted/secondary surface = 12% foreground mixed over background
+     (keeps one cool-gray family, no invented hue). */
+  --secondary: #d1e5ef;
+  --secondary-foreground: #3c3c3c;
+  --muted: #d1e5ef;
+  /* text-muted, exact */
+  --muted-foreground: #777777;
+  /* Hairline = same 12% foreground-over-background derivation. */
+  --border: #cadee8;
+  --input: #cadee8;
+  /* Focus indicator: DESIGN.md accessibility spec mandates the accent blue. */
+  --ring: #1cb0f6;
+  /* Error red from the design language's family (DESIGN.md specifies none;
+     adjust if DESIGN.md ever defines one). */
+  --destructive: #ff4b4b;
+
+  --chart-1: #a5ed6e; /* primary */
+  --chart-2: #1cb0f6; /* accent */
+  --chart-3: #3c3c3c; /* text */
+  --chart-4: #777777; /* text-muted */
+  --chart-5: #d1e5ef; /* muted surface */
+
+  /* Sidebar slots are part of the shadcn contract; unused in Cadencia today,
+     mapped onto the page palette so any future sidebar stays on-token. */
+  --sidebar: #ddf4ff;
+  --sidebar-foreground: #3c3c3c;
+  --sidebar-primary: #a5ed6e;
+  --sidebar-primary-foreground: #111111;
+  --sidebar-accent: #d1e5ef;
+  --sidebar-accent-foreground: #3c3c3c;
+  --sidebar-border: #cadee8;
+  --sidebar-ring: #1cb0f6;
+
+  /* ---- Radius: DESIGN.md radius.sm = 12px drives the whole scale ---------- */
+  --radius: 0.75rem;
+
+  /* ---- Motion: DESIGN.md measures uniform 300ms with `ease` --------------- */
+  --duration-fast: 300ms;
+  --duration-base: 300ms;
+  --duration-slow: 300ms;
+  --ease-default: ease;
+}
+
+@theme inline {
+  /* ---- Typography ---------------------------------------------------------
+     duolingo-sans is proprietary and unlicensed; the declared family picks it
+     up automatically if the brand ever ships a webfont, falling back to the
+     platform sans until then. */
+  --font-sans: "duolingo-sans", system-ui, -apple-system, "Segoe UI", Roboto,
+    sans-serif;
+
+  /* DESIGN.md type roles, verbatim (size / weight / line-height /
+     letter-spacing). Usable as text-display / text-heading / text-body. */
+  --text-display: 15px;
+  --text-display--line-height: 1.5;
+  --text-display--letter-spacing: 0.8px;
+  --text-display--font-weight: 700;
+  --text-heading: 14px;
+  --text-heading--line-height: 1.5;
+  --text-heading--letter-spacing: 0.8px;
+  --text-heading--font-weight: 600;
+  --text-body: 13px;
+  --text-body--line-height: 1.23;
+  --text-body--font-weight: 700;
+
+  /* ---- Color plumbing (shadcn contract) ----------------------------------- */
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --color-foreground: var(--foreground);
+  --color-background: var(--background);
+
+  /* Radius scale off --radius (12px): rounded-lg is the DESIGN.md value;
+     rounded-xs covers the 2px fine-detail elements (badges) from DESIGN.md. */
+  --radius-xs: 2px;
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+
+  /* ---- Spacing -------------------------------------------------------------
+     Framework grid keeps Tailwind's default 4px multiplier so stock shadcn
+     components render correctly. DESIGN.md's 10px base unit and 44px touch
+     minimum are exposed as semantic utilities instead:
+     p-base/gap-base = 10px, p-gutter/gap-gutter = 20px, size-touch = 44px. */
+  --spacing-base: 10px;
+  --spacing-gutter: 20px;
+  --spacing-touch: 44px;
+
+  /* ---- Breakpoints: DESIGN.md list, meaningful subset ----------------------
+     xs = small phones (400px target viewport), sm = large phones (550px),
+     md/lg/xl = tablet/desktop. The 425/426/890/897 measurements are
+     device-specific artifacts of one audit run, not scale steps. */
+  --breakpoint-xs: 400px;
+  --breakpoint-sm: 550px;
+  --breakpoint-md: 769px;
+  --breakpoint-lg: 1024px;
+  --breakpoint-xl: 1280px;
+
+  /* ---- Elevation: DESIGN.md §4 subtle diffuse shadow ---------------------- */
+  --shadow-card: 0 0 5px rgb(60 60 60 / 0.25);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    @apply font-sans;
+  }
+  /* Body copy is the DESIGN.md body role: 13px / 700 / 1.23. */
+  body {
+    @apply bg-background text-foreground text-body;
+  }
+}
