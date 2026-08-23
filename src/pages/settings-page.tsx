@@ -112,7 +112,7 @@ export default function SettingsPage() {
                     <Button
                       variant="destructive"
                       size="lg"
-                      className="min-h-touch self-start"
+                      className="min-h-touch self-start whitespace-normal text-left"
                     />
                   }
                 >
@@ -190,7 +190,7 @@ export default function SettingsPage() {
                 <Button
                   variant="destructive"
                   size="lg"
-                  className="min-h-touch self-start"
+                  className="min-h-touch self-start whitespace-normal text-left"
                 />
               }
             >

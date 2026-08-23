@@ -76,7 +76,9 @@ export function EntryReveal({
         ))}
       </ul>
 
-      <footer className="sticky bottom-0 mt-auto flex flex-col gap-base bg-background pt-base">
+      {/* Sticky above the iOS home indicator: safe-area bottom padding keeps
+          the submit action tappable on notched devices (P3 polish). */}
+      <footer className="sticky bottom-0 mt-auto flex flex-col gap-base bg-background pt-base pb-safe-bottom">
         {/* Live count of marks while choosing. */}
         <p role="status">{markedCountLabel(missed.size, noun)}</p>
 

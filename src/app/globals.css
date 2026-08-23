@@ -71,6 +71,16 @@
   /* ---- Radius: DESIGN.md radius.sm = 12px drives the whole scale ---------- */
   --radius: 0.75rem;
 
+  /* ---- Safe areas (P3 responsive pass) ------------------------------------
+     Notched iPhones / standalone PWA display. viewport-fit=cover (index.html)
+     makes env() nonzero; components reference these as pt-safe-top etc. via
+     the @theme spacing registrations below. Zero fallback = desktop/no-notch
+     behaviour is unchanged. */
+  --safe-area-top: env(safe-area-inset-top, 0px);
+  --safe-area-right: env(safe-area-inset-right, 0px);
+  --safe-area-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-area-left: env(safe-area-inset-left, 0px);
+
   /* ---- Motion: DESIGN.md measures uniform 300ms with `ease` --------------- */
   --duration-fast: 300ms;
   --duration-base: 300ms;
@@ -148,10 +158,15 @@
      Framework grid keeps Tailwind's default 4px multiplier so stock shadcn
      components render correctly. DESIGN.md's 10px base unit and 44px touch
      minimum are exposed as semantic utilities instead:
-     p-base/gap-base = 10px, p-gutter/gap-gutter = 20px, size-touch = 44px. */
+     p-base/gap-base = 10px, p-gutter/gap-gutter = 20px, size-touch = 44px,
+     p-safe-* = device safe-area insets. */
   --spacing-base: 10px;
   --spacing-gutter: 20px;
   --spacing-touch: 44px;
+  --spacing-safe-top: var(--safe-area-top);
+  --spacing-safe-right: var(--safe-area-right);
+  --spacing-safe-bottom: var(--safe-area-bottom);
+  --spacing-safe-left: var(--safe-area-left);
 
   /* ---- Breakpoints: DESIGN.md list, meaningful subset ----------------------
      xs = small phones (400px target viewport), sm = large phones (550px),

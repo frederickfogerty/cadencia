@@ -7,6 +7,13 @@
       content="width=device-width, initial-scale=1.0, viewport-fit=cover"
     />
     <meta name="theme-color" content="#ddf4ff" />
+    {/* Installed-PWA display polish (P3): allow standalone installation on
+        iOS Safari; black-translucent draws content under the status bar, so
+        the shell pads with env(safe-area-inset-*) tokens. */}
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="Cadencia" />
     <meta
       name="description"
       content="Cadencia: learn Spanish through Cuban salsa lyrics with Pimsleur-style audio lessons."
