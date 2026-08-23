@@ -8,6 +8,9 @@
 
     "moduleResolution": "bundler",
     "allowImportingTsExtensions": true,
+    // public/sw.js is imported (side-effect only) by its unit tests so the
+    // REAL shipped worker code gets exercised; JS files are not type-checked.
+    "allowJs": true,
     "verbatimModuleSyntax": true,
     "moduleDetection": "force",
     "noEmit": true,

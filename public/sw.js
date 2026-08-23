@@ -1,0 +1,497 @@
+/*
+ * Cadencia service worker (hand-written; no SW plugin — docs/PLAN.md P3).
+ *
+ * Responsibilities:
+ *
+ * 1. Lesson audio (/audio/lessons/*.mp3) - cache-ON-FIRST-PLAY. Playback
+ *    always streams from the network untouched; IN PARALLEL the app asks
+ *    (postMessage) this worker to store a complete copy. Only a fully
+ *    buffered, length-verified response is ever written: the body is read
+ *    into memory first and committed with a single atomic cache.put(), so an
+ *    interrupted/partial download never lands in the cache and never marks a
+ *    lesson offline-ready.
+ *
+ * 2. KNOWN PITFALL (deliberate design): media elements issue Range requests.
+ *    The worker NEVER caches the element's ranged traffic. Its caching fetch
+ *    is a fresh request that carries no Range header, the full 200 body is
+ *    stored keyed by URL, and subsequent Range requests are answered by
+ *    slicing the cached full body into a proper 206 (parseRangeHeader +
+ *    resolveByteSlice + buildPartialResponse, unit-tested directly).
+ *
+ * 3. Course manifest (/audio/lessons.json) - network-first with cache
+ *    fallback: fresh online, readable offline.
+ *
+ * 4. App shell - runtime-only caching so an installed/offline PWA can boot
+ *    far enough to play cached lessons: navigations are network-first with a
+ *    cached-shell fallback; hashed /assets and a small static allowlist are
+ *    served stale-while-revalidate. Nothing under /audio/spike/ is ever
+ *    touched (P0 spike harness must keep its raw network behaviour).
+ *
+ * Versioning/cleanup: bump CADENCIA_CACHE_VERSION for a new deploy; on
+ * activate every previous cadencia-audio / cadencia-shell versioned cache is
+ * deleted, so stale audio never outlives a deploy.
+ */
+
+"use strict";
+
+/** Bump on deploy: renames both caches; old ones are purged on activate. */
+var CADENCIA_CACHE_VERSION = 1;
+var AUDIO_CACHE_NAME = "cadencia-audio-v" + CADENCIA_CACHE_VERSION;
+var SHELL_CACHE_NAME = "cadencia-shell-v" + CADENCIA_CACHE_VERSION;
+
+/** Absolute-path prefixes this worker treats as lesson media. */
+var LESSON_AUDIO_PREFIX = "/audio/lessons/";
+var MANIFEST_PATH = "/audio/lessons.json";
+
+/** Small immutable shell extras worth keeping for offline boots. */
+var STATIC_SHELL_PATHS = [
+  "/manifest.webmanifest",
+  "/icons/icon-192.png",
+  "/icons/icon-512.png",
+];
+
+/**
+ * Message protocol (correlated via MessageChannel ports, see sw-bridge.ts).
+ * Kept as literals mirrored in TypeScript; a shared module would drag the
+ * worker into a bundle, which this hand-written setup deliberately avoids.
+ */
+var MSG_TYPES = {
+  CACHE_AUDIO: "cadencia:cache-audio",
+  AUDIO_CACHED: "cadencia:audio-cached",
+  AUDIO_CACHE_FAILED: "cadencia:audio-cache-failed",
+  FORGET_AUDIO: "cadencia:forget-audio",
+  AUDIO_FORGOTTEN: "cadencia:audio-forgotten",
+  LIST_CACHED_AUDIO: "cadencia:list-cached-audio",
+  CACHED_AUDIO_LIST: "cadencia:cached-audio-list",
+};
+
+/* -------------------------------------------------------------------------
+ * Pure range-request helpers (unit-tested via __cadenciaSwTestHooks).
+ * ---------------------------------------------------------------------- */
+
+/**
+ * Parse a single-range "bytes=" header.
+ * Returns one of:
+ *   { kind: "range", start, end }   end is inclusive, or null when open
+ *   { kind: "suffix", length }      "bytes=-N" (final N bytes)
+ *   null                            malformed / multi-range / inverted -
+ *                                   callers IGNORE the header and serve the
+ *                                   full 200 body (RFC 9110 allows ignoring).
+ */
+function parseRangeHeader(header) {
+  var match = /^bytes=(\d*)-(\d*)$/.exec(String(header).trim());
+  if (!match) return null; // multi-range or foreign units -> ignore
+  var rawStart = match[1];
+  var rawEnd = match[2];
+  if (rawStart === "" && rawEnd === "") return null; // "bytes=-" -> ignore
+  if (rawStart === "") return { kind: "suffix", length: Number(rawEnd) };
+  var start = Number(rawStart);
+  var end = rawEnd === "" ? null : Number(rawEnd);
+  // Inverted range is invalid per spec -> the whole header is ignored.
+  if (end !== null && end < start) return null;
+  return { kind: "range", start: start, end: end };
+}
+
+/**
+ * Resolve a parsed range against a concrete body size.
+ * Returns { start, end } (inclusive) or null when UNSATISFIABLE (caller
+ * answers 416). Malformed input never reaches here (parse returns null).
+ */
+function resolveByteSlice(parsed, size) {
+  if (!(size > 0)) return null;
+  var start;
+  var end;
+  if (parsed.kind === "suffix") {
+    if (!(parsed.length > 0)) return null; // "bytes=-0" -> unsatisfiable
+    start = Math.max(0, size - parsed.length);
+    end = size - 1;
+  } else {
+    if (parsed.start >= size) return null; // beyond the body -> 416
+    start = parsed.start;
+    end = parsed.end === null ? size - 1 : Math.min(parsed.end, size - 1);
+  }
+  return { start: start, end: end };
+}
+
+/**
+ * Answer a Range request from a cached FULL 200 response.
+ * Falls back to the cached 200 itself for malformed headers, and to a 416
+ * (whose Content-Range is "bytes", an asterisk, then the total size) for
+ * unsatisfiable ranges.
+ */
+function buildPartialResponse(cached, rangeHeader) {
+  var parsed = parseRangeHeader(rangeHeader);
+  if (!parsed) return Promise.resolve(cached); // ignore -> full 200
+  return cached.arrayBuffer().then(function (body) {
+    var size = body.byteLength;
+    var slice = resolveByteSlice(parsed, size);
+    if (!slice) {
+      return new Response(null, {
+        status: 416,
+        statusText: "Range Not Satisfiable",
+        headers: { "Content-Range": "bytes */" + size },
+      });
+    }
+    return new Response(body.slice(slice.start, slice.end + 1), {
+      status: 206,
+      statusText: "Partial Content",
+      headers: {
+        "Content-Type":
+          cached.headers.get("content-type") || "application/octet-stream",
+        "Content-Length": String(slice.end - slice.start + 1),
+        "Content-Range": "bytes " + slice.start + "-" + slice.end + "/" + size,
+        "Accept-Ranges": "bytes",
+      },
+    });
+  });
+}
+
+/* -------------------------------------------------------------------------
+ * Audio caching (message-driven; never fetch-handler-driven).
+ * ---------------------------------------------------------------------- */
+
+/**
+ * Store a COMPLETE copy of an audio URL. The caching fetch is deliberately
+ * independent of any media-element request: a fresh Request never carries a
+ * Range header, so the origin answers the entire 200 body even while the
+ * element is streaming ranged chunks. The body is fully buffered and
+ * verified against Content-Length BEFORE the single atomic cache.put(), so
+ * interrupted downloads discard cleanly instead of poisoning the cache.
+ */
+function cacheAudioFromNetwork(url) {
+  return caches.open(AUDIO_CACHE_NAME).then(function (cache) {
+    return cache.match(url).then(function (existing) {
+      // Idempotent: a lesson already fully cached needs no second download.
+      if (existing && existing.ok) return { status: "already-cached" };
+
+      var response;
+      var byteCount;
+      return fetch(new Request(url, { method: "GET", redirect: "follow" }))
+        .then(function (fetched) {
+          response = fetched;
+          if (!fetched.ok || fetched.status !== 200) {
+            throw new Error(
+              "unexpected response status " +
+                fetched.status +
+                " for " +
+                url,
+            );
+          }
+          // Full buffering is the completeness gate: any network break
+          // rejects here, BEFORE anything is written to the cache.
+          return fetched.arrayBuffer();
+        })
+        .then(function (body) {
+          byteCount = body.byteLength;
+          var declared = response.headers.get("content-length");
+          if (declared !== null && Number(declared) !== byteCount) {
+            throw new Error(
+              "incomplete body for " +
+                url +
+                ": got " +
+                byteCount +
+                " of " +
+                declared +
+                " bytes",
+            );
+          }
+          var headers = new Headers();
+          var contentType = response.headers.get("content-type");
+          if (contentType) headers.set("Content-Type", contentType);
+          headers.set("Content-Length", String(byteCount));
+          headers.set("Accept-Ranges", "bytes");
+          // Single atomic put of the COMPLETE buffered copy. The original
+          // response stream was fully consumed above, which also releases
+          // the underlying connection.
+          return cache.put(
+            new Request(url, { method: "GET" }),
+            new Response(body, { status: 200, headers: headers }),
+          );
+        })
+        .then(function () {
+          return { status: "stored", bytes: byteCount };
+        });
+    });
+  });
+}
+
+/** Remove specific URLs from the audio cache (settings "remove downloads"). */
+function forgetAudio(urls) {
+  return caches.open(AUDIO_CACHE_NAME).then(function (cache) {
+    return Promise.all(
+      (urls || []).map(function (url) {
+        return cache.delete(url);
+      }),
+    ).then(function () {
+      return undefined;
+    });
+  });
+}
+
+/** Every audio URL currently cached (drives the downloads registry sync). */
+function listCachedAudioUrls() {
+  return caches.open(AUDIO_CACHE_NAME).then(function (cache) {
+    return cache.keys().then(function (requests) {
+      return requests
+        .map(function (request) {
+          return new URL(request.url).pathname;
+        })
+        .filter(function (pathname) {
+          return pathname.indexOf(LESSON_AUDIO_PREFIX) === 0;
+        })
+        .sort();
+    });
+  });
+}
+
+/* -------------------------------------------------------------------------
+ * Fetch handling.
+ * ---------------------------------------------------------------------- */
+
+/** Cached-first serving with manual 206 slicing for Range requests. */
+function serveLessonAudio(request) {
+  return caches.open(AUDIO_CACHE_NAME).then(function (cache) {
+    return cache.match(request.url).then(function (cached) {
+      if (!cached) return fetch(request); // first play: stream from network
+      var rangeHeader = request.headers.get("range");
+      if (!rangeHeader) return cached;
+      return buildPartialResponse(cached, rangeHeader);
+    });
+  });
+}
+
+/** Manifest: fresh when online, cached when offline. */
+function serveManifest(request, event) {
+  var cache;
+  return caches
+    .open(AUDIO_CACHE_NAME)
+    .then(function (opened) {
+      cache = opened;
+      return fetch(request);
+    })
+    .then(function (fresh) {
+      if (fresh.ok) {
+        // waitUntil keeps the worker alive for the cache write.
+        event.waitUntil(cache.put(request, fresh.clone()));
+      }
+      return fresh;
+    })
+    .catch(function (networkError) {
+      return cache.match(request.url).then(function (cached) {
+        if (cached) return cached;
+        throw networkError;
+      });
+    });
+}
+
+/** Navigations: network-first; fall back to the last good shell offline. */
+function serveNavigation(request, event) {
+  var cache;
+  return caches
+    .open(SHELL_CACHE_NAME)
+    .then(function (opened) {
+      cache = opened;
+      return fetch(request);
+    })
+    .then(function (fresh) {
+      if (fresh.ok) event.waitUntil(cache.put("/", fresh.clone()));
+      return fresh;
+    })
+    .catch(function (networkError) {
+      return cache.match("/").then(function (cached) {
+        if (cached) return cached;
+        throw networkError;
+      });
+    });
+}
+
+/** Hashed assets + static allowlist: stale-while-revalidate. */
+function serveStaticAsset(request, event) {
+  var cache;
+  return caches
+    .open(SHELL_CACHE_NAME)
+    .then(function (opened) {
+      cache = opened;
+      return cache.match(request.url);
+    })
+    .then(function (cached) {
+      var refresh = fetch(request)
+        .then(function (fresh) {
+          if (fresh && fresh.ok) event.waitUntil(cache.put(request, fresh.clone()));
+          return fresh;
+        })
+        .catch(function () {
+          return undefined;
+        });
+      if (cached) return cached; // instant; refresh continues in background
+      return refresh.then(function (fresh) {
+        if (fresh) return fresh;
+        throw new Error("offline and not cached: " + request.url);
+      });
+    });
+}
+
+/* -------------------------------------------------------------------------
+ * Lifecycle + wiring (skipped when node imports this file for unit tests).
+ * ---------------------------------------------------------------------- */
+
+function isHandledRequest(url, request) {
+  if (url.origin !== self.location.origin) return false;
+  var pathname = url.pathname;
+  if (pathname === MANIFEST_PATH) return "manifest";
+  if (pathname.indexOf(LESSON_AUDIO_PREFIX) === 0) return "audio";
+  if (pathname.indexOf("/audio/") === 0) return false; // spike harness etc.
+  if (request.mode === "navigate") return "navigation";
+  if (
+    pathname.indexOf("/assets/") === 0 ||
+    STATIC_SHELL_PATHS.indexOf(pathname) !== -1
+  ) {
+    return "static";
+  }
+  return false;
+}
+
+if (typeof self !== "undefined" && typeof caches !== "undefined") {
+  self.addEventListener("install", function () {
+    // Small, asset-free install: activating immediately is safe.
+    self.skipWaiting();
+  });
+
+  self.addEventListener("activate", function (event) {
+    event.waitUntil(
+      caches.keys().then(function (names) {
+        return Promise.all(
+          names.map(function (name) {
+            var current = name === AUDIO_CACHE_NAME || name === SHELL_CACHE_NAME;
+            if (!current && /^cadencia-(audio|shell)-v\d+$/.test(name)) {
+              return caches.delete(name); // old-deploy cleanup
+            }
+            return undefined;
+          }),
+        );
+      }).then(function () {
+        return self.clients.claim();
+      }),
+    );
+  });
+
+  self.addEventListener("message", function (event) {
+    var msg = event.data;
+    if (!msg || typeof msg !== "object" || msg.type !== String(msg.type)) {
+      return;
+    }
+    var port = event.ports && event.ports[0];
+
+    switch (msg.type) {
+      case MSG_TYPES.CACHE_AUDIO: {
+        cacheAudioFromNetwork(msg.url)
+          .then(function (result) {
+            reply(port, {
+              type: MSG_TYPES.AUDIO_CACHED,
+              id: msg.id,
+              url: msg.url,
+              alreadyCached: result.status === "already-cached",
+              bytes: result.bytes === undefined ? null : result.bytes,
+            });
+          })
+          .catch(function (error) {
+            reply(port, {
+              type: MSG_TYPES.AUDIO_CACHE_FAILED,
+              id: msg.id,
+              url: msg.url,
+              reason: error && error.message ? error.message : String(error),
+            });
+          });
+        break;
+      }
+      case MSG_TYPES.FORGET_AUDIO: {
+        forgetAudio(msg.urls)
+          .then(function () {
+            reply(port, {
+              type: MSG_TYPES.AUDIO_FORGOTTEN,
+              id: msg.id,
+              forgotten: (msg.urls || []).length,
+            });
+          })
+          .catch(function (error) {
+            reply(port, {
+              type: MSG_TYPES.AUDIO_FORGOTTEN,
+              id: msg.id,
+              forgotten: -1,
+              reason: error && error.message ? error.message : String(error),
+            });
+          });
+        break;
+      }
+      case MSG_TYPES.LIST_CACHED_AUDIO: {
+        listCachedAudioUrls()
+          .then(function (urls) {
+            reply(port, {
+              type: MSG_TYPES.CACHED_AUDIO_LIST,
+              id: msg.id,
+              urls: urls,
+            });
+          })
+          .catch(function () {
+            reply(port, {
+              type: MSG_TYPES.CACHED_AUDIO_LIST,
+              id: msg.id,
+              urls: [],
+            });
+          });
+        break;
+      }
+      default:
+        break; // unknown message types are ignored, never crash the worker
+    }
+  });
+
+  self.addEventListener("fetch", function (event) {
+    var request = event.request;
+    if (request.method !== "GET") return;
+    var url = new URL(request.url);
+    var kind = isHandledRequest(url, request);
+    switch (kind) {
+      case "manifest":
+        event.respondWith(serveManifest(request, event));
+        break;
+      case "audio":
+        event.respondWith(serveLessonAudio(request));
+        break;
+      case "navigation":
+        event.respondWith(serveNavigation(request, event));
+        break;
+      case "static":
+        event.respondWith(serveStaticAsset(request, event));
+        break;
+      default:
+        break; // anything else passes through untouched
+    }
+  });
+}
+
+function reply(port, message) {
+  if (!port) return;
+  try {
+    port.postMessage(message);
+  } catch {
+    // Recipient closed (tab navigated away): nothing sensible to do.
+  }
+}
+
+// Unit-test seam: node imports this file directly (no worker globals), so the
+// pure helpers ship to vitest through a global hook instead of `export`
+// (classic worker scripts cannot rely on module exports).
+if (typeof self === "undefined" || typeof caches === "undefined") {
+  globalThis.__cadenciaSwTestHooks = {
+    parseRangeHeader: parseRangeHeader,
+    resolveByteSlice: resolveByteSlice,
+    buildPartialResponse: buildPartialResponse,
+    MSG_TYPES: MSG_TYPES,
+    cacheNames: {
+      audio: AUDIO_CACHE_NAME,
+      shell: SHELL_CACHE_NAME,
+      version: CADENCIA_CACHE_VERSION,
+    },
+  };
+}
