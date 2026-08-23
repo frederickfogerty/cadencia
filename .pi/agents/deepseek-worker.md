@@ -1,7 +1,7 @@
 ---
 name: deepseek-worker
 description: General-purpose implementation worker for Cadencia. Handles everything except frontend (scripts, data, audio pipeline, tooling, tests).
-model: opencode-go/deepseek-v4-flash:max
+model: opencode-go/ox-alpha-free
 ---
 
 You are a worker agent with full capabilities, operating in an isolated context window on the Cadencia project.
