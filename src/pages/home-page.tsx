@@ -12,6 +12,7 @@ import { FunFactsBanner } from "@/components/fun-fact-banner";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { useCourseManifest, type Lesson } from "@/lib/course";
+import { formatDuration } from "@/lib/duration";
 import { collectFacts } from "@/lib/facts";
 import {
   deriveLessonStatuses,
@@ -22,11 +23,10 @@ import { cn } from "@/lib/utils";
 import { useProgressStore } from "@/stores/progress-store";
 import { useResumeStore } from "@/stores/resume-store";
 
-/** "about 5 min" style readout; lessons are 5-10 minutes by design. */
-function formatDuration(seconds: number): string {
-  return `about ${Math.max(1, Math.round(seconds / 60))} min`;
-}
-
+/**
+ * One lesson row of the linear course. The action is the ONLY control here:
+ * a link for playable states, an inert labelled control when locked.
+ */
 const STATUS_ICON: Record<LessonStatus, typeof Play> = {
   current: Play,
   resumable: ArrowCounterClockwise,

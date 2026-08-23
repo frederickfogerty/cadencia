@@ -48,7 +48,6 @@ export function gradingConfirmation(
   if (missed === 0) {
     return `All ${total} ${unit} recalled. Nothing needs review right now.`;
   }
-  const missedUnit = pluralize(missed, noun);
   return `${missed} of ${total} ${unit} marked as missed. We'll bring ${
     missed === 1 ? "it" : "them"
   } back tomorrow.`;
