@@ -179,3 +179,19 @@
     @apply bg-background text-foreground text-body;
   }
 }
+
+/* ---- Reduced motion -------------------------------------------------------
+   DESIGN.md motion is uniform 300ms ease; learners who prefer reduced motion
+   get instant state changes instead (WCAG 2.3.3 / 2.2.2). Components keep
+   referencing the --duration-* tokens; this collapses them globally so no
+   component needs its own media query. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

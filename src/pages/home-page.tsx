@@ -1,17 +1,143 @@
+import { useMemo } from "react";
 import { Link } from "wouter";
+import {
+  ArrowCounterClockwise,
+  CheckCircle,
+  Lock,
+  Play,
+  WarningCircle,
+} from "@phosphor-icons/react";
 
-import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { FunFactsBanner } from "@/components/fun-fact-banner";
+import { Button, buttonVariants } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+import { useCourseManifest, type Lesson } from "@/lib/course";
+import { collectFacts } from "@/lib/facts";
+import {
+  deriveLessonStatuses,
+  LESSON_STATUS_LABEL,
+  type LessonStatus,
+} from "@/lib/lesson-status";
+import { cn } from "@/lib/utils";
+import { useProgressStore } from "@/stores/progress-store";
+import { useResumeStore } from "@/stores/resume-store";
+
+/** "about 5 min" style readout; lessons are 5-10 minutes by design. */
+function formatDuration(seconds: number): string {
+  return `about ${Math.max(1, Math.round(seconds / 60))} min`;
+}
+
+const STATUS_ICON: Record<LessonStatus, typeof Play> = {
+  current: Play,
+  resumable: ArrowCounterClockwise,
+  completed: CheckCircle,
+  locked: Lock,
+};
+
+function StatusBadge({ status }: { status: LessonStatus }) {
+  const Icon = STATUS_ICON[status];
+  return (
+    <span className="inline-flex items-center gap-1 rounded-xs border border-border bg-background px-2 py-1 text-body leading-tight">
+      <Icon size={16} weight="fill" aria-hidden className="shrink-0" />
+      {LESSON_STATUS_LABEL[status]}
+    </span>
+  );
+}
 
 /**
- * Course home / lesson list placeholder.
- *
- * P2 replaces this with real lesson states (current / available / completed /
- * resumable) driven by the progress store and the generated lesson manifest.
- * The cards below are inert scaffolding that exercises the design tokens;
- * no lesson content is hardcoded here (AGENTS.md).
+ * One lesson row of the linear course. The action is the ONLY control here:
+ * a link for playable states, an inert labelled control when locked.
+ */
+function LessonListItem({
+  lesson,
+  status,
+}: {
+  lesson: Lesson;
+  status: LessonStatus;
+}) {
+  const name = `Lesson ${lesson.index}: ${lesson.title}`;
+  const entryLabel =
+    lesson.kind === "phrases"
+      ? `${lesson.entries.length} phrases`
+      : `${lesson.entries.length} words`;
+
+  const action =
+    status === "locked" ? (
+      <Button variant="outline" size="lg" className="min-h-touch" disabled>
+        <Lock size={16} weight="fill" aria-hidden />
+        Locked
+      </Button>
+    ) : (
+      <Link
+        href={`/lesson/${lesson.id}`}
+        aria-label={`${status === "resumable" ? "Resume" : status === "completed" ? "Practice again" : "Start"} ${name}`}
+        className={cn(
+          buttonVariants({
+            variant: status === "current" ? "default" : "outline",
+            size: "lg",
+          }),
+          "min-h-touch gap-1.5 self-start",
+        )}
+      >
+        {status === "resumable" ? (
+          <ArrowCounterClockwise size={16} weight="fill" aria-hidden />
+        ) : null}
+        {status === "resumable" ? "Resume" : status === "completed" ? "Practice again" : "Start"}
+      </Link>
+    );
+
+  return (
+    <li>
+<Card className={cn("shadow-card", status === "locked" && "opacity-70")}>
+        <CardContent className="flex flex-wrap items-center justify-between gap-base">
+          <div className="min-w-0 flex-1 basis-full xs:basis-auto">
+            <p className="text-muted-foreground">Lesson {lesson.index}</p>
+            <h3 className="text-heading wrap-anywhere">{lesson.title}</h3>
+            <p className="text-muted-foreground">
+              {entryLabel}, {formatDuration(lesson.durationSeconds)}
+            </p>
+          </div>
+          <div className="flex flex-col items-end gap-base xs:flex-row xs:items-center">
+            {/* Locked needs no badge: the action button already says so. */}
+            {status !== "locked" ? <StatusBadge status={status} /> : null}
+            {action}
+          </div>
+        </CardContent>
+      </Card>
+    </li>
+  );
+}
+
+/**
+ * Course home: fun-facts banner + the single linear lesson list rendered from
+ * the generated manifest, with per-lesson state driven by on-device stores.
  */
 export default function HomePage() {
+  const manifestState = useCourseManifest();
+  const lessonProgress = useProgressStore((s) => s.lessons);
+  const attempt = useResumeStore((s) => s.attempt);
+
+  const statuses = useMemo(() => {
+    if (manifestState.status !== "ready") return {};
+    return deriveLessonStatuses(
+      manifestState.manifest.lessons.map((l) => l.id),
+      lessonProgress,
+      attempt?.lessonId ?? null,
+    );
+  }, [manifestState, lessonProgress, attempt]);
+
+  const facts = useMemo(
+    () => (manifestState.status === "ready" ? collectFacts(manifestState.manifest) : []),
+    [manifestState],
+  );
+
+  const completedCount =
+    manifestState.status === "ready"
+      ? manifestState.manifest.lessons.filter(
+          (l) => statuses[l.id] === "completed",
+        ).length
+      : 0;
+
   return (
     <main className="flex flex-1 flex-col gap-gutter pt-gutter">
       <header className="flex items-center justify-between gap-base">
@@ -24,44 +150,72 @@ export default function HomePage() {
         </Link>
       </header>
 
-      <section aria-labelledby="lessons-heading" className="flex flex-col gap-base">
-        <h2 id="lessons-heading" className="text-heading">
-          Your course
-        </h2>
+      {/* Screen-reader-only load announcement; sighted users see the list. */}
+      <p role="status" className="sr-only">
+        {manifestState.status === "ready"
+          ? `Course loaded: ${manifestState.manifest.lessons.length} lessons`
+          : ""}
+      </p>
 
-        <Card className="shadow-card">
-          <CardHeader>
-            <CardTitle className="text-heading">Lesson 1</CardTitle>
-          </CardHeader>
-          <CardContent className="flex flex-col gap-base">
-            <p className="text-muted-foreground">
-              Placeholder card. Lesson data arrives with the P1 pipeline and the
-              P2 player.
-            </p>
-            <Button size="lg" className="min-h-touch" disabled>
-              Start
+      {manifestState.status === "error" ? (
+        <Card className="shadow-card ring-destructive/40">
+          <CardContent className="flex flex-col items-start gap-base py-base">
+            <h2 className="text-heading text-destructive">
+              <WarningCircle size={20} weight="fill" aria-hidden className="mr-1 inline align-[-0.2em]" />
+              Couldn't load your course
+            </h2>
+            <p>Check your connection, then try again.</p>
+            <Button
+              variant="outline"
+              size="lg"
+              className="min-h-touch"
+              onClick={manifestState.retry}
+            >
+              Retry
             </Button>
           </CardContent>
         </Card>
+      ) : null}
 
-        <Card className="shadow-card opacity-70">
-          <CardHeader>
-            <CardTitle className="text-heading">Lesson 2</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <p className="text-muted-foreground">Locked until Lesson 1 is done.</p>
-          </CardContent>
-        </Card>
-      </section>
+      {manifestState.status === "loading" ? (
+        // Skeleton rows matching the final list shape.
+        <div aria-hidden className="flex flex-col gap-base">
+          {[0, 1, 2].map((i) => (
+            <div key={i} className="animate-pulse rounded-lg bg-card p-base shadow-card">
+              <div className="mb-base h-4 w-24 rounded-xs bg-muted" />
+              <div className="mb-base h-5 w-3/4 rounded-xs bg-muted" />
+              <div className="h-11 w-32 rounded-xs bg-muted" />
+            </div>
+          ))}
+        </div>
+      ) : null}
 
-      <footer className="mt-auto pt-gutter">
-        <Link
-          href="/spike"
-          className="flex min-h-touch items-center text-body text-accent underline"
-        >
-          Open playback spike
-        </Link>
-      </footer>
+      {manifestState.status === "ready" ? (
+        <>
+          <FunFactsBanner facts={facts} />
+
+          <section aria-labelledby="lessons-heading" className="flex flex-col gap-base">
+            <div className="flex items-baseline justify-between gap-base">
+              <h2 id="lessons-heading" className="text-heading">
+                Your course
+              </h2>
+              <p className="text-muted-foreground">
+                {completedCount} of {manifestState.manifest.lessons.length} done
+              </p>
+            </div>
+
+            <ol className="flex flex-col gap-base">
+              {manifestState.manifest.lessons.map((lesson) => (
+                <LessonListItem
+                  key={lesson.id}
+                  lesson={lesson}
+                  status={statuses[lesson.id] ?? "locked"}
+                />
+              ))}
+            </ol>
+          </section>
+        </>
+      ) : null}
     </main>
   );
 }
