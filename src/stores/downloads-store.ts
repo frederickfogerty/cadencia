@@ -86,9 +86,7 @@ export interface DownloadsState extends DownloadsData, DownloadsActions {
 type PersistedDownloads = DownloadsData;
 type DownloadsStore = ReturnType<typeof buildDownloadsStore>;
 
-function buildDownloadsStore(
-  storage?: PersistStorage<PersistedDownloads>,
-): DownloadsStore {
+function buildDownloadsStore(storage?: PersistStorage<PersistedDownloads>) {
   return create<DownloadsState>()(
     persist(
       (set) => ({

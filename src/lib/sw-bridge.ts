@@ -1,6 +1,6 @@
 /**
  * Typed client seam between the app and the hand-written service worker
- * (public/sw.js — read its header for the caching design). Every worker
+ * (public/sw.js - read its header for the caching design). Every worker
  * contact funnels through here so components stay DOM-only and the literal
  * message protocol lives in exactly two mirrored places.
  *
