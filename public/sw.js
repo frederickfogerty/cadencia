@@ -1,5 +1,5 @@
 /*
- * Cadencia service worker (hand-written; no SW plugin — docs/PLAN.md P3).
+ * Cadencia service worker (hand-written; no SW plugin - docs/PLAN.md P3).
  *
  * Responsibilities:
  *
