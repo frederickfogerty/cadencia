@@ -5,3 +5,13 @@ dist/
 *.local
 data/corpus/lyrics/
 .DS_Store
+
+# python build tooling
+__pycache__/
+*.py[cod]
+
+# tts clip cache (regenerable; per docs/AUDIO-PIPELINE.md)
+.cache/
+
+# pytest
+.pytest_cache/
