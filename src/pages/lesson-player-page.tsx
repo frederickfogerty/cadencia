@@ -12,7 +12,7 @@ export default function LessonPlayerPage() {
   const params = useParams<{ id: string }>();
 
   return (
-    <main className="flex min-h-[100dvh] flex-1 flex-col gap-gutter pt-gutter">
+    <main className="flex flex-1 flex-col gap-gutter pt-gutter">
       <header>
         <Link
           href="/"
