@@ -27,6 +27,14 @@ stitch step                concatenates segments with computed silences
 public/audio + manifest    lessons.json manifest consumed by the app
 ```
 
+## Lesson composition
+
+One linear course mixing both series: phrase lessons (12 entries, ~7 min)
+then word lessons (20 entries: 5 review + 15 new, ~7–8 min). Each lesson has
+5 review slots drawing from everything previously taught: **missed-first**
+(entries flagged at last lesson-end come back sooner), then **interval-due**
+(light SRS ladder — ~1/3/7/14 days since last seen).
+
 ## Timing rules
 
 - **Recall pause** (after the Spanish word): proportional to the spoken length
@@ -37,9 +45,10 @@ public/audio + manifest    lessons.json manifest consumed by the app
 
 ## Reproducibility
 
-Generation must be deterministic from `data/` + `scripts/` alone: same inputs,
-same lesson. The TTS cache exists to save cost/time, not to hold state — any
-asset must be regenerable from source data.
+Which entries a lesson contains is deterministic from `data/` + `scripts/`.
+Within-lesson order is a **fresh shuffle** per generation — lessons are
+generated once and shipped as static assets, so regeneration cost is zero and
+novelty is free. The TTS cache exists to save time, not to hold state.
 
 ## Voices
 
