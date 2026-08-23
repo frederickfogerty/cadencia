@@ -17,7 +17,13 @@
  *                                                   unexpectedly)
  *   error                      -> failed            (-> error)
  *   no timeupdate for 5s while playing -> stalled   (-> interrupted; playback stalled)
- *   learner taps Resume/Retry  -> retry             (error/interrupted -> loading)
+ *   learner taps Reload/Retry  -> retry             (error/interrupted -> loading;
+ *                                                   reload + seek to the saved
+ *                                                   position, then play again)
+ *
+ * An interruption that left the element healthy (backgrounding pause) is
+ * recovered with a plain play() instead: playbackStarted maps
+ * interrupted -> playing directly, so no reload is needed.
  *
  * `document.hidden` is deliberately the backgrounding signal: platforms that
  * keep playing while hidden never fire `pause`, so playback continues there;
@@ -100,6 +106,26 @@ export const PLAYER_STATUS_LABEL: Record<PlayerStateName, string> = {
   error: "Audio error",
   completed: "Complete",
 };
+
+/**
+ * True when a playback position is at (or within the completion epsilon of)
+ * the end of the track. Used in two places:
+ * - the DOM `ended` handler decides completed vs interrupted;
+ * - after a reload, the restored resume pointer is compared against the
+ *   freshly-known duration so an attempt whose audio already finished lands
+ *   straight in `completed` (entry reveal) instead of asking for a replay.
+ * Unknown durations never count as near-end.
+ */
+export function isNearEnd(
+  positionSeconds: number,
+  durationSeconds: number,
+): boolean {
+  if (!Number.isFinite(positionSeconds) || !Number.isFinite(durationSeconds)) {
+    return false;
+  }
+  if (durationSeconds <= 0) return false;
+  return durationSeconds - positionSeconds <= COMPLETION_EPSILON_SECONDS;
+}
 
 /** mm:ss clock; "--:--" while duration is unknown. */
 export function formatClock(seconds: number): string {

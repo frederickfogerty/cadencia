@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import {
   formatClock,
+  isNearEnd,
   transitionPlayer,
   type PlayerEvent,
   type PlayerStateName,
@@ -93,5 +94,25 @@ describe("formatClock", () => {
     expect(formatClock(0)).toBe("0:00");
     expect(formatClock(327.77)).toBe("5:27");
     expect(formatClock(Number.NaN)).toBe("--:--");
+  });
+});
+
+describe("isNearEnd (completion epsilon)", () => {
+  it("counts the exact end and positions within the epsilon", () => {
+    const duration = 327.77;
+    expect(isNearEnd(duration, duration)).toBe(true);
+    expect(isNearEnd(duration - 0.5, duration)).toBe(true);
+    expect(isNearEnd(duration - 0.49, duration)).toBe(true);
+  });
+
+  it("rejects positions meaningfully before the end", () => {
+    expect(isNearEnd(300, 327.77)).toBe(false);
+    expect(isNearEnd(0, 327.77)).toBe(false);
+  });
+
+  it("never fires for unknown or degenerate durations", () => {
+    expect(isNearEnd(120, Number.NaN)).toBe(false);
+    expect(isNearEnd(Number.NaN, 100)).toBe(false);
+    expect(isNearEnd(0, 0)).toBe(false);
   });
 });
