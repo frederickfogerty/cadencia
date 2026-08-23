@@ -1,0 +1,409 @@
+{
+ "version": 1,
+ "course": {
+  "id": "cadencia-v1",
+  "title": "Cadencia — salsa Spanish by ear",
+  "seed": 20260808,
+  "totalLessons": 3,
+  "spareEntryIds": [
+   "phrase-chama",
+   "phrase-b-rbaro",
+   "phrase-guajiro",
+   "phrase-ch-vere"
+  ],
+  "notes": [
+   "4 spare phrases beyond the 36 taught (chama, bárbaro, guajiro, chévere).",
+   "No word lessons: data/words.json does not exist yet."
+  ]
+ },
+ "lessons": [
+  {
+   "id": "lesson-01",
+   "index": 1,
+   "kind": "phrases",
+   "title": "Salsa Phrases — Jaleos & Calls",
+   "durationSeconds": 327.77,
+   "audioPath": "/audio/lessons/lesson-01.mp3",
+   "entries": [
+    {
+     "id": "phrase-sabroso",
+     "es": "¡Sabroso!",
+     "en": "Tasty! Groovy!",
+     "pos": "phrase",
+     "tags": [
+      "jaleo"
+     ],
+     "fact": "Same root as “sabor” (flavor) — the classic praise for music that feels just right."
+    },
+    {
+     "id": "phrase-candelaaa",
+     "es": "¡Candelaaa!",
+     "en": "It's burning hot!",
+     "pos": "phrase",
+     "tags": [
+      "jaleo",
+      "slang"
+     ],
+     "fact": "Candela means fire AND trouble (“meterse en candela”) — context decides."
+    },
+    {
+     "id": "phrase-que-viva",
+     "es": "¡Que viva!",
+     "en": "Long live!",
+     "pos": "phrase",
+     "tags": [
+      "jaleo"
+     ]
+    },
+    {
+     "id": "phrase-duro",
+     "es": "¡Duro!",
+     "en": "Hard! Killer!",
+     "pos": "phrase",
+     "tags": [
+      "jaleo",
+      "slang"
+     ]
+    },
+    {
+     "id": "phrase-ricooo",
+     "es": "¡Ricooo!",
+     "en": "That feels so good!",
+     "pos": "phrase",
+     "tags": [
+      "jaleo"
+     ],
+     "fact": "Literally “delicious” — for smooth moves and tasty rhythms."
+    },
+    {
+     "id": "phrase-esooo",
+     "es": "¡Esooo!",
+     "en": "That's it! Nailed it!",
+     "pos": "phrase",
+     "tags": [
+      "jaleo"
+     ],
+     "fact": "Literally just “that!” — aimed at a dancer or musician after a sharp move."
+    },
+    {
+     "id": "phrase-az-car",
+     "es": "¡Azúcar!",
+     "en": "Sugar!",
+     "pos": "phrase",
+     "tags": [
+      "jaleo"
+     ],
+     "fact": "Celia Cruz's signature shout — reportedly born when a waiter asked how she took her coffee."
+    },
+    {
+     "id": "phrase-dale",
+     "es": "¡Dale!",
+     "en": "Go on! Let's go!",
+     "pos": "phrase",
+     "tags": [
+      "jaleo",
+      "slang"
+     ]
+    },
+    {
+     "id": "phrase-se-fue",
+     "es": "¡Se fue!",
+     "en": "It took off!",
+     "pos": "phrase",
+     "tags": [
+      "jaleo"
+     ],
+     "fact": "Literally “it left” — used when a break hits and the vibe explodes."
+    },
+    {
+     "id": "phrase-aguaaa",
+     "es": "¡Aguaaa!",
+     "en": "That's fire!",
+     "pos": "phrase",
+     "tags": [
+      "jaleo"
+     ],
+     "fact": "Nothing to do with water — it means “that's fire, keep flowing!”, shouted when the groove is on point."
+    },
+    {
+     "id": "phrase-ay-nema",
+     "es": "¡Ay, nema!",
+     "en": "Oh yeah, brother!",
+     "pos": "phrase",
+     "tags": [
+      "jaleo",
+      "slang"
+     ],
+     "fact": "“Nema” is Cuban for bro/dude."
+    },
+    {
+     "id": "phrase-fuego",
+     "es": "¡Fuego!",
+     "en": "Fire!",
+     "pos": "phrase",
+     "tags": [
+      "jaleo"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "lesson-02",
+   "index": 2,
+   "kind": "phrases",
+   "title": "Salsa Phrases — Street & Dance Floor",
+   "durationSeconds": 326.87,
+   "audioPath": "/audio/lessons/lesson-02.mp3",
+   "entries": [
+    {
+     "id": "phrase-se-form",
+     "es": "¡Se formó!",
+     "en": "It's on!",
+     "pos": "phrase",
+     "tags": [
+      "jaleo"
+     ],
+     "fact": "Literally “it formed” — shouted when things kick off."
+    },
+    {
+     "id": "phrase-d-nde-est-mi-gente",
+     "es": "¿Dónde está mi gente?",
+     "en": "Where are my people?",
+     "pos": "phrase",
+     "tags": [
+      "jaleo"
+     ],
+     "fact": "The classic crowd call — the dance floor answers back."
+    },
+    {
+     "id": "phrase-mano-por-arriba",
+     "es": "¡Mano por arriba!",
+     "en": "Hands up!",
+     "pos": "phrase",
+     "tags": [
+      "jaleo"
+     ]
+    },
+    {
+     "id": "phrase-echa-pa-lante",
+     "es": "¡Echa pa'lante!",
+     "en": "Keep pushing forward!",
+     "pos": "phrase",
+     "tags": [
+      "jaleo"
+     ]
+    },
+    {
+     "id": "phrase-pa-lante",
+     "es": "¡Pa'lante!",
+     "en": "Forward! Keep going!",
+     "pos": "phrase",
+     "tags": [
+      "jaleo",
+      "slang"
+     ],
+     "fact": "Contraction of “para adelante” — Cuban Spanish swallows syllables everywhere, and jaleos prove it."
+    },
+    {
+     "id": "phrase-a-gozar",
+     "es": "¡A gozar!",
+     "en": "Enjoy!",
+     "pos": "phrase",
+     "tags": [
+      "jaleo"
+     ],
+     "fact": "Gozar = to enjoy deeply. You'll hear “a gozaaar” stretched across whole breaks."
+    },
+    {
+     "id": "phrase-coro",
+     "es": "¡Coro!",
+     "en": "Chorus!",
+     "pos": "phrase",
+     "tags": [
+      "structure"
+     ],
+     "fact": "Singers shout it to cue the coro (chorus) — listen for it right before the hook returns."
+    },
+    {
+     "id": "phrase-tumbao",
+     "es": "tumbao",
+     "en": "the groove",
+     "pos": "phrase",
+     "tags": [
+      "structure",
+      "slang"
+     ],
+     "fact": "The interlocking bass/conga groove — in dance it also means swagger."
+    },
+    {
+     "id": "phrase-suena",
+     "es": "¡Suena!",
+     "en": "It sounds!",
+     "pos": "phrase",
+     "tags": [
+      "jaleo"
+     ],
+     "fact": "Praising the band: “it sounds (great)!” — same word as the verb “to sound/play”."
+    },
+    {
+     "id": "phrase-dale-mambo",
+     "es": "¡Dale mambo!",
+     "en": "Bring in the mambo section!",
+     "pos": "phrase",
+     "tags": [
+      "structure"
+     ],
+     "fact": "Does NOT mean “dance mambo” — it calls in the mambo: the high-energy instrumental section of the song."
+    },
+    {
+     "id": "phrase-b-ilalo",
+     "es": "¡Báilalo!",
+     "en": "Dance it!",
+     "pos": "phrase",
+     "tags": [
+      "jaleo"
+     ]
+    },
+    {
+     "id": "phrase-bulla",
+     "es": "¡Bulla!",
+     "en": "Make some noise!",
+     "pos": "phrase",
+     "tags": [
+      "jaleo",
+      "slang"
+     ],
+     "fact": "Bulla (also spelled buya) literally means racket/noise — shouting it demands more of it."
+    }
+   ]
+  },
+  {
+   "id": "lesson-03",
+   "index": 3,
+   "kind": "phrases",
+   "title": "Salsa Phrases — Musical Structure",
+   "durationSeconds": 324.84,
+   "audioPath": "/audio/lessons/lesson-03.mp3",
+   "entries": [
+    {
+     "id": "phrase-songo",
+     "es": "songo",
+     "en": "songo (groove style)",
+     "pos": "phrase",
+     "tags": [
+      "structure"
+     ],
+     "fact": "Invented by Los Van Van — songo changed Cuban music forever, and they're in your playlist corpus."
+    },
+    {
+     "id": "phrase-temba",
+     "es": "temba",
+     "en": "older person",
+     "pos": "phrase",
+     "tags": [
+      "slang"
+     ]
+    },
+    {
+     "id": "phrase-jeva",
+     "es": "jeva",
+     "en": "girlfriend",
+     "pos": "phrase",
+     "tags": [
+      "slang"
+     ]
+    },
+    {
+     "id": "phrase-son",
+     "es": "son",
+     "en": "son (the root genre)",
+     "pos": "phrase",
+     "tags": [
+      "structure"
+     ],
+     "fact": "Cuban son is the grandfather of salsa — when singers shout “¡son!” they're pointing at the roots."
+    },
+    {
+     "id": "phrase-timba",
+     "es": "timba",
+     "en": "Cuban salsa",
+     "pos": "phrase",
+     "tags": [
+      "structure"
+     ],
+     "fact": "Cubans call their dance music “timba” — “salsa” is the pan-Latin industry term."
+    },
+    {
+     "id": "phrase-echa-le-a",
+     "es": "¡Echa leña!",
+     "en": "Add firewood! Turn it up!",
+     "pos": "phrase",
+     "tags": [
+      "jaleo"
+     ],
+     "fact": "Literally “throw firewood on it” — the demand to raise the energy."
+    },
+    {
+     "id": "phrase-guaguanc",
+     "es": "guaguancó",
+     "en": "guaguancó (rumba style)",
+     "pos": "phrase",
+     "tags": [
+      "structure"
+     ],
+     "fact": "A rumba style — when you hear it called, the song is dipping into rumba territory."
+    },
+    {
+     "id": "phrase-asere",
+     "es": "asere",
+     "en": "mate, dude",
+     "pos": "phrase",
+     "tags": [
+      "slang"
+     ],
+     "fact": "From the Afro-Cuban Abakuá fraternity — now the all-purpose Cuban greeting between friends."
+    },
+    {
+     "id": "phrase-montuno",
+     "es": "montuno",
+     "en": "the montuno section",
+     "pos": "phrase",
+     "tags": [
+      "structure"
+     ],
+     "fact": "The call-and-response section where the singer improvises over the chorus — the heart of salsa."
+    },
+    {
+     "id": "phrase-qu-bol",
+     "es": "¿Qué bolá?",
+     "en": "What's up?",
+     "pos": "phrase",
+     "tags": [
+      "slang"
+     ],
+     "fact": "“Bolá” isn't even a word — THE Cuban greeting, untranslatable and everywhere."
+    },
+    {
+     "id": "phrase-dale-tromb-n",
+     "es": "¡Dale trombón!",
+     "en": "Give it to the trombone!",
+     "pos": "phrase",
+     "tags": [
+      "structure"
+     ],
+     "fact": "Soloist calls — swap in any instrument (¡Dale piano!, ¡Dale conga!) to hand them the spotlight."
+    },
+    {
+     "id": "phrase-clave",
+     "es": "clave",
+     "en": "the clave rhythm",
+     "pos": "phrase",
+     "tags": [
+      "structure"
+     ],
+     "fact": "The 2-3 or 3-2 pattern everything is built on. Dancers say “con clave” = on the beat that matters."
+    }
+   ]
+  }
+ ]
+}
