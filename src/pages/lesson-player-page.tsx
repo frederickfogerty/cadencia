@@ -47,17 +47,19 @@ export default function LessonPlayerPage() {
   const [missed, setMissed] = useState<ReadonlySet<string>>(new Set());
   const [gradingSubmitted, setGradingSubmitted] = useState(false);
 
-  // Cache-on-first-play (docs/PLAN.md P3): once playback has started the
-  // worker stores a complete copy while streaming continues; its outcome is
-  // surfaced under the transport (never during eyes-free playback).
-  const [playbackStarted, setPlaybackStarted] = useState(false);
+  // Cache-on-first-play (docs/PLAN.md P3): once THIS lesson's playback has
+  // started the worker stores a complete copy while streaming continues; its
+  // outcome is surfaced under the transport (never during eyes-free
+  // playback). Keyed by lesson id because the page instance survives route
+  // param changes - opening another lesson must not inherit its start.
+  const [startedLessonId, setStartedLessonId] = useState<string | null>(null);
   useEffect(() => {
-    if (player.state === "playing") setPlaybackStarted(true);
-  }, [player.state]);
+    if (player.state === "playing" && lessonId) setStartedLessonId(lessonId);
+  }, [lessonId, player.state]);
   const offlineSave = useSaveLessonOffline({
     lessonId,
     audioPath: lesson?.audioPath ?? "",
-    playbackStarted,
+    playbackStarted: startedLessonId !== null && startedLessonId === lessonId,
   });
 
   // Eyes-free rule (docs/PLAN.md P2): while audio plays the page renders the
