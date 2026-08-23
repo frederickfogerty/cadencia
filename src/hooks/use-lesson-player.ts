@@ -111,7 +111,9 @@ export function useLessonPlayer({
   }, [audio, dispatch]);
 
   useEffect(() => {
-    if (!audio) return;
+    // The manifest resolves asynchronously; until the real path arrives the
+    // element stays silent (assigning an empty src would fire a bogus error).
+    if (!audio || !audioPath) return;
 
     let lastProgressAt = Date.now();
     let lastSaveAt = Date.now();
