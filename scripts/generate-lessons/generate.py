@@ -98,7 +98,8 @@ async def run(args) -> int:
     # 2. synthesize every unique clip once
     all_keys = sorted({k.cache_name(): k
                        for segs in scripts.values()
-                       for k in lesson_script.clip_keys(segs)}.values())
+                       for k in lesson_script.clip_keys(segs)}.values(),
+                      key=lambda k: k.cache_name())
     print(f"{len(all_keys)} unique clips to synthesize "
           f"(cache dir {config.TTS_CACHE_DIR})")
     synth = tts.ClipSynthesizer(cache_dir=config.TTS_CACHE_DIR)
