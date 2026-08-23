@@ -75,4 +75,22 @@ describe("resume store (ungraded-attempt pointer)", () => {
     expect(store.getState().attempt).toBeNull();
     expect(rec.persistedState()?.attempt).toBeNull();
   });
+
+  it("an ungraded attempt survives an app reload via persisted storage", () => {
+    // Instance 1 plays a while, then the app dies.
+    const firstSession = createResumeStoreForTest(rec.storage);
+    firstSession.getState().startAttempt("lesson-02", T0);
+    firstSession.getState().savePosition("lesson-02", 97.5);
+
+    // Instance 2 is a completely fresh in-memory store rehydrating from the
+    // same storage: exactly what happens after a reload.
+    const secondSession = createResumeStoreForTest(rec.storage);
+
+    expect(secondSession.getState().attempt).toEqual({
+      lessonId: "lesson-02",
+      positionSeconds: 97.5,
+      // savePosition stamps wall-clock time, not the attempt start.
+      updatedAt: expect.any(String),
+    });
+  });
 });
