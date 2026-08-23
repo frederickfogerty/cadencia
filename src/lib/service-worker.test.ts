@@ -23,6 +23,7 @@ interface SwTestHooks {
     cached: Response,
     rangeHeader: string,
   ) => Promise<Response>;
+  shellAssetUrls: (html: string) => string[];
 }
 
 const hooks = () =>
@@ -51,6 +52,26 @@ function fullResponse(size: number): Response {
 async function bytes(response: Response): Promise<Uint8Array> {
   return new Uint8Array(await response.arrayBuffer());
 }
+
+describe("shellAssetUrls (install-time precache input)", () => {
+  it("extracts hashed js + css assets from the built index.html", () => {
+    const html = `<!doctype html><html><head>
+      <script type="module" crossorigin src="/assets/index-B_oK0YlT.js"></script>
+      <link rel="stylesheet" href="/assets/index-nE2rBReG.css">
+    </head><body></body></html>`;
+    expect(hooks().shellAssetUrls(html)).toEqual([
+      "/assets/index-B_oK0YlT.js",
+      "/assets/index-nE2rBReG.css",
+    ]);
+  });
+
+  it("ignores external and non-asset URLs", () => {
+    const html = `<link rel="manifest" href="/manifest.webmanifest">
+      <script src="https://cdn.example.com/x.js"></script>
+      <img src="/icons/icon-192.png">`;
+    expect(hooks().shellAssetUrls(html)).toEqual([]);
+  });
+});
 
 describe("parseRangeHeader", () => {
   it("parses a closed range", () => {

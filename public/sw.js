@@ -331,6 +331,63 @@ function serveStaticAsset(request, event) {
     });
 }
 
+/** Hashed build assets referenced by the app shell document. */
+var SHELL_ASSET_PATTERN = /(?:src|href)="(\/assets\/[^"]+)"/g;
+
+/** Collect "/assets/..." URLs from an index.html string. */
+function shellAssetUrls(html) {
+  var urls = [];
+  var match;
+  SHELL_ASSET_PATTERN.lastIndex = 0;
+  while ((match = SHELL_ASSET_PATTERN.exec(String(html))) !== null) {
+    urls.push(match[1]);
+  }
+  return urls;
+}
+
+/**
+ * Install-time shell precache: without this, a learner whose FIRST visit is
+ * followed by immediate offline use would have cached lessons but no way to
+ * boot the app (runtime caching only sees navigations made while
+ * controlled). Fetches the document with cache:"reload" so a deploy's new
+ * index.html cannot come back stale from the HTTP cache, stores it, and
+ * caches every hashed asset + static extra it references.
+ */
+function precacheShell() {
+  var cache;
+  return caches
+    .open(SHELL_CACHE_NAME)
+    .then(function (opened) {
+      cache = opened;
+      return fetch("/", { cache: "reload" });
+    })
+    .then(function (response) {
+      if (!response.ok) throw new Error("shell fetch failed");
+      return response.text().then(function (html) {
+        return cache
+          .put(
+            "/",
+            new Response(html, {
+              headers: { "Content-Type": "text/html; charset=utf-8" },
+            }),
+          )
+          .then(function () {
+            var urls = shellAssetUrls(html)
+              .concat(STATIC_SHELL_PATHS)
+              .concat([MANIFEST_PATH]);
+            return Promise.all(
+              urls.map(function (url) {
+                return fetch(url, { cache: "reload" }).then(function (asset) {
+                  if (!asset.ok) return undefined; // skip missing extras
+                  return cache.put(url, asset);
+                });
+              }),
+            );
+          });
+      });
+    });
+}
+
 /* -------------------------------------------------------------------------
  * Lifecycle + wiring (skipped when node imports this file for unit tests).
  * ---------------------------------------------------------------------- */
@@ -352,9 +409,15 @@ function isHandledRequest(url, request) {
 }
 
 if (typeof self !== "undefined" && typeof caches !== "undefined") {
-  self.addEventListener("install", function () {
-    // Small, asset-free install: activating immediately is safe.
+  self.addEventListener("install", function (event) {
+    // Small, asset-free install besides the shell precache below.
     self.skipWaiting();
+    event.waitUntil(
+      precacheShell().catch(function () {
+        // Best-effort: a failed shell precache must not block activation;
+        // runtime caching still fills gaps on later visits.
+      }),
+    );
   });
 
   self.addEventListener("activate", function (event) {
@@ -487,6 +550,7 @@ if (typeof self === "undefined" || typeof caches === "undefined") {
     parseRangeHeader: parseRangeHeader,
     resolveByteSlice: resolveByteSlice,
     buildPartialResponse: buildPartialResponse,
+    shellAssetUrls: shellAssetUrls,
     MSG_TYPES: MSG_TYPES,
     cacheNames: {
       audio: AUDIO_CACHE_NAME,
