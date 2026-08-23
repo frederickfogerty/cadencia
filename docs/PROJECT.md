@@ -14,9 +14,14 @@ understanding Spanish songs — starting with **Cuban salsa**.
   (ADR 0003) for App Store distribution, giving on-device scheduled
   practice-reminder notifications. The same build also ships to the web as an
   installable PWA.
-- **Pre-generated audio**: lessons are generated ahead of time by scripts using a
-  text-to-speech engine that supports both Spanish and English, and shipped as
-  static assets (also stored online, e.g. deployed with the app).
+- **Pre-generated audio**: lessons are generated ahead of time by scripts using
+  a TTS engine and shipped as static assets committed to the repo (see
+  [adr/0004](adr/0004-audio-in-repo.md)).
+- **Eyes-free by design**: during playback the screen shows only transport
+  controls (play/pause, progress) — pure ear training, nothing to read.
+  Entries are revealed at lesson end, which doubles as the grading surface:
+  tap the chips you missed. Progress (per-entry `lastSeen`/`dueAt`/
+  `missedCount`, lesson completion) lives in localStorage.
 
 ## Lesson format (the core loop)
 
@@ -72,11 +77,10 @@ built SPA with a real design system.
 ## Roadmap
 
 **Now**
-1. Curate the salsa phrase list (jaleos + slang) and generate phrase lessons.
-2. Build the hybrid word list (general frequency + salsa corpus re-ranking).
-3. Build the mobile-first SPA around the lessons (player, progress, fun-facts
-   banner).
-4. Wrap the SPA in a Capacitor shell (iOS) and add scheduled practice-reminder
+1. ~~Curate the salsa phrase list~~ ✅ (`data/phrases.json`) · build hybrid word list
+2. Build the mobile-first SPA around the lessons (player, progress, fun-facts
+   banner) — phased, see [PLAN.md](PLAN.md)
+3. Wrap the SPA in a Capacitor shell (iOS) and add scheduled practice-reminder
    local notifications (ADR 0003).
 
 **Future**
