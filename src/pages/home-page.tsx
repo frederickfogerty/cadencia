@@ -160,7 +160,9 @@ export default function HomePage() {
       {manifestState.status === "error" ? (
         <Card className="shadow-card ring-destructive/40">
           <CardContent className="flex flex-col items-start gap-base py-base">
-            <h2 className="text-heading text-destructive">
+            {/* Full-contrast text carries the message; the red ring and the
+                warning glyph shape carry severity without failing AA. */}
+            <h2 className="text-heading">
               <WarningCircle size={20} weight="fill" aria-hidden className="mr-1 inline align-[-0.2em]" />
               Couldn't load your course
             </h2>
