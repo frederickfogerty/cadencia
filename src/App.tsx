@@ -4,6 +4,7 @@ import { useHashLocation } from "wouter/use-hash-location";
 import HomePage from "@/pages/home-page";
 import LessonPlayerPage from "@/pages/lesson-player-page";
 import SettingsPage from "@/pages/settings-page";
+import SpikePage from "@/pages/spike-page";
 
 function NotFound() {
   return (
@@ -28,6 +29,7 @@ export default function App() {
           <Route path="/" component={HomePage} />
           <Route path="/lesson/:id" component={LessonPlayerPage} />
           <Route path="/settings" component={SettingsPage} />
+          <Route path="/spike" component={SpikePage} />
           <Route component={NotFound} />
         </Switch>
       </div>
