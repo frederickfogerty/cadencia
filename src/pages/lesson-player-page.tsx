@@ -118,6 +118,7 @@ export default function LessonPlayerPage() {
         onToggleMissed={(entryId) =>
           setMissed((prev) => toggleMissed(prev, entryId))
         }
+        onLeaveWithoutSaving={() => navigate("/")}
         onSubmitGrading={() => {
           // The single progress write of the whole lesson loop, plus the
           // attempt cleanup that makes the lesson read as completed.

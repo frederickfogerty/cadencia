@@ -12,6 +12,8 @@ interface EntryRevealProps {
   missed: ReadonlySet<string>;
   onToggleMissed: (entryId: string) => void;
   onSubmitGrading: () => void;
+  /** Exit without submitting; the attempt stays resumable, nothing saved. */
+  onLeaveWithoutSaving: () => void;
 }
 
 /**
@@ -26,6 +28,7 @@ export function EntryReveal({
   missed,
   onToggleMissed,
   onSubmitGrading,
+  onLeaveWithoutSaving,
 }: EntryRevealProps) {
   const headingRef = useRef<HTMLHeadingElement>(null);
 
@@ -84,6 +87,16 @@ export function EntryReveal({
           className="min-h-touch w-full"
         >
           Submit grading
+        </Button>
+
+        {/* Escape hatch that matches the commit rule: leaving here keeps the
+            attempt resumable and writes no learning progress. */}
+        <Button
+          variant="ghost"
+          onClick={onLeaveWithoutSaving}
+          className="min-h-touch self-center"
+        >
+          Leave without saving
         </Button>
       </footer>
     </>

@@ -105,6 +105,7 @@ describe("EntryReveal render surface", () => {
           lesson={lesson}
           missed={new Set(["a"])}
           onToggleMissed={noop}
+          onLeaveWithoutSaving={noop}
           onSubmitGrading={noop}
         />,
       ),
@@ -115,6 +116,7 @@ describe("EntryReveal render surface", () => {
     expect(html).toContain('aria-pressed="false"'); // unmarked chip
     expect(html).toContain("1 phrase marked for review");
     expect(html).toContain("Submit grading");
+    expect(html).toContain("Leave without saving");
     expect(html).toContain("Nothing saves until you submit");
   });
 
@@ -125,6 +127,7 @@ describe("EntryReveal render surface", () => {
           lesson={lesson}
           missed={new Set()}
           onToggleMissed={noop}
+          onLeaveWithoutSaving={noop}
           onSubmitGrading={noop}
         />,
       ),
