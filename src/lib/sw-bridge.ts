@@ -66,7 +66,9 @@ export function isServiceWorkerSupported(): boolean {
 /**
  * Register public/sw.js and resolve once it is active (clients.claim() makes
  * it control this page even on first load). Resolves null when unsupported or
- * failed - never throws. Memoised; safe to call repeatedly.
+ * failed - never throws. Memoised only across SUCCESS: a failed registration
+ * resets the memo so a later call (e.g. after the network recovers) retries
+ * instead of permanently disabling offline bridging.
  */
 export function registerServiceWorker(): Promise<ServiceWorkerRegistration | null> {
   if (!isServiceWorkerSupported()) return Promise.resolve(null);
@@ -75,6 +77,7 @@ export function registerServiceWorker(): Promise<ServiceWorkerRegistration | nul
     .then((registration) => navigator.serviceWorker.ready.then(() => registration))
     .catch((error: unknown) => {
       console.warn("Cadencia: service worker unavailable", error);
+      registrationPromise = null; // retry on the next call; do not memoise failure
       return null;
     });
   return registrationPromise;
