@@ -159,6 +159,14 @@ export function useLessonPlayer({
       }
     };
 
+    // Browsers fire `playing` (not `play`) when a stalled stream
+    // auto-recovers, so the machine would otherwise sit in `interrupted`
+    // while audio is audibly playing and Resume would be a no-op. The
+    // transition (interrupted -> playing) is already legal; this is the
+    // same dispatch with the same bookkeeping, so both handlers share
+    // one body.
+    const onPlaying = onPlay;
+
     const onPause = () => {
       if (disposed) return;
       dispatch(
@@ -189,6 +197,7 @@ export function useLessonPlayer({
 
     audio.addEventListener("loadedmetadata", onLoadedMetadata);
     audio.addEventListener("play", onPlay);
+    audio.addEventListener("playing", onPlaying);
     audio.addEventListener("pause", onPause);
     audio.addEventListener("ended", onEnded);
     audio.addEventListener("error", onError);
@@ -224,6 +233,7 @@ export function useLessonPlayer({
       window.clearInterval(tick);
       audio.removeEventListener("loadedmetadata", onLoadedMetadata);
       audio.removeEventListener("play", onPlay);
+      audio.removeEventListener("playing", onPlaying);
       audio.removeEventListener("pause", onPause);
       audio.removeEventListener("ended", onEnded);
       audio.removeEventListener("error", onError);

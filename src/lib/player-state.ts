@@ -8,6 +8,9 @@
  *
  *   loadedmetadata            -> loaded            (loading -> ready)
  *   play                       -> playbackStarted   (ready/paused/interrupted -> playing)
+ *   playing (buffering done or -> playbackStarted   (same transition; a stalled
+ *    stall auto-recovery)                            stream that recovers fires
+ *                                                    only `playing`, not `play`)
  *   pause (document visible)   -> userPaused        (playing -> paused)
  *   pause (document hidden)    -> pausedWhileHidden (playing -> interrupted; the
  *                                                   app was backgrounded mid-play)
