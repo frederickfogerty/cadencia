@@ -1,26 +1,94 @@
 import { create } from "zustand";
-import { persist } from "zustand/middleware";
+import {
+  createJSONStorage,
+  persist,
+  type PersistStorage,
+} from "zustand/middleware";
 
 /**
- * Settings stub. Reminder controls are surfaced by the Capacitor shell in P4
- * (ADR 0003); offline/download management lands in P3. Shape may grow then —
- * bump the persist `version` and add a migrate function at that point.
+ * Settings (docs/P4-REMINDER-CONTRACT.md). Reminder preferences are the
+ * persisted half of the contract state model:
+ *
+ *   remindersEnabled: boolean   // default false
+ *   reminderTime: string        // "HH:mm", default "19:00"
+ *
+ * Invariant (kept by src/lib/reminders.ts syncReminder): `remindersEnabled ===
+ * true` always implies a live scheduled notification; `false` implies none
+ * pending. The store itself never flips the toggle - only the UI after a
+ * confirmed sync outcome does.
+ *
+ * Persist key "cadencia:settings", version 2 (v1 carried a single
+ * `reminderTime: string | null` from the P3 stub, which no UI ever wrote).
  */
-interface SettingsState {
-  /** Local reminder time as "HH:MM" (24h), or null while reminders are unset. */
-  reminderTime: string | null;
-  setReminderTime: (time: string | null) => void;
+
+/** Contract default reminder time ("HH:mm", 24h). */
+export const DEFAULT_REMINDER_TIME = "19:00";
+
+export interface ReminderSettingsState {
+  /** Whether a daily local notification is scheduled (see invariant above). */
+  remindersEnabled: boolean;
+  /** Daily reminder time as "HH:mm" (24h). */
+  reminderTime: string;
+  setRemindersEnabled: (enabled: boolean) => void;
+  setReminderTime: (time: string) => void;
 }
 
-export const useSettingsStore = create<SettingsState>()(
-  persist(
-    (set) => ({
-      reminderTime: null,
-      setReminderTime: (reminderTime) => set({ reminderTime }),
-    }),
-    {
-      name: "cadencia:settings",
-      version: 1,
-    },
-  ),
-);
+type PersistedSettings = Pick<
+  ReminderSettingsState,
+  "remindersEnabled" | "reminderTime"
+>;
+
+type SettingsStore = ReturnType<typeof buildSettingsStore>;
+
+function buildSettingsStore(storage?: PersistStorage<PersistedSettings>) {
+  return create<ReminderSettingsState>()(
+    persist(
+      (set) => ({
+        remindersEnabled: false,
+        reminderTime: DEFAULT_REMINDER_TIME,
+        setRemindersEnabled: (remindersEnabled) => set({ remindersEnabled }),
+        setReminderTime: (reminderTime) => set({ reminderTime }),
+      }),
+      {
+        name: "cadencia:settings",
+        version: 2,
+        migrate: (persisted, version) => {
+          // v1 (P3 stub) persisted only `reminderTime: string | null`; no UI
+          // could ever set it, so reminders were never on. Map the time over
+          // when present, else the contract default.
+          if (version < 2) {
+            const old = persisted as { reminderTime?: unknown };
+            return {
+              remindersEnabled: false,
+              reminderTime:
+                typeof old.reminderTime === "string"
+                  ? old.reminderTime
+                  : DEFAULT_REMINDER_TIME,
+            };
+          }
+          return persisted as PersistedSettings;
+        },
+        // Injectable so unit tests can assert exactly what is persisted.
+        // Undefined outside browsers (tests/SSR): persist degrades to memory.
+        storage:
+          storage ??
+          (typeof localStorage === "undefined"
+            ? undefined
+            : createJSONStorage<PersistedSettings>(() => localStorage)),
+        partialize: (state): PersistedSettings => ({
+          remindersEnabled: state.remindersEnabled,
+          reminderTime: state.reminderTime,
+        }),
+      },
+    ),
+  );
+}
+
+export const useSettingsStore = buildSettingsStore();
+
+/** Test seam: a fresh store backed by the given storage. */
+export function createSettingsStoreForTest(
+  storage: PersistStorage<PersistedSettings>,
+): SettingsStore {
+  return buildSettingsStore(storage);
+}
