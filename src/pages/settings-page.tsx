@@ -3,7 +3,6 @@ import { Link } from "wouter";
 import { Capacitor } from "@capacitor/core";
 import {
   ArrowCounterClockwise,
-  BellSimple,
   CheckCircle,
   DownloadSimple,
   WarningCircle,
@@ -21,6 +20,7 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
+import { ReminderSection } from "@/components/reminder-section";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { removeAllDownloads, resetLearningProgress } from "@/lib/maintenance";
@@ -29,10 +29,11 @@ import { useProgressStore } from "@/stores/progress-store";
 import { useResumeStore } from "@/stores/resume-store";
 
 /**
- * Settings (docs/PLAN.md P3): destructive maintenance with explicit
- * confirmation dialogs, plus a reminder section that renders ONLY when the
- * native shell is present (Capacitor.isNativePlatform() - detection only;
- * actual scheduling wiring is P4 per ADR 0003).
+ * Settings (docs/PLAN.md P3/P4): destructive maintenance with explicit
+ * confirmation dialogs, plus a daily reminder section that renders ONLY when
+ * the native shell is present (Capacitor.isNativePlatform() - the scheduling
+ * wiring itself lives in ReminderSection / src/lib/reminders.ts per ADR
+ * 0003 and docs/P4-REMINDER-CONTRACT.md).
  */
 export default function SettingsPage() {
   const downloads = useDownloadsStore((s) => s.lessons);
@@ -222,22 +223,9 @@ export default function SettingsPage() {
         </CardContent>
       </Card>
 
-      {/* Native-only stub (docs/PLAN.md P3): detection only - reminder
-          scheduling itself ships with P4 (ADR 0003). */}
-      {nativeAvailable ? (
-        <Card className="shadow-card">
-          <CardHeader>
-            <CardTitle className="text-heading">Daily reminder</CardTitle>
-          </CardHeader>
-          <CardContent className="flex items-start gap-1.5">
-            <BellSimple size={16} aria-hidden className="mt-0.5 shrink-0" />
-            <p className="text-muted-foreground">
-              Pick a daily practice time and Cadencia will remind you to
-              study. Scheduling arrives with the next app update.
-            </p>
-          </CardContent>
-        </Card>
-      ) : null}
+      {/* Native-only section (docs/P4-REMINDER-CONTRACT.md): the web build
+          never renders or invokes the notification plugin. */}
+      {nativeAvailable ? <ReminderSection /> : null}
     </main>
   );
 }

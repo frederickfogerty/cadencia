@@ -6,7 +6,9 @@ import SettingsPage from "./settings-page";
 /**
  * SSR smoke renders (node environment, no DOM): the settings page paints its
  * destructive-action surface - named triggers, honest consequence copy - and
- * gates the reminder stub on native capability ONLY (docs/PLAN.md P3).
+ * gates the reminder section on native capability ONLY (docs/PLAN.md P3;
+ * the section's scheduling logic itself is unit-tested separately in
+ * src/lib/reminders.test.ts and src/stores/settings-store.test.ts).
  *
  * zustand's SSR snapshot reads creation-time state, so the registry is
  * mocked here with a controllable facade; its real semantics are covered by
@@ -91,10 +93,18 @@ describe("SettingsPage render surface", () => {
     expect(html).not.toContain("Daily reminder");
   });
 
-  it("renders the reminder stub only when the native shell is present", () => {
+  it("renders the reminder section only when the native shell is present", () => {
     capacitorMock.isNativePlatform = () => true;
     const html = text(renderToString(<SettingsPage />));
     expect(html).toContain("Daily reminder");
-    expect(html).toContain("Scheduling arrives with the next app update");
+    // Toggle is labelled and rendered as a switch control.
+    expect(html).toContain("Daily reminders");
+    expect(html).toContain('role="switch"');
+    expect(html).toContain('aria-checked="false"');
+    expect(html).toContain('id="reminder-toggle"');
+    // Time picker is a named control with the contract default "19:00".
+    expect(html).toContain('type="time"');
+    expect(html).toContain('value="19:00"');
+    expect(html).toContain('id="reminder-time"');
   });
 });
