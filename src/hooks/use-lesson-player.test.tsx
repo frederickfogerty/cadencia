@@ -10,67 +10,9 @@ import {
   STALL_TIMEOUT_MS,
 } from "@/lib/player-state";
 import { useResumeStore } from "@/stores/resume-store";
+import { makeFakeAudio, type FakeAudio } from "@/test/fake-audio";
 
-/**
- * Hook-level test of the player seam (src/hooks/use-lesson-player.ts) against
- * a FAKE <audio> element, so the DOM maps onto the state machine without a
- * real media stack:
- *
- * - the element is a controllable stub: tests fire the exact DOM events the
- *   hook listens for (loadedmetadata / play / playing / pause / ended /
- *   timeupdate) and read back what the hook wrote (play()/pause()/load()
- *   calls, currentTime seeks, saved positions);
- * - vi.useFakeTimers() drives the stall watchdog (5s of silence while
- *   playing) and the throttled resume-pointer saves.
- *
- * The resume store is the real zustand singleton (the hook calls its
- * getState()); its actions are spied so position-save side effects are
- * assertable, and state is reset before every test.
- */
-
-/** Controllable stand-in for HTMLAudioElement (see header). */
-class FakeAudio {
-  preload = "metadata";
-  src = "";
-  currentTime = 0;
-  duration = Number.NaN;
-  paused = true;
-  playCalls = 0;
-  loadCalls = 0;
-  private target = new EventTarget();
-
-  play(): Promise<void> {
-    this.playCalls += 1;
-    this.paused = false;
-    this.dispatch("play");
-    this.dispatch("playing");
-    return Promise.resolve();
-  }
-
-  pause(): void {
-    this.paused = true;
-    this.dispatch("pause");
-  }
-
-  load(): void {
-    this.loadCalls += 1;
-    this.paused = true;
-  }
-
-  /** Test driver: emit a DOM-style event exactly as a browser would. */
-  dispatch(type: string): void {
-    this.target.dispatchEvent(new Event(type));
-  }
-
-  addEventListener(type: string, listener: EventListenerOrEventListenerObject): void {
-    this.target.addEventListener(type, listener);
-  }
-
-  removeEventListener(type: string, listener: EventListenerOrEventListenerObject): void {
-    this.target.removeEventListener(type, listener);
-  }
-}
-
+/** The controllable <audio> instance installed for this test. */
 let fakeAudio: FakeAudio;
 
 /** Latest controller value (reassigned on every hook render). */
@@ -148,17 +90,8 @@ const startAttemptSpy = () => vi.mocked(useResumeStore.getState().startAttempt);
 
 beforeEach(() => {
   mounted = null;
-  fakeAudio = new FakeAudio();
-  // The hook lazily constructs `new Audio()` on mount.
-  const FakeAudioCtor = (class {
-    constructor() {
-      return fakeAudio;
-    }
-  }) as unknown as typeof Audio;
-  Object.defineProperty(globalThis, "Audio", {
-    configurable: true,
-    value: FakeAudioCtor,
-  });
+  // The hook lazily constructs `new Audio()` on mount; the fixture wires it.
+  fakeAudio = makeFakeAudio().element;
   // jsdom reports the page visible by default.
   Object.defineProperty(document, "hidden", {
     configurable: true,
