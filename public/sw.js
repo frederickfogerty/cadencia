@@ -620,6 +620,11 @@ if (typeof self === "undefined" || typeof caches === "undefined") {
     resolveByteSlice: resolveByteSlice,
     buildPartialResponse: buildPartialResponse,
     shellAssetUrls: shellAssetUrls,
+    // Audio-caching seams (node test hook only): the real shipped functions,
+    // exercised against stubbed fetch/caches so atomic-commit and
+    // listing/filter behaviour are tested on the exactly-shipped code.
+    cacheAudioFromNetwork: cacheAudioFromNetwork,
+    listCachedAudioUrls: listCachedAudioUrls,
     MSG_TYPES: MSG_TYPES,
     cacheNames: {
       audio: AUDIO_CACHE_NAME,

@@ -1,4 +1,5 @@
-import { beforeAll, describe, expect, it } from "vitest";
+import { beforeAll, afterEach, describe, expect, it, vi } from "vitest";
+import { WORKER_MSG_TYPES } from "@/lib/sw-bridge";
 
 /**
  * Unit tests for the REAL hand-written service worker (public/sw.js), imported
@@ -24,6 +25,11 @@ interface SwTestHooks {
     rangeHeader: string,
   ) => Promise<Response>;
   shellAssetUrls: (html: string) => string[];
+  cacheAudioFromNetwork: (
+    url: string,
+  ) => Promise<{ status: string; bytes?: number }>;
+  listCachedAudioUrls: () => Promise<string[]>;
+  MSG_TYPES: Record<string, string>;
 }
 
 const hooks = () =>
@@ -237,5 +243,204 @@ describe("buildPartialResponse (206 slicing of a cached full body)", () => {
 
     const tail = await hooks().buildPartialResponse(match(), "bytes=-16");
     expect((await bytes(tail)).byteLength).toBe(16);
+  });
+});
+
+/* --------------------------------------------------------------------- */
+/* cacheAudioFromNetwork - atomic-commit contract (public/sw.js header):  */
+/* a body is buffered in full and verified against Content-Length BEFORE  */
+/* the single cache.put(), so an interrupted/partial download leaves the  */
+/* cache EMPTY and reports failure - the cache only ever holds complete   */
+/* 200 bodies, which is what the downloads registry relies on.            */
+/* --------------------------------------------------------------------- */
+
+describe("cacheAudioFromNetwork atomicity and error branches", () => {
+  /** In-memory Cache-ish stand-in; keys are absolute URLs like the real API. */
+  function makeFakeCache(initial: Array<[string, Response]> = []) {
+    const store = new Map<string, Response>(initial);
+    return {
+      entries: store,
+      match: vi.fn(async (url: string) => store.get(url)),
+      put: vi.fn(async (request: Request | string, response: Response) => {
+        const key = typeof request === "string" ? request : request.url;
+        store.set(key, response);
+      }),
+      keys: vi.fn(async () =>
+        [...store.keys()].map((key) => new Request(key)),
+      ),
+      delete: vi.fn(async (url: string) => store.delete(url)),
+    };
+  }
+
+  type FakeCache = ReturnType<typeof makeFakeCache>;
+
+  const AUDIO_URL = "https://cadencia.test/audio/lessons/lesson-01.mp3";
+
+  let cache: FakeCache;
+
+  function stubGlobals(fetchImpl?: (url: string) => Response) {
+    vi.stubGlobal("caches", { open: async () => cache });
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (url: string) => (fetchImpl ?? (() => fullResponse(1000)))(url)),
+    );
+  }
+
+  function headerGet(headers: Record<string, string>) {
+    return (name: string) => headers[name.toLowerCase()] ?? null;
+  }
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it("stores a fully buffered, length-verified body in one atomic put", async () => {
+    cache = makeFakeCache();
+    stubGlobals(() => fullResponse(1000));
+
+    const result = await hooks().cacheAudioFromNetwork(AUDIO_URL);
+
+    expect(result).toEqual({ status: "stored", bytes: 1000 });
+    expect(cache.put).toHaveBeenCalledTimes(1);
+    const stored = cache.put.mock.calls[0]![1] as Response;
+    expect(stored.status).toBe(200);
+    expect(stored.headers.get("Content-Length")).toBe("1000");
+    expect(stored.headers.get("Accept-Ranges")).toBe("bytes");
+    expect(stored.headers.get("Content-Type")).toBe("audio/mpeg");
+    expect((await stored.arrayBuffer()).byteLength).toBe(1000);
+  });
+
+  it("an interrupted body download leaves the cache EMPTY and reports failure", async () => {
+    cache = makeFakeCache();
+    stubGlobals(() => ({
+      ok: true,
+      status: 200,
+      headers: {
+        get: headerGet({ "content-length": "1000" }),
+      },
+      // Network breaks in the middle of buffering: the body read rejects.
+      arrayBuffer: async () => {
+        throw new Error("connection reset during body read");
+      },
+    } as Response));
+
+    await expect(
+      hooks().cacheAudioFromNetwork(AUDIO_URL),
+    ).rejects.toThrow("connection reset during body read");
+
+    expect(cache.entries.size).toBe(0);
+    expect(cache.put).not.toHaveBeenCalled();
+  });
+
+  it("a short body that does not match Content-Length is discarded, not stored", async () => {
+    cache = makeFakeCache();
+    stubGlobals(() => ({
+      ok: true,
+      status: 200,
+      headers: {
+        get: headerGet({
+          "content-length": "1000",
+          "content-type": "audio/mpeg",
+        }),
+      },
+      // Only 500 of the promised 1000 bytes arrive: partial download.
+      arrayBuffer: async () => new Uint8Array(500),
+    } as Response));
+
+    await expect(
+      hooks().cacheAudioFromNetwork(AUDIO_URL),
+    ).rejects.toThrow(/incomplete body/);
+
+    expect(cache.entries.size).toBe(0);
+    expect(cache.put).not.toHaveBeenCalled();
+  });
+
+  it("a non-200 response is rejected before anything is written", async () => {
+    cache = makeFakeCache();
+    stubGlobals(() =>
+      new Response("not found", { status: 404, statusText: "Not Found" }),
+    );
+
+    await expect(
+      hooks().cacheAudioFromNetwork(AUDIO_URL),
+    ).rejects.toThrow(/unexpected response status 404/);
+
+    expect(cache.entries.size).toBe(0);
+    expect(cache.put).not.toHaveBeenCalled();
+  });
+
+  it("an already-cached healthy copy short-circuits with no second fetch", async () => {
+    cache = makeFakeCache([[AUDIO_URL, fullResponse(1000)]]);
+    const fetchSpy = vi.fn();
+    vi.stubGlobal("caches", { open: async () => cache });
+    vi.stubGlobal("fetch", fetchSpy);
+
+    const result = await hooks().cacheAudioFromNetwork(AUDIO_URL);
+
+    expect(result).toEqual({ status: "already-cached" });
+    expect(fetchSpy).not.toHaveBeenCalled();
+    expect(cache.put).not.toHaveBeenCalled();
+  });
+});
+
+describe("listCachedAudioUrls (cache listing / registry reconciliation input)", () => {
+  function makeFakeCache(initial: Array<[string, Response]> = []) {
+    const store = new Map<string, Response>(initial);
+    return {
+      entries: store,
+      keys: vi.fn(async () =>
+        [...store.keys()].map((key) => new Request(key)),
+      ),
+      match: vi.fn(async (url: string) => store.get(url)),
+      put: vi.fn(),
+      delete: vi.fn(),
+    };
+  }
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it("returns only lesson audio paths, sorted, ignoring shell/spike entries", async () => {
+    const cache = makeFakeCache([
+      ["https://cadencia.test/assets/index-B_oK0YlT.js", new Response("js")],
+      ["https://cadencia.test/audio/lessons/lesson-02.mp3", new Response("a")],
+      ["https://cadencia.test/audio/spike/probe.mp3", new Response("s")],
+      ["https://cadencia.test/audio/lessons/lesson-01.mp3", new Response("b")],
+      ["https://cadencia.test/icons/icon-192.png", new Response("i")],
+    ]);
+    vi.stubGlobal("caches", { open: async () => cache });
+
+    const urls = await hooks().listCachedAudioUrls();
+
+    // Pathnames only, filtered to /audio/lessons/, sorted deterministically.
+    expect(urls).toEqual([
+      "/audio/lessons/lesson-01.mp3",
+      "/audio/lessons/lesson-02.mp3",
+    ]);
+  });
+});
+
+describe("message-protocol consistency (public/sw.js MSG_TYPES <-> WORKER_MSG_TYPES)", () => {
+  it("WORKER_MSG_TYPES mirrors the worker's MSG_TYPES literal set exactly", () => {
+    const swValues = Object.values(hooks().MSG_TYPES) as string[];
+    const tsValues = Object.values(WORKER_MSG_TYPES);
+
+    // Same values, same cardinality, no duplicates on either side.
+    expect(new Set(swValues)).toEqual(new Set(tsValues));
+    expect(swValues.length).toBe(tsValues.length);
+    expect(new Set(swValues).size).toBe(swValues.length);
+    expect(new Set(tsValues).size).toBe(tsValues.length);
+  });
+
+  it("keeps each mirrored literal string in sync", () => {
+    const sw = hooks().MSG_TYPES;
+    expect(WORKER_MSG_TYPES.cacheAudio).toBe(sw.CACHE_AUDIO);
+    expect(WORKER_MSG_TYPES.audioCached).toBe(sw.AUDIO_CACHED);
+    expect(WORKER_MSG_TYPES.audioCacheFailed).toBe(sw.AUDIO_CACHE_FAILED);
+    expect(WORKER_MSG_TYPES.forgetAudio).toBe(sw.FORGET_AUDIO);
+    expect(WORKER_MSG_TYPES.audioForgotten).toBe(sw.AUDIO_FORGOTTEN);
+    expect(WORKER_MSG_TYPES.listCachedAudio).toBe(sw.LIST_CACHED_AUDIO);
+    expect(WORKER_MSG_TYPES.cachedAudioList).toBe(sw.CACHED_AUDIO_LIST);
   });
 });
