@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "wouter";
 
+import { formatClock } from "@/lib/player-state";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 
@@ -17,15 +18,6 @@ import { Card, CardContent } from "@/components/ui/card";
 const SPIKE_AUDIO_SRC = "/audio/spike/spike-10min.mp3";
 
 type AudioStatus = "loading" | "ready" | "error";
-
-/** mm:ss clock; "--:--" while duration is unknown. */
-function formatClock(seconds: number): string {
-  if (!Number.isFinite(seconds)) return "--:--";
-  const total = Math.max(0, Math.floor(seconds));
-  const minutes = Math.floor(total / 60);
-  const secs = String(total % 60).padStart(2, "0");
-  return `${minutes}:${secs}`;
-}
 
 export default function SpikePage() {
   const audioRef = useRef<HTMLAudioElement>(null);
