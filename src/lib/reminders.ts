@@ -158,10 +158,13 @@ export async function reminderSystemHealth(): Promise<ReminderSystemHealth> {
 
 /**
  * Re-run a callback every time the app resumes from the background (contract
- * rule 3 resume re-check). Prefers the native App plugin; falls back to the
- * WebView page-lifecycle events - which fire on the same transitions - so the
- * re-check works even before the native App plugin is synced into the shell.
- * Returns an unsubscribe function.
+ * rule 3 resume re-check). BOTH paths are attached unconditionally - the
+ * native App plugin AND the WebView page-lifecycle events (visibilitychange
+ * / pageshow) - because the page-lifecycle events fire on the same resume
+ * transitions and keep the re-check working even before the native App
+ * plugin is synced into the shell. Consequence: onResume may fire more than
+ * once per foregrounding, so callbacks MUST be idempotent. Returns an
+ * unsubscribe function.
  */
 export function subscribeToResume(onResume: () => void): () => void {
   if (!Capacitor.isNativePlatform()) return () => {};
