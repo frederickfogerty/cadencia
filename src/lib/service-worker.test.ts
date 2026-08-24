@@ -278,11 +278,13 @@ describe("cacheAudioFromNetwork atomicity and error branches", () => {
 
   let cache: FakeCache;
 
-  function stubGlobals(fetchImpl?: (url: string) => Response) {
+  function stubGlobals(fetchImpl?: (url: string) => unknown) {
     vi.stubGlobal("caches", { open: async () => cache });
     vi.stubGlobal(
       "fetch",
-      vi.fn(async (url: string) => (fetchImpl ?? (() => fullResponse(1000)))(url)),
+      vi.fn(async (url: string) =>
+        (fetchImpl ?? (() => fullResponse(1000)))(url),
+      ),
     );
   }
 
@@ -322,7 +324,7 @@ describe("cacheAudioFromNetwork atomicity and error branches", () => {
       arrayBuffer: async () => {
         throw new Error("connection reset during body read");
       },
-    } as Response));
+    }));
 
     await expect(
       hooks().cacheAudioFromNetwork(AUDIO_URL),
@@ -345,7 +347,7 @@ describe("cacheAudioFromNetwork atomicity and error branches", () => {
       },
       // Only 500 of the promised 1000 bytes arrive: partial download.
       arrayBuffer: async () => new Uint8Array(500),
-    } as Response));
+    }));
 
     await expect(
       hooks().cacheAudioFromNetwork(AUDIO_URL),
