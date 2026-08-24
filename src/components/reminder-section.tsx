@@ -165,12 +165,14 @@ export function ReminderSection() {
 
   const handleTimeChange = async (time: string) => {
     if (working) return;
-    if (!useSettingsStore.getState().remindersEnabled) {
+    const store = useSettingsStore.getState();
+    if (!store.remindersEnabled) {
       // Off: persist only, no confirmation needed.
       setReminderTime(time);
       setStatus({ kind: "idle" });
       return;
     }
+    const oldTime = store.reminderTime;
     // On: re-run syncReminder(true, newTime) and confirm (contract rule 4).
     setStatus({ kind: "working", action: "time" });
     const result = await syncReminder(true, time);
@@ -179,9 +181,22 @@ export function ReminderSection() {
       setStatus({ kind: "scheduled", time });
       void refreshHealth();
     } else if ("denied" in result) {
+      // Permission check runs BEFORE any cancel in syncReminder, so the old
+      // schedule is untouched and the stored state still matches reality.
       setStatus({ kind: "denied", context: "time" });
     } else {
+      // The failed sync may already have cancelled the old schedule (and the
+      // pending check did not confirm the new one), so the store's
+      // `enabled === true` would claim a live notification that may not
+      // exist. Contract invariant: restore the previous schedule first; if
+      // THAT also fails, flip the toggle off so persisted state matches the
+      // device. Either way the failure is surfaced.
+      const restored = await syncReminder(true, oldTime);
+      if (!("scheduled" in restored && restored.scheduled)) {
+        setRemindersEnabled(false);
+      }
       setStatus({ kind: "failed" });
+      void refreshHealth();
     }
   };
 
