@@ -1,10 +1,10 @@
 /**
  * Eyes-free player state machine (docs/PLAN.md P2).
  *
- * Explicit states: loading -> ready -> playing -> paused -> interrupted ->
- * error -> retry -> completed. The table below is the single source of truth;
- * the audio hook (src/hooks/use-lesson-player.ts) maps DOM events onto these
- * events:
+ * Explicit states (the only values of PlayerStateName): loading -> ready ->
+ * playing -> paused -> interrupted -> error -> completed. The table below is
+ * the single source of truth; the audio hook (src/hooks/use-lesson-player.ts)
+ * maps DOM events onto these events:
  *
  *   loadedmetadata            -> loaded            (loading -> ready)
  *   play                       -> playbackStarted   (ready/paused/interrupted -> playing)
