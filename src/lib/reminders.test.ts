@@ -188,6 +188,53 @@ describe("syncReminder", () => {
     const result = await syncReminder(false, "19:00");
     expect(result).toEqual({ failed: true });
   });
+
+  describe("totality (typed contract)", () => {
+    const isSingleMemberOutcome = (result: SyncReminderResult): boolean =>
+      Object.keys(result).length === 1;
+
+    it("resolves to exactly one outcome member for every toggle/permission/time input", async () => {
+      // The full decision matrix syncReminder can face: enable/disable x
+      // granted/prompted/denied permissions x valid/invalid clock times. The
+      // function must NEVER throw and must always resolve to a single-member
+      // outcome the UI can switch on - any new shape or a thrown plugin error
+      // would break that surface.
+      const grantedStates = [granted, prompt, denied];
+      for (const enabled of [true, false]) {
+        for (const permission of grantedStates) {
+          pluginMock.checkPermissions.mockResolvedValue(permission);
+          pluginMock.requestPermissions.mockResolvedValue(granted); // if asked, say yes
+          for (const time of ["19:00", "07:05", "25:99", "", "abc"]) {
+            const result = await syncReminder(enabled, time);
+            // Bounds the surface: exactly one member, and it is a known one.
+            expect(isSingleMemberOutcome(result)).toBe(true);
+            if ("failed" in result || "denied" in result || "cancelled" in result) {
+              continue;
+            }
+            expect("scheduled" in result).toBe(true);
+          }
+        }
+      }
+    });
+
+    it("never throws a raw plugin error out of any branch", async () => {
+      // Hostile bridge: every plugin call rejects. Even then syncReminder must
+      // fold the failure into a single-member { failed: true } outcome instead
+      // of leaking an exception to the UI.
+      pluginMock.checkPermissions.mockRejectedValue(new Error("bridge down"));
+      pluginMock.requestPermissions.mockRejectedValue(new Error("bridge down"));
+      pluginMock.cancel.mockRejectedValue(new Error("bridge down"));
+      pluginMock.schedule.mockRejectedValue(new Error("bridge down"));
+
+      const outcomes = [
+        await syncReminder(true, "19:00"),
+        await syncReminder(false, "19:00"),
+      ];
+      for (const outcome of outcomes) {
+        expect(outcome).toEqual({ failed: true });
+      }
+    });
+  });
 });
 
 describe("reminderSystemHealth", () => {
@@ -267,21 +314,5 @@ describe("reminderNeedsRecoveryNotice (disablement recovery state machine)", () 
     expect(reminderNeedsRecoveryNotice(true, systemDisabled)).toBe(true);
     expect(reminderNeedsRecoveryNotice(true, permissionRevoked)).toBe(true);
     expect(reminderNeedsRecoveryNotice(true, bothBroken)).toBe(true);
-  });
-});
-
-describe("syncReminder result surface (typed contract)", () => {
-  it("covers exactly the outcome shapes the UI switches on", () => {
-    const outcomes: SyncReminderResult[] = [
-      { denied: true },
-      { cancelled: true },
-      { scheduled: true },
-      { scheduled: false },
-      { failed: true },
-    ];
-    for (const outcome of outcomes) {
-      const keys = Object.keys(outcome).sort();
-      expect(keys.length).toBe(1);
-    }
   });
 });
