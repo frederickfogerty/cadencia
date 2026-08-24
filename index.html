@@ -6,10 +6,26 @@
       name="viewport"
       content="width=device-width, initial-scale=1.0, viewport-fit=cover"
     />
+    <!-- Restrictive CSP (docs/P4-REMINDER-CONTRACT.md "Shell hardening"):
+        fully-local app - everything loads from self (bundle + capacitor://
+        localhost). No remote scripts, connects, media, fonts, or images
+        (enables the bundled-only rule machine-side); inline script is
+        limited to the known Vite dev react-refresh preamble via its sha256
+        hash. Regenerate that hash if @vitejs/plugin-react's preamble ever
+        changes dev boot: it is emitted inline in dev only, absent from
+        builds. In the iOS shell the Capacitor bridge is injected natively
+        as a WKUserScript atDocumentStart and is NOT subject to page CSP
+        (WebKit isolated-world contract), so 'self'-only is safe there;
+        the P0/P4 checklist re-verifies this on device. unsafe-inline for
+        styles is pragmatic: React inline style props + dev-injected CSS. -->
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self' 'sha256-Z2/iFzh9VMlVkEOar1f/oSHWwQk3ve1qk/C2WdsC4Xk='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; media-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'"
+    />
     <meta name="theme-color" content="#ddf4ff" />
-    {/* Installed-PWA display polish (P3): allow standalone installation on
+    <!-- Installed-PWA display polish (P3): allow standalone installation on
         iOS Safari; black-translucent draws content under the status bar, so
-        the shell pads with env(safe-area-inset-*) tokens. */}
+        the shell pads with env(safe-area-inset-*) tokens. -->
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
