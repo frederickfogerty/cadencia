@@ -7,6 +7,7 @@ never write lyric files.
 """
 
 import json
+import os
 
 import pytest
 
@@ -129,6 +130,94 @@ def test_fetch_is_rate_limited_and_skips_existing(lyrics_dir):
     report2 = corpus.fetch_corpus(tracks, client2, lyrics_dir, sleep_s=0)
     assert client2.calls == []
     assert report2.totals["matched"] == 2
+
+
+def test_valid_cached_file_is_trusted(lyrics_dir):
+    """A well-formed cached lyric file short-circuits the fetch entirely."""
+    client = FakeGenius({"nochecita": FakeSong("Nochecita", lyrics="hola\n")})
+    tracks = make_tracks(("Nochecita", "Maite Hontelé"))
+    corpus.fetch_corpus(tracks, client, lyrics_dir, sleep_s=0)
+
+    # rerun against a client that would fail: cached file must be trusted
+    client2 = FakeGenius({})
+    report2 = corpus.fetch_corpus(tracks, client2, lyrics_dir, sleep_s=0)
+    assert client2.calls == []
+    assert report2.totals["matched"] == 1
+    assert report2.matched[0]["path"].endswith("nochecita.json")
+
+
+def test_corrupt_cached_json_is_refetched(lyrics_dir, capsys):
+    """A truncated/interrupted cached file is NOT trusted: re-fetch + repair."""
+    client = FakeGenius({"nochecita": FakeSong("Nochecita", lyrics="hola\n")})
+    tracks = make_tracks(("Nochecita", "Maite Hontelé"))
+    out = corpus.lyric_path_for(lyrics_dir, tracks[0])
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text('{"title": "Nochecita", "artist": "Maite H', encoding="utf-8")
+
+    report = corpus.fetch_corpus(tracks, client, lyrics_dir, sleep_s=0)
+
+    assert len(client.calls) == 1  # re-fetched despite the file existing
+    assert report.totals["matched"] == 1
+    doc = json.loads(out.read_text(encoding="utf-8"))  # repaired
+    assert doc["title"] == "Nochecita"
+    assert "hola" in doc["lyrics"]
+    assert "re-fetching" in capsys.readouterr().err  # logged a line
+
+
+def test_cached_file_missing_required_fields_is_refetched(lyrics_dir, capsys):
+    """Valid JSON but missing required fields is not a valid cache entry."""
+    client = FakeGenius({"nochecita": FakeSong("Nochecita", lyrics="hola\n")})
+    tracks = make_tracks(("Nochecita", "Maite Hontelé"))
+    out = corpus.lyric_path_for(lyrics_dir, tracks[0])
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(json.dumps({"title": "Nochecita"}), encoding="utf-8")
+
+    corpus.fetch_corpus(tracks, client, lyrics_dir, sleep_s=0)
+
+    assert len(client.calls) == 1
+    err = capsys.readouterr().err
+    assert "re-fetching" in err
+    assert "missing field" in err
+
+
+def test_fetch_writes_atomically_via_os_replace(lyrics_dir, monkeypatch):
+    """Lyrics land via temp-file + atomic rename; no partial file visible."""
+    client = FakeGenius({"nochecita": FakeSong("Nochecita", lyrics="hola\n")})
+    tracks = make_tracks(("Nochecita", "Maite Hontelé"))
+    replaces = []
+    real_replace = os.replace
+
+    def recording_replace(src, dst):
+        replaces.append((src, dst))
+        return real_replace(src, dst)
+
+    monkeypatch.setattr("pipeline.corpus.os.replace", recording_replace)
+    corpus.fetch_corpus(tracks, client, lyrics_dir, sleep_s=0)
+
+    assert len(replaces) == 1
+    src, dst = replaces[0]
+    assert src.name.startswith(".") and src.name.endswith(".tmp")
+    assert dst == corpus.lyric_path_for(lyrics_dir, tracks[0])
+    # no temp/partial files left anywhere in the lyrics dir
+    assert [p for p in lyrics_dir.rglob("*.tmp")] == []
+    assert len(list(lyrics_dir.rglob("*.json"))) == 1
+
+
+def test_interrupted_rename_leaves_no_partial_file(lyrics_dir, monkeypatch):
+    """If the atomic rename fails, no partial file exists at the cache path."""
+    client = FakeGenius({"nochecita": FakeSong("Nochecita", lyrics="hola\n")})
+    tracks = make_tracks(("Nochecita", "Maite Hontelé"))
+
+    def failing_replace(src, dst):
+        raise OSError("simulated interrupted rename")
+
+    monkeypatch.setattr("pipeline.corpus.os.replace", failing_replace)
+    with pytest.raises(OSError):
+        corpus.fetch_corpus(tracks, client, lyrics_dir, sleep_s=0)
+
+    out = corpus.lyric_path_for(lyrics_dir, tracks[0])
+    assert not out.exists()  # no truncated file can ever be cached
+    assert [p for p in lyrics_dir.rglob("*.tmp")] == []
 
 
 def test_empty_corpus_report_is_well_formed(lyrics_dir):

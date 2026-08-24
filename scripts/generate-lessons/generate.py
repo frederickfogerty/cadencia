@@ -30,6 +30,10 @@ from pathlib import Path
 SCRIPTS_DIR = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(SCRIPTS_DIR))
 
+#: Upper bound for a single ffprobe call; a wedged ffprobe must fail
+#: loudly instead of hanging lesson generation forever.
+FFPROBE_TIMEOUT_S = 60.0
+
 from pipeline import config, manifest as manifest_mod  # noqa: E402
 from pipeline import course as course_mod  # noqa: E402
 from pipeline import lesson_script, stitch, tts  # noqa: E402
@@ -59,19 +63,33 @@ def load_words_or_none(wanted: bool) -> dict | None:
 
 
 def probe_duration(path: Path) -> float:
-    out = subprocess.run(
-        ["ffprobe", "-v", "error", "-show_entries", "format=duration",
-         "-of", "csv=p=0", str(path)],
-        check=True, capture_output=True, text=True).stdout.strip()
+    try:
+        out = subprocess.run(
+            ["ffprobe", "-v", "error", "-show_entries", "format=duration",
+             "-of", "csv=p=0", str(path)],
+            check=True, capture_output=True, text=True,
+            timeout=FFPROBE_TIMEOUT_S).stdout.strip()
+    except subprocess.TimeoutExpired as exc:
+        raise RuntimeError(
+            f"ffprobe timed out after {FFPROBE_TIMEOUT_S:.0f}s probing "
+            f"{path} — is the file wedged/corrupt?"
+        ) from exc
     return float(out)
 
 
 def probe_audio_props(path: Path) -> dict:
-    out = subprocess.run(
-        ["ffprobe", "-v", "error", "-select_streams", "a:0",
-         "-show_entries", "stream=codec_name,sample_rate,channels,bit_rate",
-         "-of", "json", str(path)],
-        check=True, capture_output=True, text=True).stdout
+    try:
+        out = subprocess.run(
+            ["ffprobe", "-v", "error", "-select_streams", "a:0",
+             "-show_entries", "stream=codec_name,sample_rate,channels,bit_rate",
+             "-of", "json", str(path)],
+            check=True, capture_output=True, text=True,
+            timeout=FFPROBE_TIMEOUT_S).stdout
+    except subprocess.TimeoutExpired as exc:
+        raise RuntimeError(
+            f"ffprobe timed out after {FFPROBE_TIMEOUT_S:.0f}s probing "
+            f"{path} — is the file wedged/corrupt?"
+        ) from exc
     stream = json.loads(out)["streams"][0]
     return stream
 

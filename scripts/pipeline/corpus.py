@@ -23,7 +23,9 @@ data/corpus/lyrics/ which is gitignored; only derived counts leave it.
 from __future__ import annotations
 
 import json
+import os
 import re
+import sys
 import time
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -151,6 +153,27 @@ def lyric_path_for(lyrics_dir: Path, track: Track) -> Path:
     return lyrics_dir / track.playlist_id / name
 
 
+#: Fields every written lyric doc carries; the cache short-circuit refuses
+#: to trust a file that lacks any of them (truncated/partial write artifact).
+REQUIRED_LYRICS_FIELDS = ("title", "artist", "playlistId",
+                          "playlistFile", "lyrics")
+
+
+def cached_doc_is_valid(path: Path) -> tuple[bool, str]:
+    """-> (valid, reason). True only if path parses as JSON with all
+    required fields and a non-empty ``lyrics`` string."""
+    try:
+        doc = json.loads(path.read_text(encoding="utf-8"))
+    except (json.JSONDecodeError, UnicodeDecodeError, OSError) as exc:
+        return False, f"unreadable/not JSON: {type(exc).__name__}: {exc}"
+    missing = [k for k in REQUIRED_LYRICS_FIELDS if k not in doc]
+    if missing:
+        return False, f"missing field(s) {missing}"
+    if not isinstance(doc["lyrics"], str) or not doc["lyrics"].strip():
+        return False, "lyrics is empty"
+    return True, ""
+
+
 def fetch_corpus(
     tracks: list[Track],
     client: GeniusClient,
@@ -169,8 +192,14 @@ def fetch_corpus(
             sleep_fn(sleep_s)
         out = lyric_path_for(lyrics_dir, track)
         if out.exists():
-            results.append(TrackResult(track, "cached", path=str(out)))
-            continue
+            valid, reason = cached_doc_is_valid(out)
+            if valid:
+                results.append(TrackResult(track, "cached", path=str(out)))
+                continue
+            # Truncated/interrupted write or hand-edited garbage: never
+            # trust it; re-fetch so a bad file can't poison the corpus.
+            print(f"corpus: ignoring invalid cached lyrics {out} "
+                  f"({reason}); re-fetching", file=sys.stderr)
         try:
             song = client.search_song(title=track.title, artist=track.artist)
         except Exception as exc:  # network/API hiccups: record and move on
@@ -196,8 +225,18 @@ def fetch_corpus(
                 "lyrics": lyrics,
             }
             out.parent.mkdir(parents=True, exist_ok=True)
-            out.write_text(json.dumps(doc, ensure_ascii=False, indent=1),
+            # Atomic write: fill a temp file in the same directory, then
+            # rename over the target so a crash/interrupt can never leave
+            # a truncated file at the cached path (which the cache
+            # short-circuit would otherwise trust forever).
+            tmp = out.with_name(f".{out.name}.tmp")
+            tmp.write_text(json.dumps(doc, ensure_ascii=False, indent=1),
                            encoding="utf-8")
+            try:
+                os.replace(tmp, out)
+            finally:
+                if tmp.exists():
+                    tmp.unlink()
             rec.genius_id = doc["geniusId"]
             rec.genius_url = doc["geniusUrl"]
             rec.path = str(out)

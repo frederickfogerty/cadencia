@@ -13,9 +13,19 @@ from pathlib import Path
 
 from . import config
 
+#: Upper bound for a single ffmpeg invocation (convert/silence/concat).
+#: A wedged ffmpeg must fail loudly instead of hanging the pipeline forever.
+FFMPEG_TIMEOUT_S = 300.0
+
 
 def _run(cmd: list[str]) -> None:
-    subprocess.run(cmd, check=True, capture_output=True)
+    try:
+        subprocess.run(cmd, check=True, capture_output=True,
+                       timeout=FFMPEG_TIMEOUT_S)
+    except subprocess.TimeoutExpired as exc:
+        raise RuntimeError(
+            f"ffmpeg timed out after {FFMPEG_TIMEOUT_S:.0f}s: "
+            f"{' '.join(cmd)}") from exc
 
 
 @dataclass
