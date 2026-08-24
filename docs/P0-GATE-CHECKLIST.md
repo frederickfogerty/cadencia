@@ -119,3 +119,36 @@ Verified on the scaffolding machine (see git history):
   `channels=1`; silencedetect finds exactly 20 bursts on the 30 s grid.
 - `UIBackgroundModes = ["audio"]` present in `ios/App/App/Info.plist`
   (`plutil -lint` OK) and survives `cap sync`.
+
+---
+
+# P4 on-device additions — reminders & hardened shell
+
+The web app is complete through P3; these are the shell-side checks for the
+P4 native integration (`@capacitor/local-notifications` via SPM, restrictive
+CSP in `index.html`). Full UI contract: [P4-REMINDER-CONTRACT.md](P4-REMINDER-CONTRACT.md).
+Run after §2 build & install:
+
+## 6. Reminders permission & scheduling flow
+
+Settings → *Daily reminder* (section is visible only in the native shell):
+
+- [ ] Toggle ON → permission prompt appears **only then** (not at app launch).
+- [ ] Grant + set time ~2 min ahead → success confirmation appears; notification
+      fires at the set time while app is backgrounded.
+- [ ] Deny the prompt → toggle stays off, inline explanation shown, no crash.
+- [ ] Enable, then Settings → Notifications → Cadencia → off; foreground/background
+      the app → recovery notice with iOS Settings instructions appears (resume-time
+      `areEnabled()`/permission re-check).
+- [ ] Toggle OFF → cancellation confirmed; `getPending()` empty (Xcode console or
+      next enable shows clean reschedule).
+- [ ] Change time while enabled → reschedule confirmed, fires at new time only.
+
+## 7. Hardened-shell sanity
+
+- [ ] With CSP meta active: app boots, all four routes render, audio plays,
+      images/icons load — no CSP violation reports in Xcode/Safari Web Inspector
+      console.
+- [ ] External links (if any) open out of the app, never navigate the WebView.
+- [ ] Locked-screen playback still passes §3 with the notifications plugin
+      present (re-run the 10-minute gate once after plugin addition).
