@@ -44,14 +44,35 @@ export interface CourseManifest {
 
 const MANIFEST_URL = "/audio/lessons.json";
 
+/**
+ * Ceiling for one manifest fetch. The manifest is small and local-first;
+ * anything slower than this is a dead/half-open network, and the loading
+ * state must resolve instead of hanging (useCourseManifest surfaces the
+ * error with a retry).
+ */
+const MANIFEST_FETCH_TIMEOUT_MS = 8000;
+
 let cached: Promise<CourseManifest> | null = null;
 
 async function fetchManifest(): Promise<CourseManifest> {
-  const response = await fetch(MANIFEST_URL);
-  if (!response.ok) {
-    throw new Error(`Manifest request failed: ${response.status}`);
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), MANIFEST_FETCH_TIMEOUT_MS);
+  try {
+    const response = await fetch(MANIFEST_URL, { signal: controller.signal });
+    if (!response.ok) {
+      throw new Error(`Manifest request failed: ${response.status}`);
+    }
+    return (await response.json()) as CourseManifest;
+  } catch (error: unknown) {
+    if ((error as DOMException | null)?.name === "AbortError") {
+      throw new Error(
+        `Manifest request timed out after ${MANIFEST_FETCH_TIMEOUT_MS / 1000}s`,
+      );
+    }
+    throw error;
+  } finally {
+    clearTimeout(timer);
   }
-  return (await response.json()) as CourseManifest;
 }
 
 /** Load (and memoise) the course manifest. Failures are not cached. */
