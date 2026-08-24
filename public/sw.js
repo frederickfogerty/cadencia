@@ -43,6 +43,20 @@ var SHELL_CACHE_NAME = "cadencia-shell-v" + CADENCIA_CACHE_VERSION;
 var LESSON_AUDIO_PREFIX = "/audio/lessons/";
 var MANIFEST_PATH = "/audio/lessons.json";
 
+/**
+ * Deadline for network-first fetches (manifest + navigations): a slow or
+ * half-open network must not hang boot - after this, the cached copy wins.
+ */
+var NETWORK_FIRST_DEADLINE_MS = 4000;
+
+/**
+ * Budget for one audio caching download. Lessons are ~2.5MB; 120s is a
+ * generous ceiling well past any legitimate slow-connection download, and a
+ * stalled body must not hold the worker's fetch (and the caller's message
+ * round-trip) open indefinitely.
+ */
+var AUDIO_CACHE_FETCH_BUDGET_MS = 120000;
+
 /** Small immutable shell extras worth keeping for offline boots. */
 var STATIC_SHELL_PATHS = [
   "/manifest.webmanifest",
@@ -146,6 +160,28 @@ function buildPartialResponse(cached, rangeHeader) {
   });
 }
 
+/**
+ * Fetch bounded by a deadline: the AbortController fires after deadlineMs,
+ * tearing down a half-open connection, and the promise rejects with the
+ * abort error so callers can fall back to the cache. The timer is cleared on
+ * settle either way.
+ */
+function fetchWithDeadline(request, init, deadlineMs) {
+  var controller = new AbortController();
+  var timer = setTimeout(function () {
+    controller.abort();
+  }, deadlineMs);
+  return fetch(request, Object.assign({}, init, { signal: controller.signal }))
+    .then(function (response) {
+      clearTimeout(timer);
+      return response;
+    })
+    .catch(function (error) {
+      clearTimeout(timer);
+      throw error;
+    });
+}
+
 /* -------------------------------------------------------------------------
  * Audio caching (message-driven; never fetch-handler-driven).
  * ---------------------------------------------------------------------- */
@@ -166,7 +202,19 @@ function cacheAudioFromNetwork(url) {
 
       var response;
       var byteCount;
-      return fetch(new Request(url, { method: "GET", redirect: "follow" }))
+      // Budget the WHOLE download (headers + body buffering): the abort
+      // signal stays armed until the length-verified body is committed, so
+      // a stalled download rejects instead of holding the worker's fetch
+      // (and the caller's message round-trip) open indefinitely.
+      var controller = new AbortController();
+      var timer = setTimeout(function () {
+        controller.abort();
+      }, AUDIO_CACHE_FETCH_BUDGET_MS);
+
+      return fetch(
+        new Request(url, { method: "GET", redirect: "follow" }),
+        { signal: controller.signal },
+      )
         .then(function (fetched) {
           response = fetched;
           if (!fetched.ok || fetched.status !== 200) {
@@ -209,7 +257,20 @@ function cacheAudioFromNetwork(url) {
           );
         })
         .then(function () {
+          clearTimeout(timer);
           return { status: "stored", bytes: byteCount };
+        })
+        .catch(function (error) {
+          clearTimeout(timer);
+          if (error && error.name === "AbortError") {
+            throw new Error(
+              "audio download aborted after " +
+                AUDIO_CACHE_FETCH_BUDGET_MS / 1000 +
+                "s: " +
+                url,
+            );
+          }
+          throw error;
         });
     });
   });
@@ -260,14 +321,18 @@ function serveLessonAudio(request) {
   });
 }
 
-/** Manifest: fresh when online, cached when offline. */
+/** Manifest: fresh when online, cached when offline or slow (deadline). */
 function serveManifest(request, event) {
   var cache;
   return caches
     .open(AUDIO_CACHE_NAME)
     .then(function (opened) {
       cache = opened;
-      return fetch(request);
+      return fetchWithDeadline(
+        request,
+        undefined,
+        NETWORK_FIRST_DEADLINE_MS,
+      );
     })
     .then(function (fresh) {
       if (fresh.ok) {
@@ -284,14 +349,18 @@ function serveManifest(request, event) {
     });
 }
 
-/** Navigations: network-first; fall back to the last good shell offline. */
+/** Navigations: network-first (deadline); fall back to the shell offline. */
 function serveNavigation(request, event) {
   var cache;
   return caches
     .open(SHELL_CACHE_NAME)
     .then(function (opened) {
       cache = opened;
-      return fetch(request);
+      return fetchWithDeadline(
+        request,
+        undefined,
+        NETWORK_FIRST_DEADLINE_MS,
+      );
     })
     .then(function (fresh) {
       if (fresh.ok) event.waitUntil(cache.put("/", fresh.clone()));
