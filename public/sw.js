@@ -342,7 +342,11 @@ function serveManifest(request, event) {
       return fresh;
     })
     .catch(function (networkError) {
-      return cache.match(request.url).then(function (cached) {
+      // caches.match looks in every cache: the install step keeps its copy in
+      // the shell cache, later visits refresh the one in the audio cache.
+      return cache.match(request.url).then(function (refreshed) {
+        return refreshed || caches.match(request.url);
+      }).then(function (cached) {
         if (cached) return cached;
         throw networkError;
       });
