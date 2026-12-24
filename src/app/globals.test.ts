@@ -13,12 +13,13 @@ function sleeveTokens(): Record<string, Record<string, string>> {
   for (const [, name, body] of css.matchAll(
     /\[data-sleeve="(\w+)"\] \{([^}]+)\}/g,
   )) {
-    sleeves[name!] = Object.fromEntries(
-      [...body!.matchAll(/--([\w-]+): (#[0-9a-f]{6});/g)].map((m) => [
-        m[1]!,
-        m[2]!,
-      ]),
-    );
+    // A sleeve can have a second block that adjusts derived tints.
+    sleeves[name!] ??= {};
+    for (const [, role, hex] of body!.matchAll(
+      /--([\w-]+): (#[0-9a-f]{6});/g,
+    )) {
+      sleeves[name!]![role!] = hex!;
+    }
   }
   return sleeves;
 }
