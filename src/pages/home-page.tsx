@@ -2,74 +2,102 @@ import { useMemo } from "react";
 import { Link } from "wouter";
 import {
   ArrowCounterClockwise,
-  CheckCircle,
+  Check,
   DownloadSimple,
+  GearSix,
   Lock,
   Play,
-  WarningCircle,
-  WifiHigh,
 } from "@phosphor-icons/react";
 
+import { RhythmArt } from "@/components/brand/rhythm-art";
+import { Wordmark } from "@/components/brand/logo";
 import { FunFactsBanner } from "@/components/fun-fact-banner";
-import { Button, buttonVariants } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
+import { LessonCover } from "@/components/lesson-cover";
+import { LoadError } from "@/components/load-error";
+import { buttonVariants } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
 import { useCourseManifest, type Lesson } from "@/lib/course";
 import { formatDuration } from "@/lib/duration";
 import { collectFacts } from "@/lib/facts";
+import { featuredLesson } from "@/lib/featured-lesson";
 import {
   deriveLessonStatuses,
   LESSON_STATUS_LABEL,
   type LessonStatus,
 } from "@/lib/lesson-status";
+import { splitLessonTitle } from "@/lib/lesson-title";
+import { lessonCover } from "@/lib/rhythm";
 import { cn } from "@/lib/utils";
 import { useDownloadsStore } from "@/stores/downloads-store";
 import { useProgressStore } from "@/stores/progress-store";
 import { useResumeStore } from "@/stores/resume-store";
 
-/**
- * One lesson row of the linear course. The action is the ONLY control here:
- * a link for playable states, an inert labelled control when locked.
- */
+const ACTION_LABEL: Record<Exclude<LessonStatus, "locked">, string> = {
+  current: "Start",
+  resumable: "Resume",
+  completed: "Practice again",
+};
+
+function lessonMeta(lesson: Lesson): string {
+  const noun = lesson.kind === "phrases" ? "phrases" : "words";
+  return `${lesson.entries.length} ${noun}, ${formatDuration(lesson.durationSeconds)}`;
+}
+
+/** The sleeve of the lesson to play now, with the page's one primary action. */
+function FeaturedLesson({
+  lesson,
+  status,
+}: {
+  lesson: Lesson;
+  status: Exclude<LessonStatus, "locked">;
+}) {
+  const { sleeve, rhythm } = lessonCover(lesson.index);
+  const { name } = splitLessonTitle(lesson.title);
+  const action = ACTION_LABEL[status];
+
+  return (
+    <Card
+      sleeve={sleeve}
+      className="relative isolate min-h-112 justify-between p-6 lg:min-h-poster lg:p-9"
+    >
+      <RhythmArt
+        rhythm={rhythm}
+        className="absolute -right-1/2 -bottom-1/12 -z-10 w-full max-w-140 sm:-right-28 sm:-bottom-24 lg:-bottom-1/12 lg:-right-1/3 lg:max-w-none"
+      />
+      <div className="flex flex-col gap-3">
+        <h2 className="max-w-[9ch] font-display text-poster">{name}</h2>
+        <p className="font-semibold">
+          Lesson {lesson.index}: {lessonMeta(lesson)}
+        </p>
+      </div>
+      <Link
+        href={`/lesson/${lesson.id}`}
+        aria-label={`${action} lesson ${lesson.index}: ${lesson.title}`}
+        className={cn(buttonVariants({ size: "lg" }), "self-start")}
+      >
+        {status === "resumable" ? (
+          <ArrowCounterClockwise weight="bold" aria-hidden />
+        ) : (
+          <Play weight="fill" aria-hidden />
+        )}
+        {action}
+      </Link>
+    </Card>
+  );
+}
+
 const STATUS_ICON: Record<LessonStatus, typeof Play> = {
   current: Play,
   resumable: ArrowCounterClockwise,
-  completed: CheckCircle,
+  completed: Check,
   locked: Lock,
 };
 
-function StatusBadge({ status }: { status: LessonStatus }) {
-  const Icon = STATUS_ICON[status];
-  return (
-    <span className="inline-flex items-center gap-1 rounded-xs border border-border bg-background px-2 py-1 text-body leading-tight">
-      <Icon size={16} weight="fill" aria-hidden className="shrink-0" />
-      {LESSON_STATUS_LABEL[status]}
-    </span>
-  );
-}
-
 /**
- * Offline availability chip (docs/PLAN.md P3): glyph + text so the state
- * never rides on color alone. Entries exist only for lessons whose audio the
- * service worker has fully cached; everything else still streams.
+ * One row of the track list. Playable lessons are a single large link; locked
+ * ones are plain text. State is always glyph plus words, never colour alone.
  */
-function OfflineChip({ ready }: { ready: boolean }) {
-  return (
-    <span className="inline-flex w-fit items-center gap-1 rounded-xs border border-border bg-background px-2 py-1 text-body leading-tight">
-      {ready ? (
-        <DownloadSimple size={16} weight="fill" aria-hidden className="shrink-0" />
-      ) : (
-        <WifiHigh size={16} aria-hidden className="shrink-0" />
-      )}
-      {ready ? "Ready offline" : "Streams online"}
-    </span>
-  );
-}
-
-/**
- * One lesson row of the linear course. The action is the ONLY control here:
- * a link for playable states, an inert labelled control when locked.
- */
-function LessonListItem({
+function LessonRow({
   lesson,
   status,
   offlineReady,
@@ -78,68 +106,87 @@ function LessonListItem({
   status: LessonStatus;
   offlineReady: boolean;
 }) {
-  const name = `Lesson ${lesson.index}: ${lesson.title}`;
-  const entryLabel =
-    lesson.kind === "phrases"
-      ? `${lesson.entries.length} phrases`
-      : `${lesson.entries.length} words`;
+  const { name } = splitLessonTitle(lesson.title);
+  const StatusIcon = STATUS_ICON[status];
+  const locked = status === "locked";
 
-  const action =
-    status === "locked" ? (
-      <Button variant="outline" size="lg" className="min-h-touch" disabled>
-        <Lock size={16} weight="fill" aria-hidden />
-        Locked
-      </Button>
-    ) : (
-      <Link
-        href={`/lesson/${lesson.id}`}
-        aria-label={`${status === "resumable" ? "Resume" : status === "completed" ? "Practice again" : "Start"} ${name}`}
-        className={cn(
-          buttonVariants({
-            variant: status === "current" ? "default" : "outline",
-            size: "lg",
-          }),
-          "min-h-touch gap-1.5 self-start",
-        )}
-      >
-        {status === "resumable" ? (
-          <ArrowCounterClockwise size={16} weight="fill" aria-hidden />
+  const content = (
+    <>
+      <LessonCover index={lesson.index} />
+      <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+        <span className="text-heading wrap-break-word">
+          {lesson.index}. {name}
+        </span>
+        <span className="text-label font-medium text-muted-foreground">
+          {lessonMeta(lesson)}
+        </span>
+        {/* Locked rows cannot be played yet, so they have no offline state. */}
+        {offlineReady && !locked ? (
+          <span className="flex items-center gap-1 text-label text-muted-foreground">
+            <DownloadSimple size={16} weight="bold" aria-hidden />
+            Ready offline
+          </span>
         ) : null}
-        {status === "resumable" ? "Resume" : status === "completed" ? "Practice again" : "Start"}
-      </Link>
-    );
+      </span>
+      <span className="flex shrink-0 flex-col items-center gap-1 text-label">
+        <span
+          className={cn(
+            "grid size-9 place-items-center rounded-full",
+            locked
+              ? "text-muted-foreground"
+              : "border-2 border-foreground transition-colors duration-(--duration-fast) group-hover:bg-foreground group-hover:text-background",
+          )}
+        >
+          <StatusIcon size={18} weight={locked ? "fill" : "bold"} aria-hidden />
+        </span>
+        <span className={cn(locked && "text-muted-foreground")}>
+          {status === "completed" ? "Done" : LESSON_STATUS_LABEL[status]}
+        </span>
+      </span>
+    </>
+  );
+
+  const rowClass = "flex w-full items-center gap-4 py-4";
 
   return (
-    <li>
-<Card className={cn("shadow-card", status === "locked" && "opacity-70")}>
-        <CardContent className="flex flex-wrap items-center justify-between gap-base">
-          <div className="min-w-0 flex-1 basis-full xs:basis-auto">
-            <p className="text-muted-foreground">Lesson {lesson.index}</p>
-            <h3 className="text-heading wrap-anywhere">{lesson.title}</h3>
-            <p className="text-muted-foreground">
-              {entryLabel}, {formatDuration(lesson.durationSeconds)}
-            </p>
-            {/* Locked rows cannot be played yet: no download state to show. */}
-            {status !== "locked" ? (
-              <div className="mt-base">
-                <OfflineChip ready={offlineReady} />
-              </div>
-            ) : null}
-          </div>
-          <div className="flex flex-col items-end gap-base xs:flex-row xs:items-center">
-            {/* Locked needs no badge: the action button already says so. */}
-            {status !== "locked" ? <StatusBadge status={status} /> : null}
-            {action}
-          </div>
-        </CardContent>
-      </Card>
+    <li className="border-b-2 border-border last:border-b-0">
+      {locked ? (
+        <div className={rowClass}>{content}</div>
+      ) : (
+        <Link
+          href={`/lesson/${lesson.id}`}
+          className={cn(rowClass, "group")}
+        >
+          {content}
+        </Link>
+      )}
     </li>
   );
 }
 
+function HomeSkeleton() {
+  return (
+    <div aria-hidden className="grid animate-pulse gap-10 lg:grid-cols-2 lg:gap-14">
+      <div className="h-112 rounded-3xl bg-foreground/10 lg:h-poster" />
+      <div className="flex flex-col gap-8 pt-2">
+        {[0, 1, 2].map((i) => (
+          <div key={i} className="flex items-center gap-4">
+            <div className="size-16 rounded-lg bg-foreground/10" />
+            <div className="flex flex-1 flex-col gap-2">
+              <div className="h-5 w-3/5 rounded-full bg-foreground/10" />
+              <div className="h-4 w-2/5 rounded-full bg-foreground/10" />
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 /**
- * Course home: fun-facts banner + the single linear lesson list rendered from
- * the generated manifest, with per-lesson state driven by on-device stores.
+ * Course home: the lesson to play now as a poster, then the whole course as a
+ * track list, then the salsa fact. All of it is rendered from the generated
+ * manifest and the on-device stores.
  */
 export default function HomePage() {
   const manifestState = useCourseManifest();
@@ -147,114 +194,100 @@ export default function HomePage() {
   const attempt = useResumeStore((s) => s.attempt);
   const downloads = useDownloadsStore((s) => s.lessons);
 
-  const statuses = useMemo(() => {
-    if (manifestState.status !== "ready") return {};
-    return deriveLessonStatuses(
-      manifestState.manifest.lessons.map((l) => l.id),
-      lessonProgress,
-      attempt?.lessonId ?? null,
-    );
-  }, [manifestState, lessonProgress, attempt]);
+  const lessons =
+    manifestState.status === "ready" ? manifestState.manifest.lessons : null;
+
+  const statuses = useMemo(
+    () =>
+      lessons
+        ? deriveLessonStatuses(
+            lessons.map((l) => l.id),
+            lessonProgress,
+            attempt?.lessonId ?? null,
+          )
+        : {},
+    [lessons, lessonProgress, attempt],
+  );
 
   const facts = useMemo(
-    () => (manifestState.status === "ready" ? collectFacts(manifestState.manifest) : []),
+    () =>
+      manifestState.status === "ready"
+        ? collectFacts(manifestState.manifest)
+        : [],
     [manifestState],
   );
 
-  // Audio paths confirmed cached by the worker -> offline-ready badges.
-  const downloadedPaths = useMemo(() => {
-    const paths = new Set<string>();
-    for (const entry of Object.values(downloads)) paths.add(entry.audioPath);
-    return paths;
-  }, [downloads]);
+  // Audio paths the service worker has confirmed as fully cached.
+  const downloadedPaths = useMemo(
+    () => new Set(Object.values(downloads).map((entry) => entry.audioPath)),
+    [downloads],
+  );
 
+  const featured = lessons
+    ? featuredLesson(lessons, statuses, lessonProgress)
+    : null;
+  const featuredStatus = featured ? statuses[featured.id] : undefined;
   const completedCount =
-    manifestState.status === "ready"
-      ? manifestState.manifest.lessons.filter(
-          (l) => statuses[l.id] === "completed",
-        ).length
-      : 0;
+    lessons?.filter((l) => statuses[l.id] === "completed").length ?? 0;
 
   return (
-    <main className="flex flex-1 flex-col gap-gutter pt-gutter">
+    <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-4 pt-3 lg:gap-6 lg:pt-6 lg:pb-8">
       <header className="flex items-center justify-between gap-base">
-        <h1 className="text-display">Cadencia</h1>
+        <h1>
+          <Wordmark />
+        </h1>
         <Link
           href="/settings"
-          className="flex min-h-touch items-center text-body text-accent underline"
+          aria-label="Settings"
+          className={cn(buttonVariants({ variant: "ghost", size: "icon" }), "-mr-2")}
         >
-          Settings
+          <GearSix weight="bold" aria-hidden className="size-6" />
         </Link>
       </header>
 
       {/* Screen-reader-only load announcement; sighted users see the list. */}
       <p role="status" className="sr-only">
-        {manifestState.status === "ready"
-          ? `Course loaded: ${manifestState.manifest.lessons.length} lessons`
-          : ""}
+        {lessons ? `Course loaded: ${lessons.length} lessons` : ""}
       </p>
 
       {manifestState.status === "error" ? (
-        <Card className="shadow-card ring-destructive/40">
-          <CardContent className="flex flex-col items-start gap-base py-base">
-            {/* Full-contrast text carries the message; the red ring and the
-                warning glyph shape carry severity without failing AA. */}
-            <h2 className="text-heading">
-              <WarningCircle size={20} weight="fill" aria-hidden className="mr-1 inline align-[-0.2em]" />
-              Couldn't load your course
-            </h2>
-            <p>Check your connection, then try again.</p>
-            <Button
-              variant="outline"
-              size="lg"
-              className="min-h-touch"
-              onClick={manifestState.retry}
-            >
-              Retry
-            </Button>
-          </CardContent>
-        </Card>
+        <LoadError onRetry={manifestState.retry} />
       ) : null}
+      {manifestState.status === "loading" ? <HomeSkeleton /> : null}
 
-      {manifestState.status === "loading" ? (
-        // Skeleton rows matching the final list shape.
-        <div aria-hidden className="flex flex-col gap-base">
-          {[0, 1, 2].map((i) => (
-            <div key={i} className="animate-pulse rounded-lg bg-card p-base shadow-card">
-              <div className="mb-base h-4 w-24 rounded-xs bg-muted" />
-              <div className="mb-base h-5 w-3/4 rounded-xs bg-muted" />
-              <div className="h-11 w-32 rounded-xs bg-muted" />
-            </div>
-          ))}
+      {lessons ? (
+        <div className="grid gap-10 lg:grid-cols-2 lg:gap-14">
+          {featured && featuredStatus && featuredStatus !== "locked" ? (
+            <section aria-label="Play now" className="lg:sticky lg:top-6 lg:self-start">
+              <FeaturedLesson lesson={featured} status={featuredStatus} />
+            </section>
+          ) : null}
+
+          <div className="flex min-w-0 flex-col gap-10">
+            <section aria-labelledby="lessons-heading">
+              <div className="flex items-baseline justify-between gap-base border-b-2 border-foreground pb-3">
+                <h2 id="lessons-heading" className="font-display text-title">
+                  Your course
+                </h2>
+                <p className="text-label">
+                  {completedCount} of {lessons.length} done
+                </p>
+              </div>
+              <ol>
+                {lessons.map((lesson) => (
+                  <LessonRow
+                    key={lesson.id}
+                    lesson={lesson}
+                    status={statuses[lesson.id] ?? "locked"}
+                    offlineReady={downloadedPaths.has(lesson.audioPath)}
+                  />
+                ))}
+              </ol>
+            </section>
+
+            <FunFactsBanner facts={facts} />
+          </div>
         </div>
-      ) : null}
-
-      {manifestState.status === "ready" ? (
-        <>
-          <FunFactsBanner facts={facts} />
-
-          <section aria-labelledby="lessons-heading" className="flex flex-col gap-base">
-            <div className="flex items-baseline justify-between gap-base">
-              <h2 id="lessons-heading" className="text-heading">
-                Your course
-              </h2>
-              <p className="text-muted-foreground">
-                {completedCount} of {manifestState.manifest.lessons.length} done
-              </p>
-            </div>
-
-            <ol className="flex flex-col gap-base">
-              {manifestState.manifest.lessons.map((lesson) => (
-                <LessonListItem
-                  key={lesson.id}
-                  lesson={lesson}
-                  status={statuses[lesson.id] ?? "locked"}
-                  offlineReady={downloadedPaths.has(lesson.audioPath)}
-                />
-              ))}
-            </ol>
-          </section>
-        </>
       ) : null}
     </main>
   );

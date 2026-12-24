@@ -1,9 +1,10 @@
 import { useEffect, useRef } from "react";
-import { CheckCircle } from "@phosphor-icons/react";
 
+import { RhythmArt } from "@/components/brand/rhythm-art";
 import { Button } from "@/components/ui/button";
 import { gradingConfirmation } from "@/lib/grading";
 import type { Lesson } from "@/lib/course";
+import { lessonCover } from "@/lib/rhythm";
 
 interface GradingConfirmationProps {
   lesson: Lesson;
@@ -31,29 +32,39 @@ export function GradingConfirmation({
 
   const noun = lesson.kind === "phrases" ? "phrase" : "word";
 
+  const total = lesson.entries.length;
+
   return (
-    <div className="flex flex-1 flex-col items-center justify-center gap-gutter py-gutter text-center">
+    <div className="flex flex-1 flex-col items-center justify-center gap-6 py-gutter text-center">
       <p role="status" className="sr-only">
         Grading submitted. Progress saved.
       </p>
 
-      <span
-        aria-hidden
-        className="flex size-16 items-center justify-center rounded-full bg-primary"
-      >
-        <CheckCircle
-          weight="fill"
-          className="size-9 text-primary-foreground"
+      {/* Decorative: the sentence below says the same thing in words. */}
+      <div aria-hidden className="relative size-ring">
+        <RhythmArt
+          rhythm={lessonCover(lesson.index).rhythm}
+          className="size-full"
         />
-      </span>
+        <div className="absolute inset-0 grid place-items-center">
+          <p
+            data-sleeve="ink"
+            className="grid size-32 place-items-center rounded-full bg-background font-display text-display text-foreground"
+          >
+            {total - missedCount}/{total}
+          </p>
+        </div>
+      </div>
 
-      <h1 ref={headingRef} tabIndex={-1} className="text-display outline-none">
+      <h1 ref={headingRef} tabIndex={-1} className="font-display text-display outline-none">
         Progress saved!
       </h1>
 
-      <p>{gradingConfirmation(noun, lesson.entries.length, missedCount)}</p>
+      <p className="max-w-xs">
+        {gradingConfirmation(noun, total, missedCount)}
+      </p>
 
-      <Button variant="default" size="lg" onClick={onBackToLessons} className="min-h-touch">
+      <Button size="lg" onClick={onBackToLessons}>
         Back to lessons
       </Button>
     </div>

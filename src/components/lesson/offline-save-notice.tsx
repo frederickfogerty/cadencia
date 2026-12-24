@@ -30,7 +30,7 @@ export function OfflineSaveNotice({
         // Polite live region: the state changes without any learner action.
         <p
           role="status"
-          className="flex items-center justify-center gap-1.5 text-body text-muted-foreground"
+          className="flex items-center justify-center gap-2 text-label text-muted-foreground"
         >
           <CircleNotch
             size={16}
@@ -42,8 +42,8 @@ export function OfflineSaveNotice({
       ) : null}
 
       {status === "ready" ? (
-        <p className="flex items-center justify-center gap-1.5 text-body text-muted-foreground">
-          <DownloadSimple size={16} weight="fill" aria-hidden className="shrink-0" />
+        <p className="flex items-center justify-center gap-2 text-label text-muted-foreground">
+          <DownloadSimple size={16} weight="bold" aria-hidden className="shrink-0" />
           Saved for offline
         </p>
       ) : null}
@@ -52,7 +52,7 @@ export function OfflineSaveNotice({
         <>
           <p
             role="status"
-            className="flex items-center justify-center gap-1.5 text-body text-muted-foreground"
+            className="flex items-center justify-center gap-2 text-label text-muted-foreground"
           >
             <WarningCircle
               size={16}
@@ -63,14 +63,12 @@ export function OfflineSaveNotice({
           </p>
           {/* Glyph + text carry severity (never color alone), and the copy
               makes clear playback itself was unaffected. */}
-          <p className="max-w-[28rem] text-body text-muted-foreground">
+          <p className="max-w-xs text-label text-muted-foreground">
             You can keep listening online. Trying again stores the lesson for
             offline play.
           </p>
           <Button
             variant="outline"
-            size="lg"
-            className="min-h-touch"
             onClick={retry}
           >
             Try again

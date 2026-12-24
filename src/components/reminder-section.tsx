@@ -56,7 +56,7 @@ function statusView(status: ReminderUiStatus): {
     case "working":
       return {
         icon: (
-          <BellSimple size={16} aria-hidden className="shrink-0" />
+          <BellSimple size={20} weight="bold" aria-hidden className="shrink-0" />
         ),
         text:
           status.action === "on"
@@ -68,21 +68,21 @@ function statusView(status: ReminderUiStatus): {
     case "scheduled":
       return {
         icon: (
-          <CheckCircle size={16} weight="fill" aria-hidden className="shrink-0" />
+          <CheckCircle size={20} weight="bold" aria-hidden className="shrink-0" />
         ),
         text: `Daily reminder set for ${status.time}.`,
       };
     case "cancelled":
       return {
         icon: (
-          <CheckCircle size={16} weight="fill" aria-hidden className="shrink-0" />
+          <CheckCircle size={20} weight="bold" aria-hidden className="shrink-0" />
         ),
         text: "Daily reminder turned off. Nothing is scheduled.",
       };
     case "denied":
       return {
         icon: (
-          <WarningCircle size={16} weight="fill" aria-hidden className="shrink-0" />
+          <WarningCircle size={20} weight="bold" aria-hidden className="shrink-0" />
         ),
         text:
           status.context === "enable"
@@ -96,7 +96,7 @@ function statusView(status: ReminderUiStatus): {
     case "failed":
       return {
         icon: (
-          <WarningCircle size={16} weight="fill" aria-hidden className="shrink-0" />
+          <WarningCircle size={20} weight="bold" aria-hidden className="shrink-0" />
         ),
         text: "Couldn't update the reminder. Try again.",
       };
@@ -203,18 +203,20 @@ export function ReminderSection() {
   const view = statusView(status);
 
   return (
-    <Card className="shadow-card">
+    <Card>
       <CardHeader>
-        <CardTitle className="text-heading">Daily reminder</CardTitle>
+        <CardTitle>
+          <h2>Daily reminder</h2>
+        </CardTitle>
       </CardHeader>
       <CardContent className="flex flex-col gap-gutter">
         <div className="flex items-center justify-between gap-base">
           <div className="flex min-w-0 flex-col gap-1">
             <label
               htmlFor="reminder-toggle"
-              className="flex items-center gap-1.5"
+              className="flex items-center gap-2 font-semibold"
             >
-              <BellSimple size={16} aria-hidden className="shrink-0" />
+              <BellSimple size={20} weight="bold" aria-hidden className="shrink-0" />
               Daily reminders
             </label>
             <p
@@ -235,8 +237,8 @@ export function ReminderSection() {
           />
         </div>
 
-        <div className="flex flex-col gap-1">
-          <label htmlFor="reminder-time" className="text-body">
+        <div className="flex flex-col gap-2">
+          <label htmlFor="reminder-time" className="font-semibold">
             Reminder time
           </label>
           <input
@@ -247,15 +249,15 @@ export function ReminderSection() {
             onChange={(event) => {
               void handleTimeChange(event.target.value);
             }}
-            className="min-h-touch w-full rounded-md border border-input bg-background px-base text-body text-foreground"
+            className="h-14 w-full rounded-lg border-2 border-input bg-background px-4 text-heading text-foreground"
           />
         </div>
 
         {showRecoveryNotice ? (
-          <p role="status" className="flex items-start gap-1.5">
+          <p role="status" className="flex items-start gap-2">
             <WarningCircle
-              size={16}
-              weight="fill"
+              size={20}
+              weight="bold"
               aria-hidden
               className="mt-0.5 shrink-0"
             />
@@ -263,7 +265,7 @@ export function ReminderSection() {
           </p>
         ) : null}
         {view !== null ? (
-          <p role="status" className="flex items-start gap-1.5">
+          <p role="status" className="flex items-start gap-2">
             {view.icon}
             {view.text}
           </p>

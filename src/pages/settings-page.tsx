@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { Link } from "wouter";
 import { Capacitor } from "@capacitor/core";
 import {
   ArrowCounterClockwise,
@@ -20,6 +19,7 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
+import { BackButton } from "@/components/back-button";
 import { ReminderSection } from "@/components/reminder-section";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -69,25 +69,22 @@ export default function SettingsPage() {
   };
 
   return (
-    <main className="flex flex-1 flex-col gap-gutter pt-gutter">
-      <header className="flex items-center justify-between gap-base">
-        <h1 className="text-display">Settings</h1>
-        <Link
-          href="/"
-          className="flex min-h-touch items-center text-body text-accent underline"
-        >
-          Done
-        </Link>
+    <main className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-4 pt-3 pb-8">
+      <header className="flex flex-col gap-4 pb-2">
+        <BackButton />
+        <h1 className="font-display text-display">Settings</h1>
       </header>
 
-      <Card className="shadow-card">
+      <Card>
         <CardHeader>
-          <CardTitle className="text-heading">Downloads</CardTitle>
+          <CardTitle>
+            <h2>Downloads</h2>
+          </CardTitle>
         </CardHeader>
         <CardContent className="flex flex-col gap-base">
           {/* Count + glyph carry the state; never color alone. */}
-          <p className="flex items-center gap-1.5">
-            <DownloadSimple size={16} weight="fill" aria-hidden className="shrink-0" />
+          <p className="flex items-center gap-2 font-semibold">
+            <DownloadSimple size={20} weight="bold" aria-hidden className="shrink-0" />
             {downloadedCount === 0
               ? "No lessons saved for offline yet."
               : `${downloadedCount} ${downloadedCount === 1 ? "lesson" : "lessons"} saved for offline.`}
@@ -111,9 +108,8 @@ export default function SettingsPage() {
                 <AlertDialogTrigger
                   render={
                     <Button
-                      variant="destructive"
-                      size="lg"
-                      className="min-h-touch self-start whitespace-normal text-left"
+                      variant="outline"
+                      className="mt-2 self-start"
                     />
                   }
                 >
@@ -134,11 +130,11 @@ export default function SettingsPage() {
                   {removeError ? (
                     <p
                       role="status"
-                      className="flex items-start gap-1.5 text-body"
+                      className="flex items-start gap-2 text-body"
                     >
                       <WarningCircle
-                        size={16}
-                        weight="fill"
+                        size={20}
+                        weight="bold"
                         aria-hidden
                         className="mt-0.5 shrink-0"
                       />
@@ -169,13 +165,15 @@ export default function SettingsPage() {
         </CardContent>
       </Card>
 
-      <Card className="shadow-card">
+      <Card>
         <CardHeader>
-          <CardTitle className="text-heading">Learning progress</CardTitle>
+          <CardTitle>
+            <h2>Learning progress</h2>
+          </CardTitle>
         </CardHeader>
         <CardContent className="flex flex-col gap-base">
-          <p className="flex items-center gap-1.5">
-            <CheckCircle size={16} weight="fill" aria-hidden className="shrink-0" />
+          <p className="flex items-center gap-2 font-semibold">
+            <CheckCircle size={20} weight="bold" aria-hidden className="shrink-0" />
             Everything stays on this device.
           </p>
           <p className="text-muted-foreground">
@@ -189,9 +187,8 @@ export default function SettingsPage() {
             <AlertDialogTrigger
               render={
                 <Button
-                  variant="destructive"
-                  size="lg"
-                  className="min-h-touch self-start whitespace-normal text-left"
+                  variant="outline"
+                  className="mt-2 self-start"
                 />
               }
             >

@@ -30,8 +30,8 @@ function Progress({
       {...props}
     >
       {children ?? (
-        <ProgressPrimitive.Track className="h-1.5 w-full overflow-hidden rounded-xs bg-muted">
-          <ProgressPrimitive.Indicator className="h-full rounded-xs bg-primary transition-[width] [transition-duration:var(--duration-base)] [transition-timing-function:var(--ease-default)]" />
+        <ProgressPrimitive.Track className="h-2 w-full overflow-hidden rounded-full bg-foreground/20">
+          <ProgressPrimitive.Indicator className="h-full rounded-full bg-foreground transition-[width] [transition-duration:var(--duration-base)] ease-default" />
         </ProgressPrimitive.Track>
       )}
     </ProgressPrimitive.Root>

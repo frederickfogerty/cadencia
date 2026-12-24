@@ -11,7 +11,7 @@ import {
 import type { Icon } from "@phosphor-icons/react";
 
 import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
+import { RhythmArt } from "@/components/brand/rhythm-art";
 import { Progress } from "@/components/ui/progress";
 import type { LessonPlayerController } from "@/hooks/use-lesson-player";
 import {
@@ -19,10 +19,11 @@ import {
   PLAYER_STATUS_LABEL,
   type PlayerStateName,
 } from "@/lib/player-state";
+import { RHYTHMS, type Rhythm } from "@/lib/rhythm";
 
 /**
  * Non-color status pairing for the transport: every state gets a distinct
- * glyph AND a text label (DESIGN.md accessibility rules), so color never
+ * glyph AND a text label (DESIGN.md, Accessibility), so color never
  * carries the state alone.
  */
 const STATUS_ICON: Record<PlayerStateName, Icon> = {
@@ -39,14 +40,20 @@ const STATUS_ICON: Record<PlayerStateName, Icon> = {
 
 interface TransportCardProps {
   controller: LessonPlayerController;
+  /** The lesson's rhythm; it is the artwork around the control. */
+  rhythm?: Rhythm;
 }
 
 /**
- * The eyes-free transport: status line, progress bar with an mm:ss readout,
- * and ONE primary control. During playback this card is the ONLY thing the
- * page renders - no entry text is visible (docs/PLAN.md P2).
+ * The eyes-free transport: the lesson's rhythm necklace with ONE primary
+ * control at its centre. The track around it is the position, and while audio
+ * plays a pulse runs through the beads. During playback this is the ONLY
+ * thing the page shows - no entry text is visible (docs/PLAN.md P2).
  */
-export function TransportCard({ controller }: TransportCardProps) {
+export function TransportCard({
+  controller,
+  rhythm = RHYTHMS[0]!,
+}: TransportCardProps) {
   const { state, currentTime, duration, announcement, play, pause, reload } =
     controller;
 
@@ -82,26 +89,18 @@ export function TransportCard({ controller }: TransportCardProps) {
   const PrimaryGlyph =
     state === "playing" ? Pause : state === "loading" ? CircleNotch : Play;
   const StatusGlyph = STATUS_ICON[state];
+  const progress =
+    durationKnown && Number.isFinite(currentTime) ? currentTime / duration : 0;
 
   return (
-    <Card className="shadow-card">
-      <CardContent className="flex flex-col items-center gap-gutter py-gutter text-center">
-        {/* Screen-reader-only state announcements; the visible status row
-            below stays static so live updates do not shift layout. */}
-        <p role="status" className="sr-only">
-          {announcement}
-        </p>
+    <div className="flex flex-col items-center gap-gutter text-center">
+      {/* Screen-reader-only state announcements; the visible status row
+          below stays static so live updates do not shift layout. */}
+      <p role="status" className="sr-only">
+        {announcement}
+      </p>
 
-        <p className="flex items-center gap-base text-heading">
-          <StatusGlyph
-            size={20}
-            weight="fill"
-            aria-hidden
-            className={state === "loading" ? "shrink-0 animate-spin" : "shrink-0"}
-          />
-          {PLAYER_STATUS_LABEL[state]}
-        </p>
-
+      <div className="relative size-ring">
         <Progress
           aria-label="Lesson position"
           value={Number.isFinite(currentTime) ? currentTime : null}
@@ -109,48 +108,73 @@ export function TransportCard({ controller }: TransportCardProps) {
           getAriaValueText={(_formatted, value) =>
             `${formatClock(value ?? Number.NaN)} of ${formatClock(duration)}`
           }
-        />
+          className="size-full"
+        >
+          <RhythmArt
+            rhythm={rhythm}
+            progress={progress}
+            playing={state === "playing"}
+            className="size-full"
+          />
+        </Progress>
 
-        {/* Full-contrast clock: essential info, so no muted text here
-            (DESIGN.md reserves muted for hints). Hidden from AT because the
-            progress bar already announces position via aria-valuetext. */}
-        <p className="text-body" aria-hidden>
-          {formatClock(currentTime)} / {formatClock(duration)}
+        <div className="absolute inset-0 grid place-items-center">
+          {primary.iconOnly ? (
+            <Button
+              onClick={primary.onPress}
+              disabled={primary.onPress === undefined}
+              aria-label={primary.label}
+              className="size-24 disabled:opacity-100 sm:size-28"
+            >
+              <PrimaryGlyph
+                className={
+                  state === "loading" ? "size-10 animate-spin" : "size-10"
+                }
+                weight="fill"
+                aria-hidden
+              />
+            </Button>
+          ) : (
+            <Button
+              size="lg"
+              onClick={primary.onPress}
+              disabled={primary.onPress === undefined}
+            >
+              {primary.label}
+            </Button>
+          )}
+        </div>
+      </div>
+
+      <div className="flex flex-col items-center gap-1">
+        {/* Hidden from AT because the progress ring already announces the
+            position via aria-valuetext. */}
+        <p className="text-title font-bold tabular-nums" aria-hidden>
+          {formatClock(Number.isFinite(currentTime) ? currentTime : 0)} /{" "}
+          {formatClock(duration)}
         </p>
+        <p className="flex items-center gap-2 text-label">
+          <StatusGlyph
+            size={18}
+            weight="bold"
+            aria-hidden
+            className={state === "loading" ? "shrink-0 animate-spin" : "shrink-0"}
+          />
+          {PLAYER_STATUS_LABEL[state]}
+        </p>
+      </div>
 
-        {primary.iconOnly ? (
-          <Button
-            variant="default"
-            onClick={primary.onPress}
-            disabled={primary.onPress === undefined}
-            aria-label={primary.label}
-            className="size-16 rounded-full"
-          >
-            <PrimaryGlyph className="size-8" weight="fill" aria-hidden />
-          </Button>
-        ) : (
-          <Button
-            variant="default"
-            onClick={primary.onPress}
-            disabled={primary.onPress === undefined}
-            className="min-h-touch px-gutter"
-          >
-            {primary.label}
-          </Button>
-        )}
-
-        {state === "interrupted" ? (
-          <p className="text-muted-foreground">
-            Playback stopped unexpectedly. Resume picks up where it stopped.
-          </p>
-        ) : null}
-        {state === "error" ? (
-          <p className="text-muted-foreground">
-            The audio could not be loaded. Trying again restarts from your last
-            position.
-          </p>
-        ) : null}
-      </CardContent>
-    </Card>
+      {state === "interrupted" ? (
+        <p className="max-w-xs">
+          Playback stopped unexpectedly. Resume picks up where it stopped.
+        </p>
+      ) : null}
+      {state === "error" ? (
+        <p className="max-w-xs">
+          The audio could not be loaded. Trying again restarts from your last
+          position.
+        </p>
+      ) : null}
+    </div>
   );
 }
