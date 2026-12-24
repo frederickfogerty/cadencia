@@ -1,0 +1,47 @@
+{
+  "recapCaption": "Six salsa words from this week. How many did you know before you swiped?\n\nTell us your score, and hear them all in the lessons. Link in bio.\n\n#salsa #cubansalsa #timba #learnspanish #spanishvocabulary",
+  "days": [
+    {
+      "day": "mon", "es": "¡Azúcar!", "en": "Sugar!",
+      "hook": "What is the singer shouting?",
+      "place": "Celia Cruz’s signature shout.",
+      "caption": "¡Azúcar! = Sugar!\n\nCelia Cruz’s signature shout. Did you get it before the answer?\n\nSend this to someone you dance with.\n\n#salsa #cubansalsa #timba #learnspanish #spanishvocabulary",
+      "clip": { "lesson": "01", "es": [169.474, 170.182], "en": [187.673, 188.091] }
+    },
+    {
+      "day": "tue", "es": "¡Dale!", "en": "Go on! Let’s go!",
+      "hook": "What is the singer shouting?",
+      "place": "Shouted to push the band or the dancers on.",
+      "caption": "¡Dale! = Go on! Let’s go!\n\nListen for it when the band is about to lift.\n\nSend this to someone who needs a push onto the dance floor.\n\n#salsa #cubansalsa #timba #learnspanish #spanishvocabulary",
+      "clip": { "lesson": "01", "es": [195.396, 195.855], "en": [212.653, 214.673] }
+    },
+    {
+      "day": "wed", "es": "montuno", "en": "The montuno section",
+      "hook": "Which part of the song is this?",
+      "place": "The call and response, where the singer improvises over the chorus.",
+      "caption": "Montuno = the call and response part of a salsa song.\n\nThe chorus repeats and the singer improvises over it. Save this, then listen for it in the next song you play.\n\n#salsa #cubansalsa #timba #learnspanish #spanishvocabulary",
+      "clip": { "lesson": "03", "es": [218.802, 219.436], "en": [236.074, 237.212] }
+    },
+    {
+      "day": "thu", "es": "¿Qué bolá?", "en": "What’s up?",
+      "hook": "What is your Cuban friend asking?",
+      "place": "The everyday Cuban greeting.",
+      "caption": "¿Qué bolá? = What’s up?\n\nThe everyday Cuban greeting. Send it to a friend and see if they know the answer.\n\n#salsa #cubansalsa #timba #learnspanish #spanishvocabulary",
+      "clip": { "lesson": "03", "es": [244.35, 245.074], "en": [263.453, 263.95] }
+    },
+    {
+      "day": "fri", "es": "¡Candelaaa!", "en": "It’s burning hot!",
+      "hook": "What is the singer shouting?",
+      "place": "Candela means fire, and also trouble.",
+      "caption": "¡Candelaaa! = It’s burning hot!\n\nCandela means fire, and also trouble. Send this to the person who is both.\n\n#salsa #cubansalsa #timba #learnspanish #spanishvocabulary",
+      "clip": { "lesson": "01", "es": [38.719, 39.5305], "en": [57.2745, 58.2018] }
+    },
+    {
+      "day": "sat", "es": "¡Pa’lante!", "en": "Forward! Keep going!",
+      "hook": "What is the singer shouting?",
+      "place": "“Para adelante” with the syllables swallowed.",
+      "caption": "¡Pa’lante! = Forward! Keep going!\n\n“Para adelante” with the syllables swallowed. Save it for the next time a song goes too fast to follow.\n\n#salsa #cubansalsa #timba #learnspanish #spanishvocabulary",
+      "clip": { "lesson": "02", "es": [123.583, 124.258], "en": [141.433, 143.55] }
+    }
+  ]
+}
