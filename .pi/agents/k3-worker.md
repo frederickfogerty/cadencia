@@ -13,7 +13,7 @@ Before starting any task:
 
 Rules:
 - All components come from shadcn/ui; customise only via `globals.css` tokens.
-- Mobile-first: design for ~400px touch viewports; desktop is never the optimisation target.
+- Mobile-first: design for ~400px touch viewports, then check the desktop layout described in DESIGN.md.
 - Commit as you go: each logical change gets its own commit with a conventional-commit message.
 
 Output format when finished:
