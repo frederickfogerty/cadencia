@@ -16,6 +16,7 @@ export class FakeAudio {
   currentTime = 0;
   duration = Number.NaN;
   paused = true;
+  error: { code: number } | null = null;
   playCalls = 0;
   loadCalls = 0;
   private target = new EventTarget();
@@ -36,6 +37,14 @@ export class FakeAudio {
   load(): void {
     this.loadCalls += 1;
     this.paused = true;
+    this.error = null;
+    this.currentTime = 0;
+  }
+
+  /** Test driver: the current source broke (MEDIA_ERR_NETWORK). */
+  fail(): void {
+    this.error = { code: 2 };
+    this.dispatch("error");
   }
 
   /** Test driver: emit a DOM-style event exactly as a browser would. */

@@ -10,6 +10,8 @@ import {
   type PlayerEvent,
   type PlayerStateName,
 } from "@/lib/player-state";
+import { deviceAudioUrl } from "@/lib/sw-bridge";
+import { lessonDownloadStatus, useDownloadsStore } from "@/stores/downloads-store";
 import { useResumeStore } from "@/stores/resume-store";
 
 /**
@@ -26,7 +28,10 @@ import { useResumeStore } from "@/stores/resume-store";
  *   clearAttempt — that happens only when grading is submitted;
  * - restores a saved position after a reload (seek applied once metadata
  *   is loaded) and lands straight in `completed` when the attempt was
- *   already at the end, so re-opening goes to entry reveal, not a replay.
+ *   already at the end, so re-opening goes to entry reveal, not a replay;
+ * - picks ONE source per load, the copy saved on this device or the network
+ *   (public/sw.js explains why they never mix), and when that source fails
+ *   carries on from the other one at the same position.
  */
 export interface LessonPlayerController {
   state: PlayerStateName;
@@ -51,6 +56,21 @@ interface UseLessonPlayerOptions {
 }
 
 const TICK_MS = 1000;
+
+type AudioSource = "device" | "network";
+
+/** URL for a source, or null when that source is not available right now. */
+function sourceUrl(source: AudioSource, audioPath: string): string | null {
+  if (source === "network") return audioPath;
+  const { lessons, savingPaths, failedPaths } = useDownloadsStore.getState();
+  const status = lessonDownloadStatus(
+    { lessons },
+    savingPaths,
+    failedPaths,
+    audioPath,
+  );
+  return status === "ready" ? deviceAudioUrl(audioPath) : null;
+}
 
 export function useLessonPlayer({
   lessonId,
@@ -84,12 +104,30 @@ export function useLessonPlayer({
   // reload affordance). Consumed exactly once per load.
   const pendingSeekRef = useRef(0);
 
+  // Source of the current load, and whether it already replaced a failed one.
+  // One automatic switch per load the learner asked for, so two broken
+  // sources end in the error state instead of alternating forever.
+  const sourceRef = useRef<AudioSource>("network");
+  const switchedRef = useRef(false);
+
+  /** Point the element at the saved copy when there is one. */
+  const loadPreferredSource = useCallback(() => {
+    if (!audio) return;
+    const deviceUrl = sourceUrl("device", audioPath);
+    sourceRef.current = deviceUrl ? "device" : "network";
+    switchedRef.current = false;
+    audio.src = deviceUrl ?? audioPath;
+    audio.load();
+  }, [audio, audioPath]);
+
   const play = useCallback(() => {
     if (!audio) return;
     void audio.play().catch((error: unknown) => {
       // A pause() during load aborts the pending play() promise; that is not
       // a playback failure. Anything else surfaces through the machine.
       if ((error as DOMException)?.name === "AbortError") return;
+      // The element's own error event reports this one, and may recover it.
+      if (audio.error) return;
       dispatch({ type: "failed" });
     });
   }, [audio, dispatch]);
@@ -101,14 +139,16 @@ export function useLessonPlayer({
   const reload = useCallback(() => {
     if (!audio) return;
     // Seek target for the fresh load: wherever this attempt actually got to.
+    // A load that broke before its seek still holds the position.
     const resumeFrom =
-      Number.isFinite(audio.currentTime) && audio.currentTime > 0
+      pendingSeekRef.current ||
+      (Number.isFinite(audio.currentTime) && audio.currentTime > 0
         ? audio.currentTime
-        : (useResumeStore.getState().attempt?.positionSeconds ?? 0);
+        : (useResumeStore.getState().attempt?.positionSeconds ?? 0));
     pendingSeekRef.current = Math.max(0, resumeFrom);
     dispatch({ type: "retry" });
-    audio.load();
-  }, [audio, dispatch]);
+    loadPreferredSource();
+  }, [audio, dispatch, loadPreferredSource]);
 
   useEffect(() => {
     // The manifest resolves asynchronously; until the real path arrives the
@@ -184,13 +224,35 @@ export function useLessonPlayer({
       savePosition(atEnd ? audio.duration : audio.currentTime);
     };
 
+    /** Continue from the other source; false when there is none to try. */
+    const switchSource = (): boolean => {
+      if (switchedRef.current) return false;
+      const next = sourceRef.current === "device" ? "network" : "device";
+      const url = sourceUrl(next, audioPath);
+      if (!url) return false;
+
+      const wasPlaying = !audio.paused;
+      // A load that failed before its seek still has the target pending.
+      pendingSeekRef.current = pendingSeekRef.current || audio.currentTime;
+      sourceRef.current = next;
+      switchedRef.current = true;
+      lastProgressAt = Date.now();
+      audio.src = url;
+      audio.load();
+      if (wasPlaying) play();
+      return true;
+    };
+
     const onError = () => {
       if (disposed) return;
+      if (switchSource()) return;
       dispatch({ type: "failed" });
     };
 
     const onTimeUpdate = () => {
-      if (disposed) return;
+      // A fresh load reports 0 until its seek is applied; that is not where
+      // the learner is.
+      if (disposed || pendingSeekRef.current > 0) return;
       setCurrentTime(audio.currentTime);
       lastProgressAt = Date.now();
     };
@@ -210,8 +272,7 @@ export function useLessonPlayer({
       previousAttempt?.lessonId === lessonId
         ? Math.max(0, previousAttempt.positionSeconds)
         : 0;
-    audio.src = audioPath;
-    audio.load();
+    loadPreferredSource();
 
     // Watchdog + throttled persistence tick. Reads mutable locals so it can
     // be installed once instead of resubscribing with every state change.
@@ -224,7 +285,7 @@ export function useLessonPlayer({
       }
       if (now - lastSaveAt >= POSITION_SAVE_INTERVAL_MS) {
         lastSaveAt = now;
-        savePosition(audio.currentTime);
+        savePosition(pendingSeekRef.current || audio.currentTime);
       }
     }, TICK_MS);
 
@@ -247,12 +308,14 @@ export function useLessonPlayer({
       ) {
         useResumeStore
           .getState()
-          .savePosition(lessonId, Number.isFinite(audio.currentTime)
-            ? audio.currentTime
-            : 0);
+          .savePosition(
+            lessonId,
+            pendingSeekRef.current ||
+              (Number.isFinite(audio.currentTime) ? audio.currentTime : 0),
+          );
       }
     };
-  }, [audio, audioPath, dispatch, lessonId]);
+  }, [audio, audioPath, dispatch, lessonId, loadPreferredSource, play]);
 
   return {
     state,

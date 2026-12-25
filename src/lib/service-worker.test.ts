@@ -1,5 +1,5 @@
 import { beforeAll, afterEach, describe, expect, it, vi } from "vitest";
-import { WORKER_MSG_TYPES } from "@/lib/sw-bridge";
+import { DEVICE_AUDIO_QUERY, WORKER_MSG_TYPES } from "@/lib/sw-bridge";
 
 /**
  * Unit tests for the REAL hand-written service worker (public/sw.js), imported
@@ -29,6 +29,8 @@ interface SwTestHooks {
     url: string,
   ) => Promise<{ status: string; bytes?: number }>;
   listCachedAudioUrls: () => Promise<string[]>;
+  serveLessonAudio: (request: Request) => Promise<Response>;
+  DEVICE_AUDIO_QUERY: string;
   MSG_TYPES: Record<string, string>;
 }
 
@@ -420,6 +422,65 @@ describe("listCachedAudioUrls (cache listing / registry reconciliation input)", 
       "/audio/lessons/lesson-01.mp3",
       "/audio/lessons/lesson-02.mp3",
     ]);
+  });
+});
+
+describe("serveLessonAudio (one playback never mixes sources)", () => {
+  const AUDIO_URL = "https://cadencia.test/audio/lessons/lesson-01.mp3";
+  const DEVICE_URL = AUDIO_URL + DEVICE_AUDIO_QUERY;
+  const ranged = (url: string) =>
+    new Request(url, { headers: { Range: "bytes=500-" } });
+
+  function stub(stored: boolean, fetchImpl: () => Promise<Response>) {
+    const fetchSpy = vi.fn(fetchImpl);
+    vi.stubGlobal("caches", {
+      open: async () => ({
+        match: async (url: string) =>
+          stored && url === AUDIO_URL ? fullResponse(1000) : undefined,
+      }),
+    });
+    vi.stubGlobal("fetch", fetchSpy);
+    return fetchSpy;
+  }
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it("keeps a network playback on the network after the lesson is stored", async () => {
+    const fromNetwork = new Response("network", { status: 206 });
+    stub(true, async () => fromNetwork);
+
+    expect(await hooks().serveLessonAudio(ranged(AUDIO_URL))).toBe(fromNetwork);
+  });
+
+  it("answers a device URL from the stored copy without the network", async () => {
+    const fetchSpy = stub(true, async () => new Response("network"));
+
+    const response = await hooks().serveLessonAudio(ranged(DEVICE_URL));
+
+    expect(response.status).toBe(206);
+    expect(response.headers.get("Content-Range")).toBe("bytes 500-999/1000");
+    expect(fetchSpy).not.toHaveBeenCalled();
+  });
+
+  it("answers 404 for a device URL whose copy is gone", async () => {
+    const fetchSpy = stub(false, async () => new Response("network"));
+
+    expect((await hooks().serveLessonAudio(ranged(DEVICE_URL))).status).toBe(404);
+    expect(fetchSpy).not.toHaveBeenCalled();
+  });
+
+  it("serves the stored copy for a plain URL when the network is down", async () => {
+    stub(true, async () => {
+      throw new TypeError("offline");
+    });
+
+    expect((await hooks().serveLessonAudio(ranged(AUDIO_URL))).status).toBe(206);
+  });
+
+  it("mirrors the device query used by the page", () => {
+    expect(hooks().DEVICE_AUDIO_QUERY).toBe(DEVICE_AUDIO_QUERY);
   });
 });
 
