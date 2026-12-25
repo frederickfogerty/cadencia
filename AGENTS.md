@@ -9,20 +9,21 @@ web). Product spec: [docs/PROJECT.md](docs/PROJECT.md).
 
 ### Design — no hallucinated styles
 
-- **[DESIGN.md](../DESIGN.md) is the single source of truth** for every visual
+- **[DESIGN.md](DESIGN.md) is the single source of truth** for every visual
   decision. Read it before any frontend work.
-- All theme tokens live in `src/app/globals.css` (derived from DESIGN.md at
-  scaffold time, shadcn preset `b6Rf8SAmTC`). Every color, font, spacing,
+- All theme tokens live in `src/app/globals.css`. Every color, font, spacing,
   radius, and motion value in frontend code references a CSS variable from
-  `globals.css`. When a needed value has no token, derive a new token from
-  DESIGN.md and add it to `globals.css` — component files never contain raw
-  hex/px style values.
+  `globals.css`. When a needed value has no token, add one there and document
+  it in DESIGN.md; component files never contain raw hex/px style values.
+- Colour comes from sleeves: set `data-sleeve` and use semantic roles.
+- `#/design` renders the tokens and components. Check it after changing them.
+- Logo and app icons are generated: edit `brand/build.mjs`, run `npm run brand`.
 - All UI components come from **shadcn/ui**. Compose them; customise only via
   `globals.css` tokens.
 - All frontend work follows the `design-taste-frontend` skill
   (`.agents/skills/design-taste-frontend/SKILL.md`).
 - Mobile-first: layout and interaction are designed for ~400px touch viewports
-  first; desktop is functional but never the optimisation target.
+  first; the home screen also has a composed two-column desktop layout.
 
 ### Data & audio
 
@@ -35,7 +36,7 @@ web). Product spec: [docs/PROJECT.md](docs/PROJECT.md).
 
 ## When to read what
 
-- Any UI/styling work → [DESIGN.md](../DESIGN.md) + `src/app/globals.css` first
+- Any UI/styling work → [DESIGN.md](DESIGN.md) + `src/app/globals.css` first
 - Lesson generation, TTS, word lists → [docs/AUDIO-PIPELINE.md](docs/AUDIO-PIPELINE.md)
 - Product intent, lesson format, roadmap → [docs/PROJECT.md](docs/PROJECT.md)
 - Settling an architectural decision → record an ADR in `docs/adr/`

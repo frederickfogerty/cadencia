@@ -37,5 +37,5 @@ word → count) is committed.
 
 Phrases with non-literal meanings carry a `fact` field (e.g. *"Dale Mambo"
 doesn't mean "dance mambo" — it calls in the mambo (high-energy) section of the
-song*). The app shows these in a rotating fun-facts banner — see
+song*). The app shows these in a fun-facts card on the home screen — see
 [PROJECT.md](PROJECT.md). Facts ship in the phrase/word data, not in code.

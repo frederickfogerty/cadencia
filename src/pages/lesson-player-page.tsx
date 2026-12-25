@@ -1,17 +1,20 @@
 import { useState, useEffect } from "react";
-import { Link, useLocation, useParams } from "wouter";
-import { WarningCircle } from "@phosphor-icons/react";
+import { useLocation, useParams } from "wouter";
 
+import { BackButton } from "@/components/back-button";
+import { LoadError } from "@/components/load-error";
 import { EntryReveal } from "@/components/lesson/entry-reveal";
 import { GradingConfirmation } from "@/components/lesson/grading-confirmation";
 import { OfflineSaveNotice } from "@/components/lesson/offline-save-notice";
 import { TransportCard } from "@/components/lesson/transport-card";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
 import { formatDuration } from "@/lib/duration";
 import { useCourseManifest } from "@/lib/course";
 import { toggleMissed } from "@/lib/grading";
+import { splitLessonTitle } from "@/lib/lesson-title";
+import { lessonCover } from "@/lib/rhythm";
+import { cn } from "@/lib/utils";
 import { useLessonPlayer } from "@/hooks/use-lesson-player";
+import { usePageSleeve } from "@/hooks/use-page-sleeve";
 import { useSaveLessonOffline } from "@/hooks/use-save-lesson-offline";
 import { useProgressStore } from "@/stores/progress-store";
 import { useResumeStore } from "@/stores/resume-store";
@@ -35,6 +38,10 @@ export default function LessonPlayerPage() {
     manifestState.status === "ready"
       ? manifestState.manifest.lessons.find((l) => l.id === lessonId)
       : undefined;
+
+  // The whole page takes on the lesson's sleeve.
+  const cover = lesson ? lessonCover(lesson.index) : null;
+  usePageSleeve(cover?.sleeve ?? null);
 
   const player = useLessonPlayer({
     lessonId,
@@ -62,8 +69,9 @@ export default function LessonPlayerPage() {
     playbackStarted: startedLessonId !== null && startedLessonId === lessonId,
   });
 
-  // Eyes-free rule (docs/PLAN.md P2): while audio plays the page renders the
-  // transport alone - no entry text, no chrome. Pausing restores context.
+  // Eyes-free rule (docs/PLAN.md P2): while audio plays the transport is alone
+  // on the page - no entry text, no chrome. The rest fades out and is inert,
+  // but keeps its space, so the control never moves under the learner's thumb.
   const eyesFree = player.state === "playing";
 
   let content: React.ReactNode;
@@ -73,9 +81,11 @@ export default function LessonPlayerPage() {
         <p role="status" className="sr-only">
           Loading lesson
         </p>
-        <div aria-hidden className="animate-pulse rounded-lg bg-card p-gutter shadow-card">
-          <div className="mb-base h-5 w-40 rounded-xs bg-muted" />
-          <div className="h-48 rounded-xs bg-muted" />
+        <div
+          aria-hidden
+          className="flex flex-1 animate-pulse flex-col items-center justify-center"
+        >
+          <div className="size-ring rounded-full bg-foreground/10" />
         </div>
       </>
     );
@@ -83,40 +93,21 @@ export default function LessonPlayerPage() {
     content = (
       <>
         <header>
-          <BackLink />
+          <BackButton />
         </header>
-        <Card className="shadow-card ring-destructive/40">
-          <CardContent className="flex flex-col items-start gap-base py-base">
-            {/* Full-contrast text carries the message; the red ring and the
-                warning glyph shape carry severity without failing AA. */}
-            <h1 className="text-heading">
-              <WarningCircle size={20} weight="fill" aria-hidden className="mr-1 inline align-[-0.2em]" />
-              Couldn't load your course
-            </h1>
-            <Button
-              variant="outline"
-              size="lg"
-              className="min-h-touch"
-              onClick={manifestState.retry}
-            >
-              Retry
-            </Button>
-          </CardContent>
-        </Card>
+        <LoadError headingLevel="h1" onRetry={manifestState.retry} />
       </>
     );
-  } else if (!lesson) {
+  } else if (!lesson || !cover) {
     content = (
       <>
         <header>
-          <BackLink />
+          <BackButton />
         </header>
-        <Card className="shadow-card">
-          <CardContent className="flex flex-col gap-base py-gutter text-center">
-            <h1 className="text-display">Lesson not found</h1>
-            <p>This lesson does not exist in your course.</p>
-          </CardContent>
-        </Card>
+        <div className="flex flex-1 flex-col items-center justify-center gap-base pb-gutter text-center">
+          <h1 className="font-display text-display">Lesson not found</h1>
+          <p>This lesson does not exist in your course.</p>
+        </div>
       </>
     );
   } else if (gradingSubmitted) {
@@ -149,60 +140,58 @@ export default function LessonPlayerPage() {
         }}
       />
     );
-  } else if (eyesFree) {
-    // The transport is the ONLY thing on screen while audio plays.
-    content = (
-      <div className="grid flex-1 content-center">
-        <TransportCard controller={player} />
-      </div>
-    );
   } else {
     const noun = lesson.kind === "phrases" ? "phrases" : "words";
+    const { name } = splitLessonTitle(lesson.title);
+    const chrome = cn(
+      "transition-opacity duration-(--duration-base)",
+      eyesFree && "opacity-0",
+    );
     content = (
       <>
-        <header>
-          <BackLink />
-        </header>
-
-        <section aria-label="Lesson details" className="flex flex-col gap-base">
-          <p className="text-muted-foreground">
+        <header
+          inert={eyesFree}
+          className={cn("flex items-center justify-between", chrome)}
+        >
+          <BackButton />
+          <p className="text-label">
             Lesson {lesson.index} of {manifestState.manifest.lessons.length}
           </p>
-          <h1 className="text-display wrap-anywhere">{lesson.title}</h1>
-          <p className="text-muted-foreground">
-            {lesson.entries.length} {noun}, {formatDuration(lesson.durationSeconds)}
-          </p>
-        </section>
+        </header>
 
-        <TransportCard controller={player} />
+        <div className="flex flex-1 flex-col items-center justify-evenly gap-6 py-4">
+          <section
+            aria-label="Lesson details"
+            inert={eyesFree}
+            className={cn("flex flex-col items-center gap-2 text-center", chrome)}
+          >
+            <h1 className="max-w-[16ch] font-display text-display wrap-break-word">
+              {name}
+            </h1>
+            <p>
+              {lesson.entries.length} {noun},{" "}
+              {formatDuration(lesson.durationSeconds)}
+            </p>
+          </section>
 
-        {/* Hidden while playing: the eyes-free view shows nothing else. */}
-        {player.state !== "playing" ? (
-          <OfflineSaveNotice controller={offlineSave} />
-        ) : null}
+          <TransportCard controller={player} rhythm={cover.rhythm} />
 
-        <p className="text-center text-muted-foreground">
-          Listen straight through. You review the phrases afterwards.
-        </p>
+          <div
+            inert={eyesFree}
+            className={cn(
+              "flex min-h-20 flex-col items-center gap-base text-center",
+              chrome,
+            )}
+          >
+            <p className="max-w-xs text-pretty">
+              Listen straight through. You review the {noun} afterwards.
+            </p>
+            {eyesFree ? null : <OfflineSaveNotice controller={offlineSave} />}
+          </div>
+        </div>
       </>
     );
   }
 
-  return (
-    <main className="flex flex-1 flex-col gap-gutter pt-gutter">
-      {content}
-    </main>
-  );
-}
-
-function BackLink() {
-  return (
-    <Link
-      href="/"
-      aria-label="Back to lessons"
-      className="flex min-h-touch items-center self-start text-body text-accent underline"
-    >
-      Lessons
-    </Link>
-  );
+  return <main className="flex flex-1 flex-col pt-3">{content}</main>;
 }

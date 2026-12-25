@@ -22,7 +22,7 @@
       http-equiv="Content-Security-Policy"
       content="default-src 'self'; script-src 'self' 'sha256-Z2/iFzh9VMlVkEOar1f/oSHWwQk3ve1qk/C2WdsC4Xk='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; media-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'"
     />
-    <meta name="theme-color" content="#ddf4ff" />
+    <meta name="theme-color" content="#ffd3cb" />
     <!-- Installed-PWA display polish (P3): allow standalone installation on
         iOS Safari; black-translucent draws content under the status bar, so
         the shell pads with env(safe-area-inset-*) tokens. -->
@@ -34,8 +34,14 @@
       name="description"
       content="Cadencia: learn Spanish through Cuban salsa lyrics with Pimsleur-style audio lessons."
     />
-    <link rel="icon" href="/icons/icon-192.png" type="image/png" />
-    <link rel="apple-touch-icon" href="/icons/icon-192.png" />
+    <!-- Preloaded so text never reflows, and so the service worker's install
+        step (which reads /assets/ URLs from this document) keeps the fonts
+        available offline. -->
+    <link rel="preload" href="/src/assets/fonts/shrikhand-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/src/assets/fonts/figtree-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="icon" href="/icons/icon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/icons/icon-192.png" type="image/png" sizes="192x192" />
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
     <link rel="manifest" href="/manifest.webmanifest" />
     <title>Cadencia</title>
   </head>

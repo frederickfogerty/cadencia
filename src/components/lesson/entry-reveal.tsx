@@ -41,20 +41,17 @@ export function EntryReveal({
   const noun = lesson.kind === "phrases" ? "phrase" : "word";
 
   return (
-    <>
-      <header className="flex flex-col gap-base">
-        <p className="text-muted-foreground">
-          Lesson {lesson.index} complete
-        </p>
+    <div className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-6 pt-6">
+      <header className="flex flex-col gap-3">
         <h1
           id="reveal-heading"
           ref={headingRef}
           tabIndex={-1}
-          className="text-display outline-none"
+          className="font-display text-display outline-none"
         >
           How much did you catch?
         </h1>
-        <p>
+        <p className="max-w-prose">
           Tap each {noun} you could not understand yet. Tap again to change
           your mind. Nothing saves until you submit.
         </p>
@@ -65,7 +62,10 @@ export function EntryReveal({
         Reviewing {lesson.entries.length} {lesson.entries.length === 1 ? noun : `${noun}s`}
       </p>
 
-      <ul role="group" aria-label={`Lesson ${noun}s`} className="flex flex-col gap-base">
+      <ul
+        aria-label={`Lesson ${noun}s`}
+        className="grid gap-2 sm:grid-cols-2 sm:gap-3 lg:grid-cols-3"
+      >
         {lesson.entries.map((entry) => (
           <EntryChip
             key={entry.id}
@@ -78,33 +78,32 @@ export function EntryReveal({
 
       {/* Sticky above the iOS home indicator: safe-area bottom padding keeps
           the submit action tappable on notched devices (P3 polish). */}
-      <footer className="sticky bottom-0 mt-auto flex flex-col gap-base bg-background pt-base pb-safe-bottom">
+      <footer className="sticky bottom-0 -mx-gutter mt-auto flex flex-col gap-2 bg-background px-gutter pt-4 pb-safe-bottom sm:mx-0 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:px-0">
         {/* Live count of marks while choosing. */}
-        <p role="status">{markedCountLabel(missed.size, noun)}</p>
+        <p role="status" className="text-center text-label sm:text-left">
+          {markedCountLabel(missed.size, noun)}
+        </p>
 
-        <Button
-          variant="default"
-          size="lg"
-          onClick={onSubmitGrading}
-          className="min-h-touch w-full"
-        >
-          Submit grading
-        </Button>
+        <div className="flex flex-col items-center gap-1 sm:flex-row-reverse sm:gap-3">
+          <Button size="lg" onClick={onSubmitGrading} className="w-full sm:w-auto">
+            Submit grading
+          </Button>
 
-        {/* Escape hatch that matches the commit rule: leaving here keeps the
-            attempt resumable and writes no learning progress. */}
-        <Button
-          variant="ghost"
-          onClick={onLeaveWithoutSaving}
-          className="min-h-touch self-center"
-        >
-          Leave without saving
-        </Button>
+          {/* Escape hatch that matches the commit rule: leaving here keeps the
+              attempt resumable and writes no learning progress. */}
+          <Button variant="ghost" onClick={onLeaveWithoutSaving}>
+            Leave without saving
+          </Button>
+        </div>
       </footer>
-    </>
+    </div>
   );
 }
 
+/**
+ * One phrase. Unmarked is a paper card with an empty circle; marked inverts to
+ * ink with a cross, so the state reads without relying on hue.
+ */
 function EntryChip({
   entry,
   marked,
@@ -115,29 +114,36 @@ function EntryChip({
   onToggle: () => void;
 }) {
   return (
-    <li>
+    <li className="flex">
       <button
         type="button"
+        data-sleeve={marked ? "ink" : "paper"}
         aria-pressed={marked}
         onClick={onToggle}
-        className={cn(
-          "flex min-h-touch w-full items-start justify-between gap-base rounded-lg border px-base py-base text-left transition-colors [transition-duration:var(--duration-fast)] [transition-timing-function:var(--ease-default)]",
-          marked
-            ? "border-destructive bg-destructive/10"
-            : "border-border bg-card shadow-card hover:bg-muted",
-        )}
+        className="flex w-full items-center justify-between gap-base rounded-lg bg-background px-gutter py-4 text-left text-foreground transition-[background-color,color,transform] duration-(--duration-fast) ease-default active:scale-98"
       >
         <span className="min-w-0">
-          <span className="block text-body wrap-anywhere">{entry.es}</span>
-          <span className="mt-0.5 block text-heading wrap-anywhere">
+          <span
+            lang="es"
+            className="block font-display text-title wrap-break-word"
+          >
+            {entry.es}
+          </span>
+          <span className="mt-0.5 block text-muted-foreground wrap-break-word">
             {entry.en}
           </span>
         </span>
-        {/* Non-color mark indicator: the glyph appears/disappears alongside
-            the border and tint changes, and aria-pressed announces state. */}
-        {marked ? (
-          <X size={20} weight="fill" aria-hidden className="mt-0.5 shrink-0" />
-        ) : null}
+        <span
+          aria-hidden
+          className={cn(
+            "grid size-8 shrink-0 place-items-center rounded-full border-2",
+            marked
+              ? "border-primary bg-primary text-primary-foreground"
+              : "border-input",
+          )}
+        >
+          {marked ? <X size={18} weight="bold" /> : null}
+        </span>
       </button>
     </li>
   );

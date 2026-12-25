@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
-import { Link } from "wouter";
 
 import { formatClock } from "@/lib/player-state";
+import { BackButton } from "@/components/back-button";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 
@@ -95,25 +95,20 @@ export default function SpikePage() {
   };
 
   return (
-    <main className="flex flex-1 flex-col gap-gutter pt-gutter">
+    <main className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-gutter pt-3">
       <header>
-        <Link
-          href="/"
-          className="flex min-h-touch items-center text-body text-accent underline"
-        >
-          Back
-        </Link>
+        <BackButton />
       </header>
 
       <section className="flex flex-col gap-base">
-        <h1 className="text-display">Playback spike</h1>
+        <h1 className="font-display text-display">Playback spike</h1>
         <p className="text-muted-foreground">
           Dev harness for the P2 player: proves native audio, lock-screen
           controls and the time readout before real lesson audio exists.
         </p>
       </section>
 
-      <Card className="shadow-card">
+      <Card>
         <CardContent className="flex flex-col gap-base">
           <h2 className="text-heading">Spike audio</h2>
 
@@ -129,13 +124,13 @@ export default function SpikePage() {
 
           <div className="flex items-baseline justify-between gap-base">
             <span className="text-muted-foreground">Elapsed</span>
-            <span className="text-display tabular-nums">
+            <span className="text-heading tabular-nums">
               {formatClock(currentTime)}
             </span>
           </div>
           <div className="flex items-baseline justify-between gap-base">
             <span className="text-muted-foreground">Total</span>
-            <span className="text-display tabular-nums">
+            <span className="text-heading tabular-nums">
               {formatClock(duration)}
             </span>
           </div>
@@ -152,18 +147,16 @@ export default function SpikePage() {
       </p>
 
       {status === "error" ? (
-        <Card className="shadow-card ring-destructive/40">
+        <Card>
           <CardContent className="flex flex-col items-start gap-base">
             <h2 className="text-heading text-destructive">Audio unavailable</h2>
             <p>
               The spike MP3 is not in the repo yet. It comes from the audio
               pipeline and will appear at{" "}
-              <code className="font-sans text-body">{SPIKE_AUDIO_SRC}</code>.
+              <code className="font-sans">{SPIKE_AUDIO_SRC}</code>.
             </p>
             <Button
               variant="outline"
-              size="lg"
-              className="min-h-touch"
               onClick={retryLoad}
             >
               Retry

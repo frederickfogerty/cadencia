@@ -23,7 +23,7 @@ Early scaffold. See:
 
 - [docs/PROJECT.md](docs/PROJECT.md) — product spec and roadmap
 - [docs/AUDIO-PIPELINE.md](docs/AUDIO-PIPELINE.md) — how lessons are generated
-- [DESIGN.md](DESIGN.md) — design system (Duolingo-derived tokens)
+- [DESIGN.md](DESIGN.md) — design system (live reference at `#/design`)
 - [AGENTS.md](AGENTS.md) — rules for AI agents working in this repo
 
 ## Future

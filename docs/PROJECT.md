@@ -58,8 +58,8 @@ Sourcing details: [VOCABULARY.md](VOCABULARY.md).
 
 ## Salsa fun facts
 
-A rotating banner in the app shows bite-size salsa culture facts — especially
-the non-literal meanings behind phrases being learned (e.g. *"Dale Mambo"
+A card on the home screen shows bite-size salsa culture facts, a new one each
+day with a button for more — especially the non-literal meanings behind phrases being learned (e.g. *"Dale Mambo"
 doesn't mean "dance mambo" — it calls in the mambo/high-energy section of the
 song*). Facts ship as data alongside the vocabulary, not hardcoded.
 
