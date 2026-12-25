@@ -25,6 +25,7 @@ import { ReminderSection } from "@/components/reminder-section";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { removeAllDownloads, resetLearningProgress } from "@/lib/maintenance";
+import { cn } from "@/lib/utils";
 import { useDownloadsStore } from "@/stores/downloads-store";
 import { useProgressStore } from "@/stores/progress-store";
 import { useResumeStore } from "@/stores/resume-store";
@@ -251,10 +252,10 @@ export default function SettingsPage() {
             </p>
             <Link
               href="/spike"
-              className={buttonVariants({
-                variant: "outline",
-                className: "mt-2 self-start",
-              })}
+              className={cn(
+                buttonVariants({ variant: "outline" }),
+                "mt-2 self-start",
+              )}
             >
               Open playback test
             </Link>
