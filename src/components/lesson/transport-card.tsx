@@ -1,9 +1,11 @@
 import {
+  ArrowCounterClockwise,
   CheckCircle,
   CircleNotch,
   Headphones,
   Pause,
   Play,
+  Rewind,
   SpeakerHigh,
   Warning,
   WarningCircle,
@@ -17,6 +19,7 @@ import type { LessonPlayerController } from "@/hooks/use-lesson-player";
 import {
   formatClock,
   PLAYER_STATUS_LABEL,
+  SKIP_BACK_SECONDS,
   type PlayerStateName,
 } from "@/lib/player-state";
 import { RHYTHMS, type Rhythm } from "@/lib/rhythm";
@@ -46,16 +49,28 @@ interface TransportCardProps {
 
 /**
  * The eyes-free transport: the lesson's rhythm necklace with ONE primary
- * control at its centre. The track around it is the position, and while audio
- * plays a pulse runs through the beads. During playback this is the ONLY
- * thing the page shows - no entry text is visible (docs/PLAN.md P2).
+ * control at its centre and the ways back below it. The track around it is the
+ * position, and while audio plays a pulse runs through the beads. During
+ * playback this is the ONLY thing the page shows - no entry text is visible (docs/PLAN.md P2).
  */
 export function TransportCard({
   controller,
   rhythm = RHYTHMS[0]!,
 }: TransportCardProps) {
-  const { state, currentTime, duration, announcement, play, pause, reload } =
-    controller;
+  const {
+    state,
+    currentTime,
+    duration,
+    announcement,
+    play,
+    pause,
+    reload,
+    skipBack,
+    restart,
+  } = controller;
+
+  const canGoBack =
+    currentTime > 0 && state !== "loading" && state !== "error";
 
   const durationKnown = Number.isFinite(duration) && duration > 0;
 
@@ -162,6 +177,23 @@ export function TransportCard({
           />
           {PLAYER_STATUS_LABEL[state]}
         </p>
+      </div>
+
+      {/* Always rendered, so nothing moves when the lesson starts. */}
+      <div className="flex gap-2">
+        <Button
+          variant="outline"
+          onClick={skipBack}
+          disabled={!canGoBack}
+          aria-label={`Back ${SKIP_BACK_SECONDS} seconds`}
+        >
+          <Rewind weight="bold" aria-hidden />
+          {SKIP_BACK_SECONDS} sec
+        </Button>
+        <Button variant="outline" onClick={restart} disabled={!canGoBack}>
+          <ArrowCounterClockwise weight="bold" aria-hidden />
+          Start again
+        </Button>
       </div>
 
       {state === "interrupted" ? (

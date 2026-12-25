@@ -267,3 +267,38 @@ describe("LessonPlayerPage commit rule (page-level composition)", () => {
     expect(page().textContent).toContain("Lesson 1 of 1");
   });
 });
+
+describe("LessonPlayerPage start again", () => {
+  it("works only once the lesson is under way, and replays from 0", () => {
+    renderPage();
+    fakeAudio.element.duration = DURATION;
+    fire("loadedmetadata");
+    expect(buttonByText("Start again")?.disabled).toBe(true);
+
+    click(buttonByLabel("Play"));
+    fakeAudio.element.currentTime = 90;
+    fire("timeupdate");
+    click(buttonByText("Start again")); // no need to pause first
+
+    expect(fakeAudio.element.currentTime).toBe(0);
+    expect(buttonByLabel("Pause")).not.toBeNull();
+  });
+
+  it("leaves the review for a fresh listen and forgets earlier marks", () => {
+    renderPage();
+    completePlayback();
+    click(buttonByText("la clave"));
+    click(buttonByText("Start again"));
+
+    expect(page().textContent).not.toContain("How much did you catch?");
+    expect(fakeAudio.element.currentTime).toBe(0);
+    expect(progressHarness.commitGrading).not.toHaveBeenCalled();
+
+    fakeAudio.element.currentTime = DURATION;
+    fire("ended");
+    click(buttonByText("Submit grading"));
+    expect(progressHarness.commitGrading).toHaveBeenCalledWith(
+      expect.objectContaining({ missedEntryIds: [] }),
+    );
+  });
+});

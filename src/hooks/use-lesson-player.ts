@@ -4,6 +4,7 @@ import {
   COMPLETION_EPSILON_SECONDS,
   PLAYER_ANNOUNCEMENT,
   POSITION_SAVE_INTERVAL_MS,
+  SKIP_BACK_SECONDS,
   STALL_TIMEOUT_MS,
   isNearEnd,
   transitionPlayer,
@@ -47,6 +48,10 @@ export interface LessonPlayerController {
   pause: () => void;
   /** Reload the source and seek back to the last good position. */
   reload: () => void;
+  /** Jump back SKIP_BACK_SECONDS; playing stays playing, paused stays paused. */
+  skipBack: () => void;
+  /** Go back to the start of the lesson and play from there. */
+  restart: () => void;
 }
 
 interface UseLessonPlayerOptions {
@@ -149,6 +154,28 @@ export function useLessonPlayer({
     dispatch({ type: "retry" });
     loadPreferredSource();
   }, [audio, dispatch, loadPreferredSource]);
+
+  const skipBack = useCallback(() => {
+    if (!audio) return;
+    // During a source switch the element reads 0 and the position is pending.
+    const pending = pendingSeekRef.current;
+    const target = Math.max(0, (pending || audio.currentTime) - SKIP_BACK_SECONDS);
+    if (pending > 0) pendingSeekRef.current = target;
+    else audio.currentTime = target;
+    setCurrentTime(target);
+    useResumeStore.getState().savePosition(lessonId, target);
+  }, [audio, lessonId]);
+
+  const restart = useCallback(() => {
+    if (!audio) return;
+    pendingSeekRef.current = 0;
+    audio.currentTime = 0;
+    setCurrentTime(0);
+    // Saved now, not on the next tick, so leaving at once keeps the restart.
+    useResumeStore.getState().savePosition(lessonId, 0);
+    dispatch({ type: "restart" });
+    play();
+  }, [audio, dispatch, lessonId, play]);
 
   useEffect(() => {
     // The manifest resolves asynchronously; until the real path arrives the
@@ -325,5 +352,7 @@ export function useLessonPlayer({
     play,
     pause,
     reload,
+    skipBack,
+    restart,
   };
 }

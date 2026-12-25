@@ -12,6 +12,8 @@ interface EntryRevealProps {
   missed: ReadonlySet<string>;
   onToggleMissed: (entryId: string) => void;
   onSubmitGrading: () => void;
+  /** Hear the whole lesson again before grading it. */
+  onStartAgain: () => void;
   /** Exit without submitting; the attempt stays resumable, nothing saved. */
   onLeaveWithoutSaving: () => void;
 }
@@ -28,6 +30,7 @@ export function EntryReveal({
   missed,
   onToggleMissed,
   onSubmitGrading,
+  onStartAgain,
   onLeaveWithoutSaving,
 }: EntryRevealProps) {
   const headingRef = useRef<HTMLHeadingElement>(null);
@@ -91,9 +94,14 @@ export function EntryReveal({
 
           {/* Escape hatch that matches the commit rule: leaving here keeps the
               attempt resumable and writes no learning progress. */}
-          <Button variant="ghost" onClick={onLeaveWithoutSaving}>
-            Leave without saving
-          </Button>
+          <div className="flex flex-wrap justify-center">
+            <Button variant="ghost" onClick={onStartAgain}>
+              Start again
+            </Button>
+            <Button variant="ghost" onClick={onLeaveWithoutSaving}>
+              Leave without saving
+            </Button>
+          </div>
         </div>
       </footer>
     </div>

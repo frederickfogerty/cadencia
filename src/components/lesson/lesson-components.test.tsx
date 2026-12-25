@@ -40,6 +40,8 @@ const controller = (
   play: noop,
   pause: noop,
   reload: noop,
+  skipBack: noop,
+  restart: noop,
   ...overrides,
 });
 
@@ -67,10 +69,12 @@ describe("TransportCard render surface", () => {
     expect(html).toContain('role="status"');
   });
 
-  it("playing exposes Pause as the single eyes-free control", () => {
+  it("playing exposes Pause and the two ways back, and no entry text", () => {
     const html = renderToString(<TransportCard controller={controller("playing")} />);
     expect(html).toContain('aria-label="Pause"');
     expect(html).toContain("Playing");
+    expect(html).toContain('aria-label="Back 10 seconds"');
+    expect(html).toContain("Start again");
     // No entry text may leak into the eyes-free view.
     expect(html).not.toContain("Sabroso");
   });
@@ -107,6 +111,7 @@ describe("EntryReveal render surface", () => {
           onToggleMissed={noop}
           onLeaveWithoutSaving={noop}
           onSubmitGrading={noop}
+          onStartAgain={noop}
         />,
       ),
     );
@@ -129,6 +134,7 @@ describe("EntryReveal render surface", () => {
           onToggleMissed={noop}
           onLeaveWithoutSaving={noop}
           onSubmitGrading={noop}
+          onStartAgain={noop}
         />,
       ),
     );

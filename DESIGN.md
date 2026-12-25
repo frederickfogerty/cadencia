@@ -117,7 +117,8 @@ All come from shadcn/ui in `src/components/ui`, restyled through tokens.
 - **Card:** takes a `sleeve`, paper by default. Do not nest cards.
 - **Lesson poster:** the one lesson to play now. There is only ever one.
 - **Track list:** the whole course as rows between lines, not as cards.
-- **Player:** the rhythm with one control at its centre. While audio plays,
+- **Player:** the rhythm with one control at its centre and two ways
+  back below it: ten seconds, or "Start again". While audio plays,
   everything else fades out but keeps its space, so the control never moves.
 - **Phrase card:** paper with an empty circle, or ink with a cross once marked.
 

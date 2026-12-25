@@ -315,6 +315,78 @@ describe("useLessonPlayer: resume-pointer bookkeeping", () => {
   });
 });
 
+describe("useLessonPlayer: skip back", () => {
+  const skipBack = () => React.act(() => controller.skipBack());
+
+  function playTo(seconds: number): void {
+    load();
+    play();
+    fakeAudio.currentTime = seconds;
+    React.act(() => fakeAudio.dispatch("timeupdate"));
+  }
+
+  it("jumps 10 seconds back and keeps playing", () => {
+    mount();
+    playTo(60);
+    skipBack();
+    expect(fakeAudio.currentTime).toBe(50);
+    expect(controller.currentTime).toBe(50);
+    expect(controller.state).toBe("playing");
+    expect(savePositionSpy()).toHaveBeenLastCalledWith(LESSON_ID, 50);
+  });
+
+  it("stops at the start and stays paused when paused", () => {
+    mount();
+    playTo(4);
+    pause();
+    skipBack();
+    expect(fakeAudio.currentTime).toBe(0);
+    expect(controller.state).toBe("paused");
+  });
+});
+
+describe("useLessonPlayer: restart", () => {
+  const restart = () => React.act(() => controller.restart());
+
+  it("goes from the middle of a paused lesson to playing from 0", () => {
+    mount();
+    load();
+    play();
+    fakeAudio.currentTime = 120;
+    React.act(() => fakeAudio.dispatch("timeupdate"));
+    pause();
+
+    restart();
+
+    expect(controller.state).toBe("playing");
+    expect(controller.currentTime).toBe(0);
+    expect(fakeAudio.currentTime).toBe(0);
+    expect(useResumeStore.getState().attempt?.positionSeconds).toBe(0);
+  });
+
+  it("replays a finished attempt that was reopened, and can finish again", () => {
+    useResumeStore.setState({
+      attempt: {
+        lessonId: LESSON_ID,
+        positionSeconds: DURATION,
+        updatedAt: new Date(0).toISOString(),
+      },
+    });
+    mount();
+    load();
+    expect(controller.state).toBe("completed");
+
+    restart();
+    expect(controller.state).toBe("playing");
+    expect(fakeAudio.currentTime).toBe(0);
+    expect(useResumeStore.getState().attempt?.positionSeconds).toBe(0);
+
+    fakeAudio.currentTime = DURATION;
+    React.act(() => fakeAudio.dispatch("ended"));
+    expect(controller.state).toBe("completed");
+  });
+});
+
 describe("useLessonPlayer: device copy and network never mix", () => {
   const DEVICE_URL = AUDIO_PATH + DEVICE_AUDIO_QUERY;
 
@@ -381,6 +453,16 @@ describe("useLessonPlayer: device copy and network never mix", () => {
     expect(controller.state).toBe("playing");
     expect(fakeAudio.paused).toBe(false);
     expect(fakeAudio.currentTime).toBe(120);
+  });
+
+  it("skipping back during a switch moves the position it returns to", () => {
+    mount();
+    playTo(120);
+    React.act(saveLesson);
+    fail();
+    React.act(() => controller.skipBack());
+    load();
+    expect(fakeAudio.currentTime).toBe(110);
   });
 
   it("stays paused when the source breaks while paused", () => {

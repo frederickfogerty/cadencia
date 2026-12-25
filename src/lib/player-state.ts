@@ -23,6 +23,9 @@
  *   learner taps Reload/Retry  -> retry             (error/interrupted -> loading;
  *                                                   reload + seek to the saved
  *                                                   position, then play again)
+ *   learner taps Start again   -> restart           (completed -> ready; any other
+ *                                                   state already accepts the
+ *                                                   play() that follows)
  *
  * An interruption that left the element healthy (backgrounding pause) is
  * recovered with a plain play() instead: playbackStarted maps
@@ -37,6 +40,9 @@ export const COMPLETION_EPSILON_SECONDS = 0.5;
 export const STALL_TIMEOUT_MS = 5000;
 /** How often the player persists the resume pointer position while playing. */
 export const POSITION_SAVE_INTERVAL_MS = 5000;
+
+/** How far the player's back control jumps. */
+export const SKIP_BACK_SECONDS = 10;
 
 export type PlayerStateName =
   | "loading"
@@ -55,7 +61,8 @@ export type PlayerEvent =
   | { type: "stalled" }
   | { type: "ended"; atEnd: boolean }
   | { type: "failed" }
-  | { type: "retry" };
+  | { type: "retry" }
+  | { type: "restart" };
 
 export function transitionPlayer(
   state: PlayerStateName,
@@ -85,6 +92,8 @@ export function transitionPlayer(
       return state === "completed" ? state : "error";
     case "retry":
       return state === "error" || state === "interrupted" ? "loading" : state;
+    case "restart":
+      return state === "completed" ? "ready" : state;
   }
 }
 
