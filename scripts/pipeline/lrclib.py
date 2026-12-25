@@ -1,0 +1,105 @@
+"""LRCLIB lyrics client: free, open, and needs no token (https://lrclib.net).
+
+Offers the same ``search_song(title, artist)`` as lyricsgenius, so
+corpus.fetch_corpus works with either. LRCLIB's search is loose, so a hit
+counts only when its title matches and same_artist() accepts it.
+"""
+
+from __future__ import annotations
+
+import json
+import re
+import urllib.parse
+import urllib.request
+from dataclasses import dataclass
+
+from . import corpus
+
+API_URL = "https://lrclib.net/api/search"
+USER_AGENT = "salsa-vocabulary-builder/1.0"
+TIMEOUT_S = 30
+
+
+@dataclass
+class LrclibSong:
+    id: int
+    title: str
+    artist: str
+    lyrics: str
+
+    @property
+    def url(self) -> str:
+        return f"https://lrclib.net/api/get/{self.id}"
+
+
+def http_search(params: dict[str, str]) -> list[dict]:
+    request = urllib.request.Request(
+        f"{API_URL}?{urllib.parse.urlencode(params)}",
+        headers={"User-Agent": USER_AGENT})
+    with urllib.request.urlopen(request, timeout=TIMEOUT_S) as response:
+        return json.load(response)
+
+
+#: Words that many band names share, so sharing one of them proves nothing.
+GENERIC_ARTIST_WORDS = {
+    "y", "su", "sus", "los", "las", "la", "el", "de", "del", "and", "the",
+    "salsa", "son", "orquesta", "banda", "grupo", "feat", "cuba", "habana",
+    "havana", "cuban", "cubana", "all", "stars", "dj", "team", "van",
+}
+
+
+def base_title(title: str) -> str:
+    """Title without "- Remasterizado", "(feat. X)" or "[Live]"."""
+    title = re.sub(r"\s*[(\[].*?[)\]]", "", title)
+    return re.sub(r"\s+-\s+.*$", "", title).strip() or title
+
+
+def title_key(title: str) -> str:
+    return re.sub(r"[^a-z0-9]+", " ",
+                  corpus.fold_accents(base_title(title)).casefold()).strip()
+
+
+def credited_artists(artist: str) -> list[str]:
+    return [a.strip() for a in re.split(r",|&| and ", artist) if a.strip()]
+
+
+def artist_words(artist: str) -> set[str]:
+    folded = corpus.fold_accents(artist).casefold()
+    words = set(re.findall(r"[a-z0-9]+", folded)) - GENERIC_ARTIST_WORDS
+    # Bands whose whole name is generic words still have to match somehow.
+    if "van van" in folded:
+        words.add("van van")
+    if "havana d" in folded:
+        words.add("havana d")
+    return {w for w in words if len(w) > 1}
+
+
+def same_artist(wanted: str, got: str, title: str) -> bool:
+    """One shared word is weak evidence ("Pablo"), so it has to be a whole
+    credited name or come with a distinctive title."""
+    shared = artist_words(wanted) & artist_words(got)
+    if len(shared) != 1:
+        return bool(shared)
+    names = credited_artists(wanted) + credited_artists(got)
+    return (len(title_key(title).split()) >= 3
+            or any(artist_words(name) == shared for name in names))
+
+
+class Lrclib:
+    def __init__(self, search=http_search):
+        self.search = search
+
+    def search_song(self, title: str, artist: str) -> LrclibSong | None:
+        wanted_title = title_key(title)
+        queries = [{"track_name": base_title(title), "artist_name": name}
+                   for name in credited_artists(artist)[:2]]
+        queries.append({"track_name": base_title(title)})
+        for params in queries:
+            for hit in self.search(params):
+                lyrics = (hit.get("plainLyrics") or "").strip()
+                if (lyrics
+                        and title_key(hit["trackName"]) == wanted_title
+                        and same_artist(artist, hit["artistName"], title)):
+                    return LrclibSong(hit["id"], hit["trackName"],
+                                      hit["artistName"], lyrics)
+        return None

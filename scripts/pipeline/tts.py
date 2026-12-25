@@ -11,6 +11,7 @@ The synthesizer function is injectable so tests run fully offline.
 from __future__ import annotations
 
 import asyncio
+import os
 from pathlib import Path
 
 from . import config
@@ -20,7 +21,11 @@ MIN_VALID_MP3_BYTES = 512  # edge-tts failure modes produce tiny/empty files
 
 async def edge_synth(text: str, voice: str, rate: str, dst: Path) -> None:
     import edge_tts
-    await edge_tts.Communicate(text, voice, rate=rate).save(str(dst))
+    # edge-tts connects over a websocket, for which it does not pick up
+    # HTTPS_PROXY from the environment by itself.
+    proxy = os.environ.get("HTTPS_PROXY")
+    await edge_tts.Communicate(text, voice, rate=rate, proxy=proxy).save(
+        str(dst))
 
 
 class ClipSynthesizer:

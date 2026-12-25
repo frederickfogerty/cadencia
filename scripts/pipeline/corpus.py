@@ -27,6 +27,7 @@ import os
 import re
 import sys
 import time
+import unicodedata
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Iterable, Protocol
@@ -54,7 +55,7 @@ class TrackResult:
     reason: str = ""
     genius_id: int | None = None
     genius_url: str = ""
-    path: str = ""
+    path: str = ""  # relative to the lyrics directory
 
 
 @dataclass
@@ -102,6 +103,12 @@ def tracks_from_playlists(playlists: list[dict]) -> list[Track]:
     return tracks
 
 
+def fold_accents(s: str) -> str:
+    """"Corazón" -> "Corazon". For matching names, never for vocabulary."""
+    return "".join(c for c in unicodedata.normalize("NFD", s)
+                   if not unicodedata.combining(c))
+
+
 def normalize_name(s: str) -> str:
     """Normalization used ONLY for duplicate detection / title matching."""
     s = s.casefold().strip()
@@ -139,8 +146,8 @@ def classify(query_title: str, song) -> tuple[str, str]:
     if song is None:
         return "failed", "no Genius search result"
     got = getattr(song, "title", "") or ""
-    q_tokens = set(tokenizer.tokenize(normalize_name(query_title)))
-    g_tokens = set(tokenizer.tokenize(normalize_name(got)))
+    q_tokens = set(tokenizer.tokenize(fold_accents(normalize_name(query_title))))
+    g_tokens = set(tokenizer.tokenize(fold_accents(normalize_name(got))))
     if not (q_tokens & g_tokens):
         return "ambiguous", (
             f"Genius returned {got!r} which shares no title token with "
@@ -194,7 +201,7 @@ def fetch_corpus(
         if out.exists():
             valid, reason = cached_doc_is_valid(out)
             if valid:
-                results.append(TrackResult(track, "cached", path=str(out)))
+                results.append(TrackResult(track, "cached", path=str(out.relative_to(lyrics_dir))))
                 continue
             # Truncated/interrupted write or hand-edited garbage: never
             # trust it; re-fetch so a bad file can't poison the corpus.
@@ -239,7 +246,7 @@ def fetch_corpus(
                     tmp.unlink()
             rec.genius_id = doc["geniusId"]
             rec.genius_url = doc["geniusUrl"]
-            rec.path = str(out)
+            rec.path = str(out.relative_to(lyrics_dir))
         results.append(rec)
 
     return build_report(results, dup_counts, len(tracks))

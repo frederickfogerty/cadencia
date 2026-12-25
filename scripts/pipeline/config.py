@@ -17,6 +17,8 @@ ROOT = Path(__file__).resolve().parents[2]
 DATA_DIR = ROOT / "data"
 PHRASES_PATH = DATA_DIR / "phrases.json"
 WORDS_PATH = DATA_DIR / "words.json"
+SONG_WORDS_PATH = DATA_DIR / "song-words.json"
+SONGS_PATH = DATA_DIR / "songs.json"
 FREQUENCIES_SALSA_PATH = DATA_DIR / "frequencies-salsa.json"
 CORPUS_DIR = DATA_DIR / "corpus"
 PLAYLISTS_GLOB = CORPUS_DIR / "playlists" / "*.json"
@@ -26,6 +28,8 @@ COVERAGE_REPORT_MD = CORPUS_DIR / "coverage-report.md"
 
 TTS_CACHE_DIR = ROOT / ".cache" / "tts"  # gitignored, regenerable
 LESSONS_OUT_DIR = ROOT / "public" / "audio" / "lessons"
+CLIPS_OUT_DIR = ROOT / "public" / "audio" / "clips"
+SONG_CATALOG_PATH = ROOT / "public" / "audio" / "songs.json"
 LESSONS_MANIFEST_PATH = ROOT / "public" / "audio" / "lessons.json"
 
 # --- Voices (ADR-0002) ---------------------------------------------------------
@@ -86,6 +90,9 @@ DAYS_PER_LESSON = 1
 # seeded fresh shuffle.
 SEED = 20260808
 
+#: A song with fewer taught words than this is not offered as a favourite.
+MIN_WORDS_PER_SONG = 10
+
 # --- Timing rules (AUDIO-PIPELINE.md) ------------------------------------------
 #
 # Recall pause (after the Spanish clip): proportional to the ACTUAL spoken
@@ -116,6 +123,10 @@ INSTRUCTION_TEXT = (
     "You will hear a Spanish word or phrase. Think of the English meaning. "
     "You will then hear the correct English. Finally, say the English out loud."
 )
+
+#: Song lessons end with these two lines around the song's spoken title.
+OUTRO_LISTEN_TEXT = "Well done. Now go and listen to"
+OUTRO_RECOGNISE_TEXT = "See if you can recognise the words from this lesson."
 
 # --- Audio encoding (ADR-0002) ---------------------------------------------------
 

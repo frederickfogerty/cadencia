@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Fetch salsa-corpus lyrics via lyricsgenius and emit a coverage report.
+"""Fetch salsa-corpus lyrics and emit a coverage report.
 
 Usage:
-    python3 scripts/build-corpus/fetch-lyrics.py [--sleep 1.0]
+    python3 scripts/build-corpus/fetch-lyrics.py [--source lrclib|genius] [--sleep 1.0]
 
 Reads every playlist in data/corpus/playlists/*.json, fetches lyrics for
 each unique (title, artist) track, and stores raw lyric JSON under
@@ -13,8 +13,8 @@ Emits data/corpus/coverage-report.json + .md classifying every track as
 matched / failed / ambiguous / duplicate. docs/PLAN.md blocks word-list
 generation until that report is reviewed and approved.
 
-Requires GENIUS_ACCESS_TOKEN in the repo-root .env (free token from
-https://genius.com/api-clients).
+LRCLIB (the default) needs no account. Genius needs GENIUS_ACCESS_TOKEN in
+the repo-root .env (free token from https://genius.com/api-clients).
 """
 
 from __future__ import annotations
@@ -28,7 +28,7 @@ from pathlib import Path
 SCRIPTS_DIR = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(SCRIPTS_DIR))
 
-from pipeline import config, corpus  # noqa: E402
+from pipeline import config, corpus, lrclib  # noqa: E402
 
 
 def load_dotenv(env_path: Path) -> None:
@@ -61,19 +61,12 @@ def require_token() -> str:
     return token
 
 
-def main() -> int:
-    import argparse
-
-    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("--sleep", type=float, default=1.0,
-                    help="seconds between Genius requests (rate limiting)")
-    args = ap.parse_args()
-
+def genius_client():
     require_token()
 
     import lyricsgenius  # deferred: only needed for the real fetch
 
-    genius = lyricsgenius.Genius(
+    return lyricsgenius.Genius(
         os.environ["GENIUS_ACCESS_TOKEN"],
         verbose=False,
         remove_section_headers=False,  # keep [Coro] markers; we strip later
@@ -81,6 +74,19 @@ def main() -> int:
         excluded_terms=["(Remix)", "(Live)"],
         timeout=15,
     )
+
+
+def main() -> int:
+    import argparse
+
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("--sleep", type=float, default=1.0,
+                    help="seconds between songs (rate limiting)")
+    ap.add_argument("--source", choices=["lrclib", "genius"],
+                    default="lrclib")
+    args = ap.parse_args()
+
+    client = genius_client() if args.source == "genius" else lrclib.Lrclib()
 
     playlists = corpus.load_playlists(sorted(config.ROOT.glob(
         "data/corpus/playlists/*.json")))
@@ -92,7 +98,7 @@ def main() -> int:
     print(f"{len(tracks)} track occurrences across {len(playlists)} "
           f"playlists; fetching…")
 
-    report = corpus.fetch_corpus(tracks, genius, config.LYRICS_DIR,
+    report = corpus.fetch_corpus(tracks, client, config.LYRICS_DIR,
                                  sleep_s=max(args.sleep, 0.0))
     report.generated_at = datetime.now(timezone.utc).isoformat(timespec="seconds")
 

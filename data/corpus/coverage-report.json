@@ -1,0 +1,1334 @@
+{
+ "generatedAt": "2026-12-25T15:16:58+00:00",
+ "totals": {
+  "tracksInPlaylists": 200,
+  "uniqueTracks": 193,
+  "matched": 109,
+  "failed": 84,
+  "ambiguous": 0,
+  "duplicateOccurrences": 7
+ },
+ "playlists": [
+  {
+   "file": "spotify-5uZ0VDpP4tHcGeMw5eN1yf.json",
+   "tracks": 103,
+   "unique": 96,
+   "matched": 67
+  },
+  {
+   "file": "spotify-61D3slaSq17seZ4C7GDlrj.json",
+   "tracks": 97,
+   "unique": 97,
+   "matched": 42
+  }
+ ],
+ "matched": [
+  {
+   "title": "Dundunbanza",
+   "artist": "Sierra Maestra",
+   "playlist": "spotify-5uZ0VDpP4tHcGeMw5eN1yf.json",
+   "geniusId": null,
+   "path": "5uZ0VDpP4tHcGeMw5eN1yf/001-sierra-maestra--dundunbanza.json"
+  },
+  {
+   "title": "Vente Negra",
+   "artist": "Habana con kola",
+   "playlist": "spotify-5uZ0VDpP4tHcGeMw5eN1yf.json",
+   "geniusId": null,
+   "path": "5uZ0VDpP4tHcGeMw5eN1yf/002-habana-con-kola--vente-negra.json"
+  },
+  {
+   "title": "La Maquinaria - Remasterizado",
+   "artist": "Juan Formell, Los Van Van",
+   "playlist": "spotify-5uZ0VDpP4tHcGeMw5eN1yf.json",
+   "geniusId": null,
+   "path": "5uZ0VDpP4tHcGeMw5eN1yf/004-juan-formell-los-van-van--la-maquinaria.json"
+  },
+  {
+   "title": "Pasaporte",
+   "artist": "Alexander Abreu, Havana D'Primera",
+   "playlist": "spotify-5uZ0VDpP4tHcGeMw5eN1yf.json",
+   "geniusId": null,
+   "path": "5uZ0VDpP4tHcGeMw5eN1yf/005-alexander-abreu-havana-dprimera--pasaporte.json"
+  },
+  {
+   "title": "Toda Una Vida",
+   "artist": "Leoni Torres",
+   "playlist": "spotify-5uZ0VDpP4tHcGeMw5eN1yf.json",
+   "geniusId": null,
+   "path": "5uZ0VDpP4tHcGeMw5eN1yf/006-leoni-torres--toda-una-vida.json"
+  },
+  {
+   "title": "Siempre Sí",
+   "artist": "Alexander Abreu and Havana D' Primera",
+   "playlist": "spotify-5uZ0VDpP4tHcGeMw5eN1yf.json",
+   "geniusId": null,
+   "path": "5uZ0VDpP4tHcGeMw5eN1yf/009-alexander-abreu-and-havana-d-primera--siempre-sí.json"
+  },
+  {
+   "title": "Nochecita",
+   "artist": "Maite Hontelé, Herencia de Timbiqui",
+   "playlist": "spotify-5uZ0VDpP4tHcGeMw5eN1yf.json",
+   "geniusId": null,
+   "path": "5uZ0VDpP4tHcGeMw5eN1yf/010-maite-hontelé-herencia-de-timbiqui--nochecita.json"
+  },
+  {
+   "title": "Havana City",
+   "artist": "Los Van Van",
+   "playlist": "spotify-5uZ0VDpP4tHcGeMw5eN1yf.json",
+   "geniusId": null,
+   "path": "5uZ0VDpP4tHcGeMw5eN1yf/011-los-van-van--havana-city.json"
+  },
+  {
+   "title": "Crescencio",
+   "artist": "PALO!",
+   "playlist": "spotify-5uZ0VDpP4tHcGeMw5eN1yf.json",
+   "geniusId": null,
+   "path": "5uZ0VDpP4tHcGeMw5eN1yf/012-palo--crescencio.json"
+  },
+  {
+   "title": "Es Tu Mirada (with Kelvis Ochoa & Alexander Abreu) - Remasterizado",
+   "artist": "Leoni Torres, Kelvis Ochoa, Alexander Abreu",
+   "playlist": "spotify-5uZ0VDpP4tHcGeMw5eN1yf.json",
+   "geniusId": null,
+   "path": "5uZ0VDpP4tHcGeMw5eN1yf/014-leoni-torres-kelvis-ochoa-alexander-abreu--es-tu-mirada.json"
+  },
+  {
+   "title": "Arroz Con Habichuela",
+   "artist": "El Gran Combo De Puerto Rico",
+   "playlist": "spotify-5uZ0VDpP4tHcGeMw5eN1yf.json",
+   "geniusId": null,
+   "path": "5uZ0VDpP4tHcGeMw5eN1yf/015-el-gran-combo-de-puerto-rico--arroz-con-habichuela.json"
+  },
+  {
+   "title": "Lagrimas Negras",
+   "artist": "El Chacal",
+   "playlist": "spotify-5uZ0VDpP4tHcGeMw5eN1yf.json",
+   "geniusId": null,
+   "path": "5uZ0VDpP4tHcGeMw5eN1yf/016-el-chacal--lagrimas-negras.json"
+  },
+  {
+   "title": "Me da La Gana",
+   "artist": "EBarbaro Fines y su Mayimbe",
+   "playlist": "spotify-5uZ0VDpP4tHcGeMw5eN1yf.json",
+   "geniusId": null,
+   "path": "5uZ0VDpP4tHcGeMw5eN1yf/017-ebarbaro-fines-y-su-mayimbe--me-da-la-gana.json"
+  },
+  {
+   "title": "Duplicandote la Dosis",
+   "artist": "TIMBALIVE, Roberton 'van Van'",
+   "playlist": "spotify-5uZ0VDpP4tHcGeMw5eN1yf.json",
+   "geniusId": null,
+   "path": "5uZ0VDpP4tHcGeMw5eN1yf/018-timbalive-roberton-van-van--duplicandote-la-dosis.json"
+  },
+  {
+   "title": "Ya Lo Se",
+   "artist": "Calle Real",
+   "playlist": "spotify-5uZ0VDpP4tHcGeMw5eN1yf.json",
+   "geniusId": null,
+   "path": "5uZ0VDpP4tHcGeMw5eN1yf/019-calle-real--ya-lo-se.json"
+  },
+  {
+   "title": "Qué Tiene Ese Guajiro - Remasterizado",
+   "artist": "Juan Formell, Los Van Van",
+   "playlist": "spotify-5uZ0VDpP4tHcGeMw5eN1yf.json",
+   "geniusId": null,
+   "path": "5uZ0VDpP4tHcGeMw5eN1yf/025-juan-formell-los-van-van--qué-tiene-ese-guajiro.json"
+  },
+  {
+   "title": "Esa Soy Yo",
+   "artist": "Elito Revé y su Charangón",
+   "playlist": "spotify-5uZ0VDpP4tHcGeMw5eN1yf.json",
+   "geniusId": null,
+   "path": "5uZ0VDpP4tHcGeMw5eN1yf/026-elito-revé-y-su-charangón--esa-soy-yo.json"
+  },
+  {
+   "title": "Ella Tiene La Capacidad",
+   "artist": "Yasser Ramos Y Tumbao Mayombe, Kasanova",
+   "playlist": "spotify-5uZ0VDpP4tHcGeMw5eN1yf.json",
+   "geniusId": null,
+   "path": "5uZ0VDpP4tHcGeMw5eN1yf/029-yasser-ramos-y-tumbao-mayombe-kasanova--ella-tiene-la-capacidad.json"
+  },
+  {
+   "title": "Marieta",
+   "artist": "Tony Avila",
+   "playlist": "spotify-5uZ0VDpP4tHcGeMw5eN1yf.json",
+   "geniusId": null,
+   "path": "5uZ0VDpP4tHcGeMw5eN1yf/030-tony-avila--marieta.json"
+  },
+  {
+   "title": "Mujer de Otro",
+   "artist": "Josbel Figurita",
+   "playlist": "spotify-5uZ0VDpP4tHcGeMw5eN1yf.json",
+   "geniusId": null,
+   "path": "5uZ0VDpP4tHcGeMw5eN1yf/032-josbel-figurita--mujer-de-otro.json"
+  },
+  {
+   "title": "Eres",
+   "artist": "Grupo Niche",
+   "playlist": "spotify-5uZ0VDpP4tHcGeMw5eN1yf.json",
+   "geniusId": null,
+   "path": "5uZ0VDpP4tHcGeMw5eN1yf/033-grupo-niche--eres.json"
+  },
+  {
+   "title": "Locos por Mi Habana - Remasterizado",
+   "artist": "Manolito Simonet y su Trabuco",
+   "playlist": "spotify-5uZ0VDpP4tHcGeMw5eN1yf.json",
+   "geniusId": null,
+   "path": "5uZ0VDpP4tHcGeMw5eN1yf/035-manolito-simonet-y-su-trabuco--locos-por-mi-habana.json"
+  },
+  {
+   "title": "Qué Pasa Loco",
+   "artist": "Issac Delgado",
+   "playlist": "spotify-5uZ0VDpP4tHcGeMw5eN1yf.json",
+   "geniusId": null,
+   "path": "5uZ0VDpP4tHcGeMw5eN1yf/036-issac-delgado--qué-pasa-loco.json"
+  },
+  {
+   "title": "Quien No Ha Dicho una Mentira",
+   "artist": "Formell y los Van Van, Gilberto Santa Rosa",
+   "playlist": "spotify-5uZ0VDpP4tHcGeMw5eN1yf.json",
+   "geniusId": null,
+   "path": "5uZ0VDpP4tHcGeMw5eN1yf/037-formell-y-los-van-van-gilberto-santa-rosa--quien-no-ha-dicho-una-mentira.json"
+  },
+  {
+   "title": "Dale Lo Que Lleva",
+   "artist": "Maykel Blanco Y Su Salsa Mayor, Maykel Fonts",
+   "playlist": "spotify-5uZ0VDpP4tHcGeMw5eN1yf.json",
+   "geniusId": null,
+   "path": "5uZ0VDpP4tHcGeMw5eN1yf/040-maykel-blanco-y-su-salsa-mayor-maykel-fonts--dale-lo-que-lleva.json"
+  },
+  {
+   "title": "No Soy Lo Que Tú Piensas",
+   "artist": "Azucar Negra",
+   "playlist": "spotify-5uZ0VDpP4tHcGeMw5eN1yf.json",
+   "geniusId": null,
+   "path": "5uZ0VDpP4tHcGeMw5eN1yf/042-azucar-negra--no-soy-lo-que-tú-piensas.json"
+  },
+  {
+   "title": "Muévete Pa Aquí (feat. Gilberto Santa Rosa)",
+   "artist": "Elito Revé y su Charangón, Gilberto Santa Rosa",
+   "playlist": "spotify-5uZ0VDpP4tHcGeMw5eN1yf.json",
+   "geniusId": null,
+   "path": "5uZ0VDpP4tHcGeMw5eN1yf/043-elito-revé-y-su-charangón-gilberto-santa-rosa--muévete-pa-aquí.json"
+  },
+  {
+   "title": "Analiza La Jugada",
+   "artist": "Maykel Blanco Y Su Salsa Mayor",
+   "playlist": "spotify-5uZ0VDpP4tHcGeMw5eN1yf.json",
+   "geniusId": null,
+   "path": "5uZ0VDpP4tHcGeMw5eN1yf/046-maykel-blanco-y-su-salsa-mayor--analiza-la-jugada.json"
+  },
+  {
+   "title": "El Paso de la Bailerina",
+   "artist": "Alexander Abreu, Havana D'Primera",
+   "playlist": "spotify-5uZ0VDpP4tHcGeMw5eN1yf.json",
+   "geniusId": null,
+   "path": "5uZ0VDpP4tHcGeMw5eN1yf/047-alexander-abreu-havana-dprimera--el-paso-de-la-bailerina.json"
+  },
+  {
+   "title": "El cuchi cuchi",
+   "artist": "Barbaro Fines y su Mayimbe",
+   "playlist": "spotify-5uZ0VDpP4tHcGeMw5eN1yf.json",
+   "geniusId": null,
+   "path": "5uZ0VDpP4tHcGeMw5eN1yf/048-barbaro-fines-y-su-mayimbe--el-cuchi-cuchi.json"
+  },
+  {
+   "title": "Azowano",
+   "artist": "Havana D'primera, Alexander Abreu",
+   "playlist": "spotify-5uZ0VDpP4tHcGeMw5eN1yf.json",
+   "geniusId": null,
+   "path": "5uZ0VDpP4tHcGeMw5eN1yf/049-havana-dprimera-alexander-abreu--azowano.json"
+  },
+  {
+   "title": "El paquete",
+   "artist": "Barbaro Fines y su Mayimbe",
+   "playlist": "spotify-5uZ0VDpP4tHcGeMw5eN1yf.json",
+   "geniusId": null,
+   "path": "5uZ0VDpP4tHcGeMw5eN1yf/050-barbaro-fines-y-su-mayimbe--el-paquete.json"
+  },
+  {
+   "title": "La Peligrosa",
+   "artist": "Alexander Abreu, Havana D'Primera",
+   "playlist": "spotify-5uZ0VDpP4tHcGeMw5eN1yf.json",
+   "geniusId": null,
+   "path": "5uZ0VDpP4tHcGeMw5eN1yf/052-alexander-abreu-havana-dprimera--la-peligrosa.json"
+  },
+  {
+   "title": "Ya Estoy De Vuelta",
+   "artist": "Maykel Blanco Y Su Salsa Mayor",
+   "playlist": "spotify-5uZ0VDpP4tHcGeMw5eN1yf.json",
+   "geniusId": null,
+   "path": "5uZ0VDpP4tHcGeMw5eN1yf/053-maykel-blanco-y-su-salsa-mayor--ya-estoy-de-vuelta.json"
+  },
+  {
+   "title": "La Fiesta",
+   "artist": "Issac Delgado, Eddy K",
+   "playlist": "spotify-5uZ0VDpP4tHcGeMw5eN1yf.json",
+   "geniusId": null,
+   "path": "5uZ0VDpP4tHcGeMw5eN1yf/054-issac-delgado-eddy-k--la-fiesta.json"
+  },
+  {
+   "title": "Suma y Resta",
+   "artist": "El Micha, Gilberto Santa Rosa",
+   "playlist": "spotify-5uZ0VDpP4tHcGeMw5eN1yf.json",
+   "geniusId": null,
+   "path": "5uZ0VDpP4tHcGeMw5eN1yf/055-el-micha-gilberto-santa-rosa--suma-y-resta.json"
+  },
+  {
+   "title": "Chirrin Chirran",
+   "artist": "TIMBALIVE",
+   "playlist": "spotify-5uZ0VDpP4tHcGeMw5eN1yf.json",
+   "geniusId": null,
+   "path": "5uZ0VDpP4tHcGeMw5eN1yf/056-timbalive--chirrin-chirran.json"
+  },
+  {
+   "title": "La Carta",
+   "artist": "Alexander Abreu, Havana D'Primera",
+   "playlist": "spotify-5uZ0VDpP4tHcGeMw5eN1yf.json",
+   "geniusId": null,
+   "path": "5uZ0VDpP4tHcGeMw5eN1yf/059-alexander-abreu-havana-dprimera--la-carta.json"
+  },
+  {
+   "title": "Abreme la puerta",
+   "artist": "Calle Real",
+   "playlist": "spotify-5uZ0VDpP4tHcGeMw5eN1yf.json",
+   "geniusId": null,
+   "path": "5uZ0VDpP4tHcGeMw5eN1yf/061-calle-real--abreme-la-puerta.json"
+  },
+  {
+   "title": "Amiga",
+   "artist": "Rey Ruiz",
+   "playlist": "spotify-5uZ0VDpP4tHcGeMw5eN1yf.json",
+   "geniusId": null,
+   "path": "5uZ0VDpP4tHcGeMw5eN1yf/062-rey-ruiz--amiga.json"
+  },
+  {
+   "title": "La Temperatura",
+   "artist": "Quinto Mayor",
+   "playlist": "spotify-5uZ0VDpP4tHcGeMw5eN1yf.json",
+   "geniusId": null,
+   "path": "5uZ0VDpP4tHcGeMw5eN1yf/063-quinto-mayor--la-temperatura.json"
+  },
+  {
+   "title": "Mi Swing es Tropical",
+   "artist": "Nickodemus, Quantic, Tempo",
+   "playlist": "spotify-5uZ0VDpP4tHcGeMw5eN1yf.json",
+   "geniusId": null,
+   "path": "5uZ0VDpP4tHcGeMw5eN1yf/064-nickodemus-quantic-tempo--mi-swing-es-tropical.json"
+  },
+  {
+   "title": "Intro del Mayimbe",
+   "artist": "Barbaro Fines y su Mayimbe",
+   "playlist": "spotify-5uZ0VDpP4tHcGeMw5eN1yf.json",
+   "geniusId": null,
+   "path": "5uZ0VDpP4tHcGeMw5eN1yf/065-barbaro-fines-y-su-mayimbe--intro-del-mayimbe.json"
+  },
+  {
+   "title": "Tu Sonrisa",
+   "artist": "Mixael Cabrera",
+   "playlist": "spotify-5uZ0VDpP4tHcGeMw5eN1yf.json",
+   "geniusId": null,
+   "path": "5uZ0VDpP4tHcGeMw5eN1yf/066-mixael-cabrera--tu-sonrisa.json"
+  },
+  {
+   "title": "Después de un Beso - Remasterizado",
+   "artist": "Alexander Abreu, Havana D' Primera",
+   "playlist": "spotify-5uZ0VDpP4tHcGeMw5eN1yf.json",
+   "geniusId": null,
+   "path": "5uZ0VDpP4tHcGeMw5eN1yf/067-alexander-abreu-havana-d-primera--después-de-un-beso.json"
+  },
+  {
+   "title": "Venenosa",
+   "artist": "Alexander Abreu, Havana D'Primera",
+   "playlist": "spotify-5uZ0VDpP4tHcGeMw5eN1yf.json",
+   "geniusId": null,
+   "path": "5uZ0VDpP4tHcGeMw5eN1yf/071-alexander-abreu-havana-dprimera--venenosa.json"
+  },
+  {
+   "title": "Conmigo No",
+   "artist": "TIMBALIVE",
+   "playlist": "spotify-5uZ0VDpP4tHcGeMw5eN1yf.json",
+   "geniusId": null,
+   "path": "5uZ0VDpP4tHcGeMw5eN1yf/073-timbalive--conmigo-no.json"
+  },
+  {
+   "title": "Confio en Ti",
+   "artist": "Paulo FG",
+   "playlist": "spotify-5uZ0VDpP4tHcGeMw5eN1yf.json",
+   "geniusId": null,
+   "path": "5uZ0VDpP4tHcGeMw5eN1yf/074-paulo-fg--confio-en-ti.json"
+  },
+  {
+   "title": "Despójame (feat. Jacob Forever)",
+   "artist": "Orishas, Jacob Forever",
+   "playlist": "spotify-5uZ0VDpP4tHcGeMw5eN1yf.json",
+   "geniusId": null,
+   "path": "5uZ0VDpP4tHcGeMw5eN1yf/075-orishas-jacob-forever--despójame.json"
+  },
+  {
+   "title": "Amor de Locos",
+   "artist": "TIMBALIVE, Nesty",
+   "playlist": "spotify-5uZ0VDpP4tHcGeMw5eN1yf.json",
+   "geniusId": null,
+   "path": "5uZ0VDpP4tHcGeMw5eN1yf/076-timbalive-nesty--amor-de-locos.json"
+  },
+  {
+   "title": "Conteo Regresivo - Salsa Version",
+   "artist": "Gilberto Santa Rosa",
+   "playlist": "spotify-5uZ0VDpP4tHcGeMw5eN1yf.json",
+   "geniusId": null,
+   "path": "5uZ0VDpP4tHcGeMw5eN1yf/077-gilberto-santa-rosa--conteo-regresivo-salsa-version.json"
+  },
+  {
+   "title": "Tu Boca",
+   "artist": "Beéle, Wisin",
+   "playlist": "spotify-5uZ0VDpP4tHcGeMw5eN1yf.json",
+   "geniusId": null,
+   "path": "5uZ0VDpP4tHcGeMw5eN1yf/078-beéle-wisin--tu-boca.json"
+  },
+  {
+   "title": "No Se Vale",
+   "artist": "Camilo",
+   "playlist": "spotify-5uZ0VDpP4tHcGeMw5eN1yf.json",
+   "geniusId": null,
+   "path": "5uZ0VDpP4tHcGeMw5eN1yf/080-camilo--no-se-vale.json"
+  },
+  {
+   "title": "A Puro Dolor",
+   "artist": "Son By Four",
+   "playlist": "spotify-5uZ0VDpP4tHcGeMw5eN1yf.json",
+   "geniusId": null,
+   "path": "5uZ0VDpP4tHcGeMw5eN1yf/081-son-by-four--a-puro-dolor.json"
+  },
+  {
+   "title": "Chaca Chaca",
+   "artist": "Maykel Blanco Y Su Salsa Mayor",
+   "playlist": "spotify-5uZ0VDpP4tHcGeMw5eN1yf.json",
+   "geniusId": null,
+   "path": "5uZ0VDpP4tHcGeMw5eN1yf/083-maykel-blanco-y-su-salsa-mayor--chaca-chaca.json"
+  },
+  {
+   "title": "Curandera",
+   "artist": "Kelvis Ochoa",
+   "playlist": "spotify-5uZ0VDpP4tHcGeMw5eN1yf.json",
+   "geniusId": null,
+   "path": "5uZ0VDpP4tHcGeMw5eN1yf/084-kelvis-ochoa--curandera.json"
+  },
+  {
+   "title": "Pata Pata - Stereo Version",
+   "artist": "Miriam Makeba",
+   "playlist": "spotify-5uZ0VDpP4tHcGeMw5eN1yf.json",
+   "geniusId": null,
+   "path": "5uZ0VDpP4tHcGeMw5eN1yf/086-miriam-makeba--pata-pata-stereo-version.json"
+  },
+  {
+   "title": "Lo Más Bello Es Lo Más Simple",
+   "artist": "Eduardo Moreno & Okocán",
+   "playlist": "spotify-5uZ0VDpP4tHcGeMw5eN1yf.json",
+   "geniusId": null,
+   "path": "5uZ0VDpP4tHcGeMw5eN1yf/087-eduardo-moreno-okocán--lo-más-bello-es-lo-más-simple.json"
+  },
+  {
+   "title": "Ya Lo Sé",
+   "artist": "Calle Real",
+   "playlist": "spotify-5uZ0VDpP4tHcGeMw5eN1yf.json",
+   "geniusId": null,
+   "path": "5uZ0VDpP4tHcGeMw5eN1yf/090-calle-real--ya-lo-sé.json"
+  },
+  {
+   "title": "El Amor Que Espere",
+   "artist": "Leoni Torres, Eddy K, Mauro El Código Secreto",
+   "playlist": "spotify-5uZ0VDpP4tHcGeMw5eN1yf.json",
+   "geniusId": null,
+   "path": "5uZ0VDpP4tHcGeMw5eN1yf/092-leoni-torres-eddy-k-mauro-el-código-secreto--el-amor-que-espere.json"
+  },
+  {
+   "title": "capaz (merengueton)",
+   "artist": "Alleh, Yorghaki",
+   "playlist": "spotify-5uZ0VDpP4tHcGeMw5eN1yf.json",
+   "geniusId": null,
+   "path": "5uZ0VDpP4tHcGeMw5eN1yf/093-alleh-yorghaki--capaz.json"
+  },
+  {
+   "title": "La Diabla",
+   "artist": "Barbaro Fines y su Mayimbe",
+   "playlist": "spotify-5uZ0VDpP4tHcGeMw5eN1yf.json",
+   "geniusId": null,
+   "path": "5uZ0VDpP4tHcGeMw5eN1yf/095-barbaro-fines-y-su-mayimbe--la-diabla.json"
+  },
+  {
+   "title": "Mercedes",
+   "artist": "Asere",
+   "playlist": "spotify-5uZ0VDpP4tHcGeMw5eN1yf.json",
+   "geniusId": null,
+   "path": "5uZ0VDpP4tHcGeMw5eN1yf/096-asere--mercedes.json"
+  },
+  {
+   "title": "Uju Ajá",
+   "artist": "El Propio",
+   "playlist": "spotify-5uZ0VDpP4tHcGeMw5eN1yf.json",
+   "geniusId": null,
+   "path": "5uZ0VDpP4tHcGeMw5eN1yf/097-el-propio--uju-ajá.json"
+  },
+  {
+   "title": "De la Habana a Perú",
+   "artist": "Barbaro Fines y su Mayimbe",
+   "playlist": "spotify-5uZ0VDpP4tHcGeMw5eN1yf.json",
+   "geniusId": null,
+   "path": "5uZ0VDpP4tHcGeMw5eN1yf/098-barbaro-fines-y-su-mayimbe--de-la-habana-a-perú.json"
+  },
+  {
+   "title": "Buscando la Verdad",
+   "artist": "Dj Ricky Campanelli, Jimmy Bosch",
+   "playlist": "spotify-5uZ0VDpP4tHcGeMw5eN1yf.json",
+   "geniusId": null,
+   "path": "5uZ0VDpP4tHcGeMw5eN1yf/099-dj-ricky-campanelli-jimmy-bosch--buscando-la-verdad.json"
+  },
+  {
+   "title": "Mulata",
+   "artist": "Raul Paz",
+   "playlist": "spotify-5uZ0VDpP4tHcGeMw5eN1yf.json",
+   "geniusId": null,
+   "path": "5uZ0VDpP4tHcGeMw5eN1yf/100-raul-paz--mulata.json"
+  },
+  {
+   "title": "Fantasía",
+   "artist": "Alexander Abreu, Havana D'Primera",
+   "playlist": "spotify-61D3slaSq17seZ4C7GDlrj.json",
+   "geniusId": null,
+   "path": "61D3slaSq17seZ4C7GDlrj/001-alexander-abreu-havana-dprimera--fantasía.json"
+  },
+  {
+   "title": "Somos Cubanos",
+   "artist": "Los Van Van",
+   "playlist": "spotify-61D3slaSq17seZ4C7GDlrj.json",
+   "geniusId": null,
+   "path": "61D3slaSq17seZ4C7GDlrj/003-los-van-van--somos-cubanos.json"
+  },
+  {
+   "title": "El Expediente",
+   "artist": "David Calzado y su Charanga Habanera, Gilberto Santa Rosa",
+   "playlist": "spotify-61D3slaSq17seZ4C7GDlrj.json",
+   "geniusId": null,
+   "path": "61D3slaSq17seZ4C7GDlrj/006-david-calzado-y-su-charanga-habanera-gilberto-santa-rosa--el-expediente.json"
+  },
+  {
+   "title": "Deja La Duda",
+   "artist": "Maykel Blanco Y Su Salsa Mayor, Willy Garcia",
+   "playlist": "spotify-61D3slaSq17seZ4C7GDlrj.json",
+   "geniusId": null,
+   "path": "61D3slaSq17seZ4C7GDlrj/009-maykel-blanco-y-su-salsa-mayor-willy-garcia--deja-la-duda.json"
+  },
+  {
+   "title": "¿Qué tiene Van Van?",
+   "artist": "Juan Formell y Los Van Van",
+   "playlist": "spotify-61D3slaSq17seZ4C7GDlrj.json",
+   "geniusId": null,
+   "path": "61D3slaSq17seZ4C7GDlrj/010-juan-formell-y-los-van-van--qué-tiene-van-van.json"
+  },
+  {
+   "title": "Mi Salsa",
+   "artist": "Havana D'Primera, Alexander Abreu",
+   "playlist": "spotify-61D3slaSq17seZ4C7GDlrj.json",
+   "geniusId": null,
+   "path": "61D3slaSq17seZ4C7GDlrj/014-havana-dprimera-alexander-abreu--mi-salsa.json"
+  },
+  {
+   "title": "Por Eso No Vas",
+   "artist": "Maykel Blanco Y Su Salsa Mayor",
+   "playlist": "spotify-61D3slaSq17seZ4C7GDlrj.json",
+   "geniusId": null,
+   "path": "61D3slaSq17seZ4C7GDlrj/015-maykel-blanco-y-su-salsa-mayor--por-eso-no-vas.json"
+  },
+  {
+   "title": "Timbeando",
+   "artist": "Mixael Cabrera",
+   "playlist": "spotify-61D3slaSq17seZ4C7GDlrj.json",
+   "geniusId": null,
+   "path": "61D3slaSq17seZ4C7GDlrj/016-mixael-cabrera--timbeando.json"
+  },
+  {
+   "title": "Niño",
+   "artist": "TIMBALIVE",
+   "playlist": "spotify-61D3slaSq17seZ4C7GDlrj.json",
+   "geniusId": null,
+   "path": "61D3slaSq17seZ4C7GDlrj/017-timbalive--niño.json"
+  },
+  {
+   "title": "Son Mi Barrunto",
+   "artist": "Elito Revé y su Charangón",
+   "playlist": "spotify-61D3slaSq17seZ4C7GDlrj.json",
+   "geniusId": null,
+   "path": "61D3slaSq17seZ4C7GDlrj/018-elito-revé-y-su-charangón--son-mi-barrunto.json"
+  },
+  {
+   "title": "De Moda",
+   "artist": "Compota de Manana, Alexander Abreu",
+   "playlist": "spotify-61D3slaSq17seZ4C7GDlrj.json",
+   "geniusId": null,
+   "path": "61D3slaSq17seZ4C7GDlrj/019-compota-de-manana-alexander-abreu--de-moda.json"
+  },
+  {
+   "title": "Pastilla de Menta",
+   "artist": "Havana D'Primera",
+   "playlist": "spotify-61D3slaSq17seZ4C7GDlrj.json",
+   "geniusId": null,
+   "path": "61D3slaSq17seZ4C7GDlrj/026-havana-dprimera--pastilla-de-menta.json"
+  },
+  {
+   "title": "La Fiera",
+   "artist": "Pupy y Los Que Son Son",
+   "playlist": "spotify-61D3slaSq17seZ4C7GDlrj.json",
+   "geniusId": null,
+   "path": "61D3slaSq17seZ4C7GDlrj/032-pupy-y-los-que-son-son--la-fiera.json"
+  },
+  {
+   "title": "Mi Música - Remasterizado",
+   "artist": "Alexander Abreu and Havana D' Primera",
+   "playlist": "spotify-61D3slaSq17seZ4C7GDlrj.json",
+   "geniusId": null,
+   "path": "61D3slaSq17seZ4C7GDlrj/033-alexander-abreu-and-havana-d-primera--mi-música.json"
+  },
+  {
+   "title": "Se Sigue Comentando \"Uy Uy Uy Qué Veo\"",
+   "artist": "Elito Revé y su Charangón, Robertón Hernández, Yanela Brooks, Alexander Abreu, JG, Tania Pantoja, El Micha, Telmary, Alain Daniel, Cuba Libre",
+   "playlist": "spotify-61D3slaSq17seZ4C7GDlrj.json",
+   "geniusId": null,
+   "path": "61D3slaSq17seZ4C7GDlrj/039-elito-revé-y-su-charangón-robertón-hernández-yanela-brooks-a--se-sigue-comentando-uy-uy-uy-qué-veo.json"
+  },
+  {
+   "title": "La Habana Sí",
+   "artist": "Los Van Van",
+   "playlist": "spotify-61D3slaSq17seZ4C7GDlrj.json",
+   "geniusId": null,
+   "path": "61D3slaSq17seZ4C7GDlrj/040-los-van-van--la-habana-sí.json"
+  },
+  {
+   "title": "Búscame",
+   "artist": "El Niño y la Verdad",
+   "playlist": "spotify-61D3slaSq17seZ4C7GDlrj.json",
+   "geniusId": null,
+   "path": "61D3slaSq17seZ4C7GDlrj/041-el-niño-y-la-verdad--búscame.json"
+  },
+  {
+   "title": "Yo Soy Así",
+   "artist": "Pupy y Los Que Son Son",
+   "playlist": "spotify-61D3slaSq17seZ4C7GDlrj.json",
+   "geniusId": null,
+   "path": "61D3slaSq17seZ4C7GDlrj/043-pupy-y-los-que-son-son--yo-soy-así.json"
+  },
+  {
+   "title": "La Rumba No Tiene Raza",
+   "artist": "SOUNDS OF CUBA, EMILIO FRIAS",
+   "playlist": "spotify-61D3slaSq17seZ4C7GDlrj.json",
+   "geniusId": null,
+   "path": "61D3slaSq17seZ4C7GDlrj/047-sounds-of-cuba-emilio-frias--la-rumba-no-tiene-raza.json"
+  },
+  {
+   "title": "Quiero Verte Otra Vez",
+   "artist": "Havana D'primera",
+   "playlist": "spotify-61D3slaSq17seZ4C7GDlrj.json",
+   "geniusId": null,
+   "path": "61D3slaSq17seZ4C7GDlrj/048-havana-dprimera--quiero-verte-otra-vez.json"
+  },
+  {
+   "title": "El Hijo del Viento",
+   "artist": "El Niño y la Verdad",
+   "playlist": "spotify-61D3slaSq17seZ4C7GDlrj.json",
+   "geniusId": null,
+   "path": "61D3slaSq17seZ4C7GDlrj/051-el-niño-y-la-verdad--el-hijo-del-viento.json"
+  },
+  {
+   "title": "Homenaje a la Musica Cubana",
+   "artist": "Orquesta Mercadonegro, Alexander Abreu",
+   "playlist": "spotify-61D3slaSq17seZ4C7GDlrj.json",
+   "geniusId": null,
+   "path": "61D3slaSq17seZ4C7GDlrj/052-orquesta-mercadonegro-alexander-abreu--homenaje-a-la-musica-cubana.json"
+  },
+  {
+   "title": "Raza (Remix)",
+   "artist": "Havana D'Primera, Alexander Abreu, Osain del Monte",
+   "playlist": "spotify-61D3slaSq17seZ4C7GDlrj.json",
+   "geniusId": null,
+   "path": "61D3slaSq17seZ4C7GDlrj/060-havana-dprimera-alexander-abreu-osain-del-monte--raza.json"
+  },
+  {
+   "title": "Bembé - En Vivo",
+   "artist": "Maykel Blanco Y Su Salsa Mayor",
+   "playlist": "spotify-61D3slaSq17seZ4C7GDlrj.json",
+   "geniusId": 34529978,
+   "path": "61D3slaSq17seZ4C7GDlrj/061-maykel-blanco-y-su-salsa-mayor--bembé-en-vivo.json"
+  },
+  {
+   "title": "De Cuba Pa'l Mundo Entero",
+   "artist": "Adalberto Álvarez y su Son",
+   "playlist": "spotify-61D3slaSq17seZ4C7GDlrj.json",
+   "geniusId": null,
+   "path": "61D3slaSq17seZ4C7GDlrj/062-adalberto-álvarez-y-su-son--de-cuba-pal-mundo-entero.json"
+  },
+  {
+   "title": "Timba Pa' la Humanidad",
+   "artist": "TIMBALIVE",
+   "playlist": "spotify-61D3slaSq17seZ4C7GDlrj.json",
+   "geniusId": null,
+   "path": "61D3slaSq17seZ4C7GDlrj/065-timbalive--timba-pa-la-humanidad.json"
+  },
+  {
+   "title": "Sentimiento Original",
+   "artist": "Tony Succar, Issac Delgado, Haila",
+   "playlist": "spotify-61D3slaSq17seZ4C7GDlrj.json",
+   "geniusId": null,
+   "path": "61D3slaSq17seZ4C7GDlrj/067-tony-succar-issac-delgado-haila--sentimiento-original.json"
+  },
+  {
+   "title": "Cuba Baila Casino (Tributo a la Rueda)",
+   "artist": "Elito Revé y su Charangón",
+   "playlist": "spotify-61D3slaSq17seZ4C7GDlrj.json",
+   "geniusId": null,
+   "path": "61D3slaSq17seZ4C7GDlrj/068-elito-revé-y-su-charangón--cuba-baila-casino.json"
+  },
+  {
+   "title": "De Dónde Vengo",
+   "artist": "Haila",
+   "playlist": "spotify-61D3slaSq17seZ4C7GDlrj.json",
+   "geniusId": null,
+   "path": "61D3slaSq17seZ4C7GDlrj/073-haila--de-dónde-vengo.json"
+  },
+  {
+   "title": "Permiso Que Llego Van Van",
+   "artist": "Los Van Van",
+   "playlist": "spotify-61D3slaSq17seZ4C7GDlrj.json",
+   "geniusId": null,
+   "path": "61D3slaSq17seZ4C7GDlrj/077-los-van-van--permiso-que-llego-van-van.json"
+  },
+  {
+   "title": "Ya Tú No Coronas",
+   "artist": "Maykel Blanco Y Su Salsa Mayor",
+   "playlist": "spotify-61D3slaSq17seZ4C7GDlrj.json",
+   "geniusId": null,
+   "path": "61D3slaSq17seZ4C7GDlrj/079-maykel-blanco-y-su-salsa-mayor--ya-tú-no-coronas.json"
+  },
+  {
+   "title": "Que No Me Quiten La Fe",
+   "artist": "Maykel Blanco Y Su Salsa Mayor",
+   "playlist": "spotify-61D3slaSq17seZ4C7GDlrj.json",
+   "geniusId": null,
+   "path": "61D3slaSq17seZ4C7GDlrj/082-maykel-blanco-y-su-salsa-mayor--que-no-me-quiten-la-fe.json"
+  },
+  {
+   "title": "La Habana Si Pero",
+   "artist": "Héctor Daniel y la Constelación, Wil Campa",
+   "playlist": "spotify-61D3slaSq17seZ4C7GDlrj.json",
+   "geniusId": null,
+   "path": "61D3slaSq17seZ4C7GDlrj/084-héctor-daniel-y-la-constelación-wil-campa--la-habana-si-pero.json"
+  },
+  {
+   "title": "Pa' la Farándula",
+   "artist": "Maykel Flores",
+   "playlist": "spotify-61D3slaSq17seZ4C7GDlrj.json",
+   "geniusId": null,
+   "path": "61D3slaSq17seZ4C7GDlrj/085-maykel-flores--pa-la-farándula.json"
+  },
+  {
+   "title": "La Terrorista",
+   "artist": "Angel Yos Y La Mecanica Loca",
+   "playlist": "spotify-61D3slaSq17seZ4C7GDlrj.json",
+   "geniusId": null,
+   "path": "61D3slaSq17seZ4C7GDlrj/087-angel-yos-y-la-mecanica-loca--la-terrorista.json"
+  },
+  {
+   "title": "Rumba Negrito",
+   "artist": "Mercadonegro",
+   "playlist": "spotify-61D3slaSq17seZ4C7GDlrj.json",
+   "geniusId": null,
+   "path": "61D3slaSq17seZ4C7GDlrj/091-mercadonegro--rumba-negrito.json"
+  },
+  {
+   "title": "Llegó la Música Cubana",
+   "artist": "Manolito Simonet y su Trabuco",
+   "playlist": "spotify-61D3slaSq17seZ4C7GDlrj.json",
+   "geniusId": null,
+   "path": "61D3slaSq17seZ4C7GDlrj/093-manolito-simonet-y-su-trabuco--llegó-la-música-cubana.json"
+  },
+  {
+   "title": "Historia Verdadera - Remasterizado",
+   "artist": "Alexander Abreu and Havana D' Primera",
+   "playlist": "spotify-61D3slaSq17seZ4C7GDlrj.json",
+   "geniusId": null,
+   "path": "61D3slaSq17seZ4C7GDlrj/094-alexander-abreu-and-havana-d-primera--historia-verdadera.json"
+  },
+  {
+   "title": "Salsa Con Timba",
+   "artist": "Aymée Nuviola",
+   "playlist": "spotify-61D3slaSq17seZ4C7GDlrj.json",
+   "geniusId": null,
+   "path": "61D3slaSq17seZ4C7GDlrj/095-aymée-nuviola--salsa-con-timba.json"
+  },
+  {
+   "title": "Bailando en La Tropical",
+   "artist": "Adalberto Álvarez y su Son",
+   "playlist": "spotify-61D3slaSq17seZ4C7GDlrj.json",
+   "geniusId": null,
+   "path": "61D3slaSq17seZ4C7GDlrj/096-adalberto-álvarez-y-su-son--bailando-en-la-tropical.json"
+  },
+  {
+   "title": "Azucar",
+   "artist": "Los Hacheros",
+   "playlist": "spotify-61D3slaSq17seZ4C7GDlrj.json",
+   "geniusId": null,
+   "path": "61D3slaSq17seZ4C7GDlrj/098-los-hacheros--azucar.json"
+  },
+  {
+   "title": "Belleza Latina",
+   "artist": "Juan Guillermo",
+   "playlist": "spotify-61D3slaSq17seZ4C7GDlrj.json",
+   "geniusId": null,
+   "path": "61D3slaSq17seZ4C7GDlrj/099-juan-guillermo--belleza-latina.json"
+  }
+ ],
+ "failed": [
+  {
+   "title": "El Tipo Llegó",
+   "artist": "Mola",
+   "playlist": "spotify-5uZ0VDpP4tHcGeMw5eN1yf.json",
+   "reason": "no Genius search result"
+  },
+  {
+   "title": "Mercedita tu no duermes",
+   "artist": "Lazarito Valdés y Bamboleo",
+   "playlist": "spotify-5uZ0VDpP4tHcGeMw5eN1yf.json",
+   "reason": "no Genius search result"
+  },
+  {
+   "title": "¿¡dime Qué?!",
+   "artist": "Calle Real",
+   "playlist": "spotify-5uZ0VDpP4tHcGeMw5eN1yf.json",
+   "reason": "no Genius search result"
+  },
+  {
+   "title": "Salsa Clave / Piano / Brass / Congas Uncount",
+   "artist": "Berna Jam",
+   "playlist": "spotify-5uZ0VDpP4tHcGeMw5eN1yf.json",
+   "reason": "no Genius search result"
+  },
+  {
+   "title": "1234 and 5678 and Count",
+   "artist": "Salsa Timing",
+   "playlist": "spotify-5uZ0VDpP4tHcGeMw5eN1yf.json",
+   "reason": "no Genius search result"
+  },
+  {
+   "title": "Sigo En La Brega",
+   "artist": "Pirulo y la Tribu",
+   "playlist": "spotify-5uZ0VDpP4tHcGeMw5eN1yf.json",
+   "reason": "no Genius search result"
+  },
+  {
+   "title": "Yo Como Candela",
+   "artist": "Maykel Blanco Y Su Salsa Mayor, Manolito Simonet",
+   "playlist": "spotify-5uZ0VDpP4tHcGeMw5eN1yf.json",
+   "reason": "no Genius search result"
+  },
+  {
+   "title": "Camina Como Yo",
+   "artist": "Rene Alvarez y Su Cuban Combination",
+   "playlist": "spotify-5uZ0VDpP4tHcGeMw5eN1yf.json",
+   "reason": "no Genius search result"
+  },
+  {
+   "title": "Alto Songo",
+   "artist": "Banda Caio Rodriguez, Hector Rey, Los Brillantes Cubanos",
+   "playlist": "spotify-5uZ0VDpP4tHcGeMw5eN1yf.json",
+   "reason": "no Genius search result"
+  },
+  {
+   "title": "Un Chance - Remasterizado",
+   "artist": "Sur Caribe",
+   "playlist": "spotify-5uZ0VDpP4tHcGeMw5eN1yf.json",
+   "reason": "no Genius search result"
+  },
+  {
+   "title": "El Buey Cansao",
+   "artist": "Formell y los Van Van, Telmary",
+   "playlist": "spotify-5uZ0VDpP4tHcGeMw5eN1yf.json",
+   "reason": "no Genius search result"
+  },
+  {
+   "title": "A MI Me Gusta El Son",
+   "artist": "Los Conquistadores de la Salsa",
+   "playlist": "spotify-5uZ0VDpP4tHcGeMw5eN1yf.json",
+   "reason": "no Genius search result"
+  },
+  {
+   "title": "La Cenicienta",
+   "artist": "Calle Real",
+   "playlist": "spotify-5uZ0VDpP4tHcGeMw5eN1yf.json",
+   "reason": "no Genius search result"
+  },
+  {
+   "title": "Entre la Espada y la Pared",
+   "artist": "Calle Real",
+   "playlist": "spotify-5uZ0VDpP4tHcGeMw5eN1yf.json",
+   "reason": "no Genius search result"
+  },
+  {
+   "title": "Hoah!",
+   "artist": "Calle Real",
+   "playlist": "spotify-5uZ0VDpP4tHcGeMw5eN1yf.json",
+   "reason": "no Genius search result"
+  },
+  {
+   "title": "A la Familia Cubana",
+   "artist": "Pascualito Y Su Tumbao Habana",
+   "playlist": "spotify-5uZ0VDpP4tHcGeMw5eN1yf.json",
+   "reason": "no Genius search result"
+  },
+  {
+   "title": "Intro",
+   "artist": "El Mola",
+   "playlist": "spotify-5uZ0VDpP4tHcGeMw5eN1yf.json",
+   "reason": "no Genius search result"
+  },
+  {
+   "title": "Despertar Distinto",
+   "artist": "Yasser Ramos",
+   "playlist": "spotify-5uZ0VDpP4tHcGeMw5eN1yf.json",
+   "reason": "no Genius search result"
+  },
+  {
+   "title": "Summer Love",
+   "artist": "Jan Reijnders",
+   "playlist": "spotify-5uZ0VDpP4tHcGeMw5eN1yf.json",
+   "reason": "no Genius search result"
+  },
+  {
+   "title": "Dagamasi",
+   "artist": "Africando, Gnonnas Pédro",
+   "playlist": "spotify-5uZ0VDpP4tHcGeMw5eN1yf.json",
+   "reason": "no Genius search result"
+  },
+  {
+   "title": "Macusa",
+   "artist": "Familia Valera Miranda",
+   "playlist": "spotify-5uZ0VDpP4tHcGeMw5eN1yf.json",
+   "reason": "no Genius search result"
+  },
+  {
+   "title": "Dame",
+   "artist": "Mixael Cabrera",
+   "playlist": "spotify-5uZ0VDpP4tHcGeMw5eN1yf.json",
+   "reason": "no Genius search result"
+  },
+  {
+   "title": "Tu Boca",
+   "artist": "Nic N'Taya, Alexander Abreu",
+   "playlist": "spotify-5uZ0VDpP4tHcGeMw5eN1yf.json",
+   "reason": "no Genius search result"
+  },
+  {
+   "title": "Quiero Bailar un Son",
+   "artist": "Renesito Avich",
+   "playlist": "spotify-5uZ0VDpP4tHcGeMw5eN1yf.json",
+   "reason": "no Genius search result"
+  },
+  {
+   "title": "Sentirte",
+   "artist": "La Liga Habanera",
+   "playlist": "spotify-5uZ0VDpP4tHcGeMw5eN1yf.json",
+   "reason": "no Genius search result"
+  },
+  {
+   "title": "La cita",
+   "artist": "Leoni Torres",
+   "playlist": "spotify-5uZ0VDpP4tHcGeMw5eN1yf.json",
+   "reason": "no Genius search result"
+  },
+  {
+   "title": "Mambo & Love",
+   "artist": "DJ Henrix",
+   "playlist": "spotify-5uZ0VDpP4tHcGeMw5eN1yf.json",
+   "reason": "no Genius search result"
+  },
+  {
+   "title": "Yerbero Moderno - (Cha Cha Cha / 29 Bpm)",
+   "artist": "Studio Orchestra and Singers",
+   "playlist": "spotify-5uZ0VDpP4tHcGeMw5eN1yf.json",
+   "reason": "no Genius search result"
+  },
+  {
+   "title": "A Cuba - Cha Cha Cha Rap",
+   "artist": "Amilcar Suarez Y Su Salsa Matriz",
+   "playlist": "spotify-5uZ0VDpP4tHcGeMw5eN1yf.json",
+   "reason": "no Genius search result"
+  },
+  {
+   "title": "Hasta Feo Estoy Bonito",
+   "artist": "Maykel Blanco Y Su Salsa Mayor, Adalberto Álvarez y su Son",
+   "playlist": "spotify-61D3slaSq17seZ4C7GDlrj.json",
+   "reason": "no Genius search result"
+  },
+  {
+   "title": "Ni Bombones Ni Caramelos",
+   "artist": "Pupy y Los Que Son Son",
+   "playlist": "spotify-61D3slaSq17seZ4C7GDlrj.json",
+   "reason": "no Genius search result"
+  },
+  {
+   "title": "AvÍsale a Papa",
+   "artist": "MARIANA Y LA MAKYNARIA, LA REVE",
+   "playlist": "spotify-61D3slaSq17seZ4C7GDlrj.json",
+   "reason": "no Genius search result"
+  },
+  {
+   "title": "Vamo' a Cocinar",
+   "artist": "TIMBALIVE",
+   "playlist": "spotify-61D3slaSq17seZ4C7GDlrj.json",
+   "reason": "no Genius search result"
+  },
+  {
+   "title": "Secuestro",
+   "artist": "Alexander Abreu, Havana D'Primera",
+   "playlist": "spotify-61D3slaSq17seZ4C7GDlrj.json",
+   "reason": "no Genius search result"
+  },
+  {
+   "title": "Timba Con To'",
+   "artist": "Los DJs Timberos, Elito Revé y su Charangón",
+   "playlist": "spotify-61D3slaSq17seZ4C7GDlrj.json",
+   "reason": "no Genius search result"
+  },
+  {
+   "title": "Se Acabó el Querer",
+   "artist": "Victor Azael",
+   "playlist": "spotify-61D3slaSq17seZ4C7GDlrj.json",
+   "reason": "no Genius search result"
+  },
+  {
+   "title": "Cuéntale",
+   "artist": "Manana Club, Pedro Lázaro Ordóñez Padrón, Yordis Larrazabal",
+   "playlist": "spotify-61D3slaSq17seZ4C7GDlrj.json",
+   "reason": "no Genius search result"
+  },
+  {
+   "title": "La Chica Del Escenario",
+   "artist": "Alexander Abreu, Havana D'Primera",
+   "playlist": "spotify-61D3slaSq17seZ4C7GDlrj.json",
+   "reason": "no Genius search result"
+  },
+  {
+   "title": "Yo la agarro bajando",
+   "artist": "SOUNDS OF CUBA, EMILIO FRIAS",
+   "playlist": "spotify-61D3slaSq17seZ4C7GDlrj.json",
+   "reason": "no Genius search result"
+  },
+  {
+   "title": "Más Viejo Que Ayer Más Joven Que Mañana",
+   "artist": "Elito Revé y su Charangón",
+   "playlist": "spotify-61D3slaSq17seZ4C7GDlrj.json",
+   "reason": "no Genius search result"
+  },
+  {
+   "title": "Llegué",
+   "artist": "Maykel Blanco Y Su Salsa Mayor",
+   "playlist": "spotify-61D3slaSq17seZ4C7GDlrj.json",
+   "reason": "no Genius search result"
+  },
+  {
+   "title": "Madre - Origen",
+   "artist": "Mixael Cabrera",
+   "playlist": "spotify-61D3slaSq17seZ4C7GDlrj.json",
+   "reason": "no Genius search result"
+  },
+  {
+   "title": "Marcando La Distancia, medley 2ª parte",
+   "artist": "Plena 79, Alain Pérez",
+   "playlist": "spotify-61D3slaSq17seZ4C7GDlrj.json",
+   "reason": "no Genius search result"
+  },
+  {
+   "title": "La Guagua",
+   "artist": "Elito Revé y su Charangón, Telmary",
+   "playlist": "spotify-61D3slaSq17seZ4C7GDlrj.json",
+   "reason": "no Genius search result"
+  },
+  {
+   "title": "Tu Cuerpo",
+   "artist": "Pablo Timba, El Bandera",
+   "playlist": "spotify-61D3slaSq17seZ4C7GDlrj.json",
+   "reason": "no Genius search result"
+  },
+  {
+   "title": "Babalocha y Yalocha",
+   "artist": "Soneros All Stars",
+   "playlist": "spotify-61D3slaSq17seZ4C7GDlrj.json",
+   "reason": "no Genius search result"
+  },
+  {
+   "title": "Soy Tu Tanque",
+   "artist": "Maykel Blanco Y Su Salsa Mayor",
+   "playlist": "spotify-61D3slaSq17seZ4C7GDlrj.json",
+   "reason": "no Genius search result"
+  },
+  {
+   "title": "Negativo",
+   "artist": "Pablo Timba y su Timbacalle, Lele Van Van",
+   "playlist": "spotify-61D3slaSq17seZ4C7GDlrj.json",
+   "reason": "no Genius search result"
+  },
+  {
+   "title": "Ya Estoy Aqui",
+   "artist": "SOUNDS OF CUBA, Deyvi y su Portada",
+   "playlist": "spotify-61D3slaSq17seZ4C7GDlrj.json",
+   "reason": "no Genius search result"
+  },
+  {
+   "title": "Pa´ los Mayores y los Van Van",
+   "artist": "Maykel Blanco Y Su Salsa Mayor, Los Van Van",
+   "playlist": "spotify-61D3slaSq17seZ4C7GDlrj.json",
+   "reason": "no Genius search result"
+  },
+  {
+   "title": "Pa' los Timberos",
+   "artist": "Chispa y los Cómplices",
+   "playlist": "spotify-61D3slaSq17seZ4C7GDlrj.json",
+   "reason": "no Genius search result"
+  },
+  {
+   "title": "Un Collar",
+   "artist": "Pablo Timba, El Niño y la Verdad",
+   "playlist": "spotify-61D3slaSq17seZ4C7GDlrj.json",
+   "reason": "no Genius search result"
+  },
+  {
+   "title": "Timba Cubana",
+   "artist": "Issac Delgado",
+   "playlist": "spotify-61D3slaSq17seZ4C7GDlrj.json",
+   "reason": "no Genius search result"
+  },
+  {
+   "title": "Yo Tuyo y Tu Mía",
+   "artist": "Barrio Latino Hungría",
+   "playlist": "spotify-61D3slaSq17seZ4C7GDlrj.json",
+   "reason": "no Genius search result"
+  },
+  {
+   "title": "Reverencia",
+   "artist": "Pablo Timba, Mayito Rivera",
+   "playlist": "spotify-61D3slaSq17seZ4C7GDlrj.json",
+   "reason": "no Genius search result"
+  },
+  {
+   "title": "Pasado, Presente y Futuro",
+   "artist": "Adalberto Álvarez y su Son",
+   "playlist": "spotify-61D3slaSq17seZ4C7GDlrj.json",
+   "reason": "no Genius search result"
+  },
+  {
+   "title": "Pa' que bailes",
+   "artist": "Lazarito Valdés y Bamboleo",
+   "playlist": "spotify-61D3slaSq17seZ4C7GDlrj.json",
+   "reason": "no Genius search result"
+  },
+  {
+   "title": "Con Clave Y Tambó (feat. Danny Lozada)",
+   "artist": "Barrio Latino Hungría, Danny Lozada",
+   "playlist": "spotify-61D3slaSq17seZ4C7GDlrj.json",
+   "reason": "no Genius search result"
+  },
+  {
+   "title": "La Conga de Magdalena",
+   "artist": "Pavel Molina, Alexander Abreu",
+   "playlist": "spotify-61D3slaSq17seZ4C7GDlrj.json",
+   "reason": "no Genius search result"
+  },
+  {
+   "title": "Popurrí de Son 14",
+   "artist": "Mayito Rivera, Alexander Abreu, Alain Pérez",
+   "playlist": "spotify-61D3slaSq17seZ4C7GDlrj.json",
+   "reason": "no Genius search result"
+  },
+  {
+   "title": "Changüí Pa' Que Goces",
+   "artist": "Maikel Dinza",
+   "playlist": "spotify-61D3slaSq17seZ4C7GDlrj.json",
+   "reason": "no Genius search result"
+  },
+  {
+   "title": "#Decidete",
+   "artist": "Yasser Ramos Y El Tumbao Mayombe",
+   "playlist": "spotify-61D3slaSq17seZ4C7GDlrj.json",
+   "reason": "no Genius search result"
+  },
+  {
+   "title": "Somos la Clave",
+   "artist": "Mónika Mesa, Alexander Abreu, Samuel Formell, Robertón Van Van, Mayito Rivera, Pedrito Calvo, Sixto Llorente, Paulito Fg, Tania Pantoja, Ricardo Amaray",
+   "playlist": "spotify-61D3slaSq17seZ4C7GDlrj.json",
+   "reason": "no Genius search result"
+  },
+  {
+   "title": "Timba Cubana",
+   "artist": "Tirso Duarte",
+   "playlist": "spotify-61D3slaSq17seZ4C7GDlrj.json",
+   "reason": "no Genius search result"
+  },
+  {
+   "title": "Bailalo Como Tú Quieras",
+   "artist": "Dairo Todd, La Existencia",
+   "playlist": "spotify-61D3slaSq17seZ4C7GDlrj.json",
+   "reason": "no Genius search result"
+  },
+  {
+   "title": "Oye Mi Quinto",
+   "artist": "Mayito Rivera",
+   "playlist": "spotify-61D3slaSq17seZ4C7GDlrj.json",
+   "reason": "no Genius search result"
+  },
+  {
+   "title": "Homenaje a la Rumba",
+   "artist": "Soneros All Stars",
+   "playlist": "spotify-61D3slaSq17seZ4C7GDlrj.json",
+   "reason": "no Genius search result"
+  },
+  {
+   "title": "Vívelo",
+   "artist": "Maykel Blanco Y Su Salsa Mayor",
+   "playlist": "spotify-61D3slaSq17seZ4C7GDlrj.json",
+   "reason": "no Genius search result"
+  },
+  {
+   "title": "El Palo",
+   "artist": "FredyClan, Maykel Blanco Y Su Salsa Mayor",
+   "playlist": "spotify-61D3slaSq17seZ4C7GDlrj.json",
+   "reason": "no Genius search result"
+  },
+  {
+   "title": "Addimú Pa´ Mi Timba",
+   "artist": "Yordis Larrazabal, Rubén Bulnes",
+   "playlist": "spotify-61D3slaSq17seZ4C7GDlrj.json",
+   "reason": "no Genius search result"
+  },
+  {
+   "title": "Esto Se Acabó",
+   "artist": "Yordis Larrazabal, Haila María Mompié",
+   "playlist": "spotify-61D3slaSq17seZ4C7GDlrj.json",
+   "reason": "no Genius search result"
+  },
+  {
+   "title": "La Habana, marcando la diferencia",
+   "artist": "Pupy y Los Que Son Son",
+   "playlist": "spotify-61D3slaSq17seZ4C7GDlrj.json",
+   "reason": "no Genius search result"
+  },
+  {
+   "title": "En Mi Solar",
+   "artist": "TIMBALIVE, Mayito Rivera",
+   "playlist": "spotify-61D3slaSq17seZ4C7GDlrj.json",
+   "reason": "no Genius search result"
+  },
+  {
+   "title": "Pa' Que Me Criticas, Vol. 2 (Recordando a Dan Den)",
+   "artist": "Jose Lorenzo",
+   "playlist": "spotify-61D3slaSq17seZ4C7GDlrj.json",
+   "reason": "no Genius search result"
+  },
+  {
+   "title": "Marcando la cadencia",
+   "artist": "Soneros All Stars",
+   "playlist": "spotify-61D3slaSq17seZ4C7GDlrj.json",
+   "reason": "no Genius search result"
+  },
+  {
+   "title": "Qué Tiene Mi Songo",
+   "artist": "Pavel Molina, La SongoMania",
+   "playlist": "spotify-61D3slaSq17seZ4C7GDlrj.json",
+   "reason": "no Genius search result"
+  },
+  {
+   "title": "Vanvaneo",
+   "artist": "Formell y los Van Van",
+   "playlist": "spotify-61D3slaSq17seZ4C7GDlrj.json",
+   "reason": "no Genius search result"
+  },
+  {
+   "title": "Ten Mucho Cuida'o",
+   "artist": "Jose Lorenzo",
+   "playlist": "spotify-61D3slaSq17seZ4C7GDlrj.json",
+   "reason": "no Genius search result"
+  },
+  {
+   "title": "Déjame a Mi Tranquilo",
+   "artist": "Alexander Abreu, Team Cuba",
+   "playlist": "spotify-61D3slaSq17seZ4C7GDlrj.json",
+   "reason": "no Genius search result"
+  },
+  {
+   "title": "Pa' Meterle Con To'",
+   "artist": "Mixael Cabrera",
+   "playlist": "spotify-61D3slaSq17seZ4C7GDlrj.json",
+   "reason": "no Genius search result"
+  },
+  {
+   "title": "Empieza Mi Son",
+   "artist": "Pablo Timba y su Timbacalle, Robertón",
+   "playlist": "spotify-61D3slaSq17seZ4C7GDlrj.json",
+   "reason": "no Genius search result"
+  },
+  {
+   "title": "Songo Cerra'o (Bonus Track)",
+   "artist": "Yasser Ramos Y El Tumbao Mayombe, Samuel Formell, Mandy Cantero",
+   "playlist": "spotify-61D3slaSq17seZ4C7GDlrj.json",
+   "reason": "no Genius search result"
+  },
+  {
+   "title": "Sera por gusto",
+   "artist": "Barbaro Fines y su Mayimbe",
+   "playlist": "spotify-61D3slaSq17seZ4C7GDlrj.json",
+   "reason": "no Genius search result"
+  },
+  {
+   "title": "El son de la madrugada",
+   "artist": "Adalberto Álvarez y su Son",
+   "playlist": "spotify-61D3slaSq17seZ4C7GDlrj.json",
+   "reason": "no Genius search result"
+  }
+ ],
+ "ambiguous": [],
+ "duplicates": [
+  {
+   "title": "amor de locos",
+   "artist": "timbalive nesty",
+   "occurrences": 2
+  },
+  {
+   "title": "chaca chaca",
+   "artist": "maykel blanco y su salsa mayor",
+   "occurrences": 2
+  },
+  {
+   "title": "crescencio",
+   "artist": "palo",
+   "occurrences": 2
+  },
+  {
+   "title": "duplicandote la dosis",
+   "artist": "timbalive roberton 'van van'",
+   "occurrences": 2
+  },
+  {
+   "title": "nochecita",
+   "artist": "maite hontelé herencia de timbiqui",
+   "occurrences": 2
+  },
+  {
+   "title": "vente negra",
+   "artist": "habana con kola",
+   "occurrences": 2
+  },
+  {
+   "title": "ya estoy de vuelta",
+   "artist": "maykel blanco y su salsa mayor",
+   "occurrences": 2
+  }
+ ]
+}
