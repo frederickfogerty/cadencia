@@ -18,6 +18,12 @@
  *    slicing the cached full body into a proper 206 (parseRangeHeader +
  *    resolveByteSlice + buildPartialResponse, unit-tested directly).
  *
+ *    One playback = ONE source. A media element assembles a lesson from many
+ *    Range requests, and browsers abort playback (MEDIA_ERR_NETWORK) when
+ *    network bytes are followed by worker-built ones. So the page picks the
+ *    source in the URL: the plain path is the network, and the same path
+ *    with ?source=device is the stored copy only.
+ *
  * 3. Course manifest (/audio/lessons.json) - network-first with cache
  *    fallback: fresh online, readable offline.
  *
@@ -42,6 +48,8 @@ var SHELL_CACHE_NAME = "cadencia-shell-v" + CADENCIA_CACHE_VERSION;
 /** Absolute-path prefixes this worker treats as lesson media. */
 var LESSON_AUDIO_PREFIX = "/audio/lessons/";
 var MANIFEST_PATH = "/audio/lessons.json";
+/** Query that asks for the stored copy; mirrored in src/lib/sw-bridge.ts. */
+var DEVICE_AUDIO_QUERY = "?source=device";
 
 /**
  * Deadline for network-first fetches (manifest + navigations): a slow or
@@ -309,14 +317,39 @@ function listCachedAudioUrls() {
  * Fetch handling.
  * ---------------------------------------------------------------------- */
 
-/** Cached-first serving with manual 206 slicing for Range requests. */
-function serveLessonAudio(request) {
+/**
+ * Answer from the stored copy, slicing a manual 206 for Range requests.
+ * Resolves undefined when the lesson is not stored.
+ */
+function matchStoredAudio(request) {
+  var url = new URL(request.url);
   return caches.open(AUDIO_CACHE_NAME).then(function (cache) {
-    return cache.match(request.url).then(function (cached) {
-      if (!cached) return fetch(request); // first play: stream from network
+    return cache.match(url.origin + url.pathname).then(function (cached) {
+      if (!cached) return undefined;
       var rangeHeader = request.headers.get("range");
       if (!rangeHeader) return cached;
       return buildPartialResponse(cached, rangeHeader);
+    });
+  });
+}
+
+/**
+ * Device URLs never touch the network and plain URLs never switch to the
+ * stored copy while the network answers (see "One playback = ONE source").
+ * A missing stored copy is a 404, so the player falls back to the network
+ * with a fresh load instead of mixing the two.
+ */
+function serveLessonAudio(request) {
+  if (new URL(request.url).search === DEVICE_AUDIO_QUERY) {
+    return matchStoredAudio(request).then(function (stored) {
+      return stored || new Response(null, { status: 404 });
+    });
+  }
+  return fetch(request).catch(function (networkError) {
+    // Offline: a load that starts here gets the stored copy throughout.
+    return matchStoredAudio(request).then(function (stored) {
+      if (stored) return stored;
+      throw networkError;
     });
   });
 }
@@ -629,6 +662,8 @@ if (typeof self === "undefined" || typeof caches === "undefined") {
     // listing/filter behaviour are tested on the exactly-shipped code.
     cacheAudioFromNetwork: cacheAudioFromNetwork,
     listCachedAudioUrls: listCachedAudioUrls,
+    serveLessonAudio: serveLessonAudio,
+    DEVICE_AUDIO_QUERY: DEVICE_AUDIO_QUERY,
     MSG_TYPES: MSG_TYPES,
     cacheNames: {
       audio: AUDIO_CACHE_NAME,

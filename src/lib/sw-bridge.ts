@@ -26,6 +26,19 @@ export const WORKER_MSG_TYPES = {
   cachedAudioList: "cadencia:cached-audio-list",
 } as const;
 
+/** Mirror of DEVICE_AUDIO_QUERY in public/sw.js. */
+export const DEVICE_AUDIO_QUERY = "?source=device";
+
+/**
+ * URL that plays the stored copy of a lesson, or null when this page has no
+ * worker to answer it. Use it only for lessons in the downloads registry.
+ */
+export function deviceAudioUrl(audioPath: string): string | null {
+  if (!isServiceWorkerSupported()) return null;
+  if (!navigator.serviceWorker.controller) return null;
+  return audioPath + DEVICE_AUDIO_QUERY;
+}
+
 type WorkerReply =
   | {
       type: typeof WORKER_MSG_TYPES.audioCached;

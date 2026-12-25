@@ -9,6 +9,8 @@ import {
   POSITION_SAVE_INTERVAL_MS,
   STALL_TIMEOUT_MS,
 } from "@/lib/player-state";
+import { DEVICE_AUDIO_QUERY } from "@/lib/sw-bridge";
+import { useDownloadsStore } from "@/stores/downloads-store";
 import { useResumeStore } from "@/stores/resume-store";
 import { makeFakeAudio, type FakeAudio } from "@/test/fake-audio";
 
@@ -310,5 +312,137 @@ describe("useLessonPlayer: resume-pointer bookkeeping", () => {
 
     expect(controller.state).toBe("interrupted");
     expect(savePositionSpy()).toHaveBeenLastCalledWith(LESSON_ID, 77);
+  });
+});
+
+describe("useLessonPlayer: device copy and network never mix", () => {
+  const DEVICE_URL = AUDIO_PATH + DEVICE_AUDIO_QUERY;
+
+  const saveLesson = () =>
+    useDownloadsStore.getState().markCached(LESSON_ID, AUDIO_PATH);
+  const fail = () => React.act(() => fakeAudio.fail());
+
+  function playTo(seconds: number): void {
+    load();
+    play();
+    fakeAudio.currentTime = seconds;
+    React.act(() => fakeAudio.dispatch("timeupdate"));
+  }
+
+  beforeEach(() => {
+    useDownloadsStore.setState({ lessons: {} });
+    Object.defineProperty(navigator, "serviceWorker", {
+      configurable: true,
+      value: { controller: {} },
+    });
+  });
+
+  afterEach(() => {
+    useDownloadsStore.setState({ lessons: {} });
+    Reflect.deleteProperty(navigator, "serviceWorker");
+  });
+
+  it("plays the saved copy when the lesson is on the device", () => {
+    saveLesson();
+    mount();
+    expect(fakeAudio.src).toBe(DEVICE_URL);
+  });
+
+  it("streams when no worker controls the page, even if saved", () => {
+    saveLesson();
+    Object.defineProperty(navigator, "serviceWorker", {
+      configurable: true,
+      value: { controller: null },
+    });
+    mount();
+    expect(fakeAudio.src).toBe(AUDIO_PATH);
+  });
+
+  it("keeps the same source when the save finishes during playback", () => {
+    mount();
+    playTo(20);
+    React.act(saveLesson);
+    expect(fakeAudio.src).toBe(AUDIO_PATH);
+    expect(fakeAudio.loadCalls).toBe(1);
+  });
+
+  it("a broken stream continues from the saved copy at the same position", () => {
+    mount();
+    playTo(120);
+    React.act(saveLesson);
+    fail();
+
+    expect(fakeAudio.src).toBe(DEVICE_URL);
+    // The new load reports 0 before its seek; the learner must not see it.
+    React.act(() => fakeAudio.dispatch("timeupdate"));
+    expect(controller.currentTime).toBe(120);
+
+    load();
+    expect(controller.state).toBe("playing");
+    expect(fakeAudio.paused).toBe(false);
+    expect(fakeAudio.currentTime).toBe(120);
+  });
+
+  it("stays paused when the source breaks while paused", () => {
+    mount();
+    playTo(120);
+    React.act(saveLesson);
+    pause();
+    fail();
+    load();
+
+    expect(controller.state).toBe("paused");
+    expect(fakeAudio.paused).toBe(true);
+    expect(fakeAudio.currentTime).toBe(120);
+  });
+
+  it("a missing saved copy falls back to the network", () => {
+    saveLesson();
+    mount();
+    fail();
+    expect(fakeAudio.src).toBe(AUDIO_PATH);
+    load();
+    expect(controller.state).toBe("ready");
+  });
+
+  it("keeps the resume position when the page closes during a switch", () => {
+    mount();
+    playTo(120);
+    React.act(saveLesson);
+    fail();
+    unmount();
+    expect(savePositionSpy()).toHaveBeenLastCalledWith(LESSON_ID, 120);
+  });
+
+  it("shows the error only when both sources fail, and retry starts over", () => {
+    saveLesson();
+    mount();
+    fail();
+    fail();
+    expect(controller.state).toBe("error");
+
+    reload();
+    expect(controller.state).toBe("loading");
+    expect(fakeAudio.src).toBe(DEVICE_URL);
+  });
+
+  it("retry after both sources failed still resumes at the last position", () => {
+    mount();
+    playTo(120);
+    React.act(saveLesson);
+    fail();
+    fail();
+    expect(controller.state).toBe("error");
+
+    reload();
+    load();
+    expect(fakeAudio.currentTime).toBe(120);
+  });
+
+  it("shows the error at once when nothing is saved", () => {
+    mount();
+    playTo(30);
+    fail();
+    expect(controller.state).toBe("error");
   });
 });
