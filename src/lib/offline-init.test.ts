@@ -17,6 +17,9 @@ const bridgeMock = vi.hoisted(() => ({
 
 vi.mock("@/lib/sw-bridge", () => bridgeMock);
 
+const capacitorMock = vi.hoisted(() => ({ isNativePlatform: vi.fn(() => false) }));
+vi.mock("@capacitor/core", () => ({ Capacitor: capacitorMock }));
+
 describe("initOfflineSupport", () => {
   let pruneSpy: ReturnType<typeof vi.spyOn>;
 
@@ -39,6 +42,14 @@ describe("initOfflineSupport", () => {
 
     expect(bridgeMock.listCachedAudio).not.toHaveBeenCalled();
     expect(pruneSpy).not.toHaveBeenCalled();
+  });
+
+  it("never registers a worker in the native app", async () => {
+    capacitorMock.isNativePlatform.mockReturnValueOnce(true);
+
+    await initOfflineSupport();
+
+    expect(bridgeMock.registerServiceWorker).not.toHaveBeenCalled();
   });
 
   it("skips the prune when listing the cache fails (never invents availability)", async () => {

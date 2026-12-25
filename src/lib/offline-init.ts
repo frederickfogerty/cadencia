@@ -1,3 +1,5 @@
+import { Capacitor } from "@capacitor/core";
+
 import { listCachedAudio, registerServiceWorker } from "@/lib/sw-bridge";
 import { useDownloadsStore } from "@/stores/downloads-store";
 
@@ -11,8 +13,12 @@ import { useDownloadsStore } from "@/stores/downloads-store";
  *
  * Production-only by design: registering in dev would serve stale hashed
  * assets from the shell cache across HMR rebuilds.
+ *
+ * Web only: the native app serves its own bundle, so a worker would add
+ * nothing on iOS and could serve files from an older app version on Android.
  */
 export async function initOfflineSupport(): Promise<void> {
+  if (Capacitor.isNativePlatform()) return;
   const registration = await registerServiceWorker();
   if (!registration) return;
   const cachedUrls = await listCachedAudio().catch(() => null);
