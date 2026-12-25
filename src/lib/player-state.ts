@@ -13,7 +13,10 @@
  *                                                    only `playing`, not `play`)
  *   pause (document visible)   -> userPaused        (playing -> paused)
  *   pause (document hidden)    -> pausedWhileHidden (playing -> interrupted; the
- *                                                   app was backgrounded mid-play)
+ *                                                   app was backgrounded mid-play;
+ *                                                   a pause the learner asked for
+ *                                                   on the lock screen is a
+ *                                                   userPaused)
  *   ended (near duration)      -> ended {atEnd}     (-> completed; completion IS
  *                                                   the audio 'ended' event)
  *   ended (before the end)     -> ended {atEnd}     (-> interrupted; audio ended

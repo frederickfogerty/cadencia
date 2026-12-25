@@ -14,6 +14,7 @@ import { splitLessonTitle } from "@/lib/lesson-title";
 import { lessonCover } from "@/lib/rhythm";
 import { cn } from "@/lib/utils";
 import { useLessonPlayer } from "@/hooks/use-lesson-player";
+import { useLockScreenControls } from "@/hooks/use-lock-screen-controls";
 import { usePageSleeve } from "@/hooks/use-page-sleeve";
 import { useSaveLessonOffline } from "@/hooks/use-save-lesson-offline";
 import { useProgressStore } from "@/stores/progress-store";
@@ -46,6 +47,12 @@ export default function LessonPlayerPage() {
   const player = useLessonPlayer({
     lessonId,
     audioPath: lesson?.audioPath ?? "",
+  });
+
+  useLockScreenControls({
+    title: lesson ? splitLessonTitle(lesson.title).name : "",
+    artist: lesson ? `Lesson ${lesson.index}` : "",
+    controller: player,
   });
 
   const commitGrading = useProgressStore((s) => s.commitGrading);

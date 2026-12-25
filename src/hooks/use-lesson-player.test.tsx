@@ -165,7 +165,7 @@ describe("useLessonPlayer: load, play, stall recovery", () => {
     play();
 
     setHidden(true);
-    pause();
+    React.act(() => fakeAudio.pause());
     expect(controller.state).toBe("interrupted");
 
     // Coming back is a plain play() - interrupted -> playing, no reload.
@@ -308,10 +308,39 @@ describe("useLessonPlayer: resume-pointer bookkeeping", () => {
     React.act(() => fakeAudio.dispatch("timeupdate"));
 
     setHidden(true);
-    pause();
+    React.act(() => fakeAudio.pause());
 
     expect(controller.state).toBe("interrupted");
     expect(savePositionSpy()).toHaveBeenLastCalledWith(LESSON_ID, 77);
+  });
+
+  it("a pause from the lock screen is a pause, not an interruption", () => {
+    mount();
+    load();
+    play();
+
+    setHidden(true);
+    pause();
+    expect(controller.state).toBe("paused");
+
+    // The next system pause is still an interruption.
+    play();
+    React.act(() => fakeAudio.pause());
+    expect(controller.state).toBe("interrupted");
+  });
+
+  it("keeps playing when only timeupdate events stop on a locked phone", () => {
+    mount();
+    load();
+    play();
+    setHidden(true);
+
+    for (let elapsed = 0; elapsed < STALL_TIMEOUT_MS * 2; elapsed += 1000) {
+      fakeAudio.currentTime += 1;
+      React.act(() => vi.advanceTimersByTime(1000));
+    }
+
+    expect(controller.state).toBe("playing");
   });
 });
 

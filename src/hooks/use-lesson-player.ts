@@ -44,7 +44,7 @@ export interface LessonPlayerController {
   announcement: string;
   /** Learner-facing transport: continue playback (ready/paused/interrupted). */
   play: () => void;
-  /** Learner-facing transport: pause (visible tap only). */
+  /** Learner-facing transport: pause, from the page or the lock screen. */
   pause: () => void;
   /** Reload the source and seek back to the last good position. */
   reload: () => void;
@@ -137,8 +137,14 @@ export function useLessonPlayer({
     });
   }, [audio, dispatch]);
 
+  // Tells a pause the learner asked for from one the system made: the lock
+  // screen pauses while the document is hidden, and that is no interruption.
+  const pauseRequestedRef = useRef(false);
+
   const pause = useCallback(() => {
-    audio?.pause(); // the DOM pause event drives the state change
+    if (!audio || audio.paused) return;
+    pauseRequestedRef.current = true;
+    audio.pause(); // the DOM pause event drives the state change
   }, [audio]);
 
   const reload = useCallback(() => {
@@ -183,6 +189,7 @@ export function useLessonPlayer({
     if (!audio || !audioPath) return;
 
     let lastProgressAt = Date.now();
+    let lastPosition = 0;
     let lastSaveAt = Date.now();
     let disposed = false;
 
@@ -236,8 +243,10 @@ export function useLessonPlayer({
 
     const onPause = () => {
       if (disposed) return;
+      const requested = pauseRequestedRef.current;
+      pauseRequestedRef.current = false;
       dispatch(
-        document.hidden
+        document.hidden && !requested
           ? { type: "pausedWhileHidden" }
           : { type: "userPaused" },
       );
@@ -282,6 +291,7 @@ export function useLessonPlayer({
       if (disposed || pendingSeekRef.current > 0) return;
       setCurrentTime(audio.currentTime);
       lastProgressAt = Date.now();
+      lastPosition = audio.currentTime;
     };
 
     audio.addEventListener("loadedmetadata", onLoadedMetadata);
@@ -306,6 +316,12 @@ export function useLessonPlayer({
     const tick = window.setInterval(() => {
       if (disposed || stateRef.current !== "playing") return;
       const now = Date.now();
+      // On a locked phone the audio moves on while timeupdate events stop, so
+      // the position itself counts as progress too.
+      if (audio.currentTime !== lastPosition) {
+        lastPosition = audio.currentTime;
+        lastProgressAt = now;
+      }
       if (now - lastProgressAt > STALL_TIMEOUT_MS) {
         dispatch({ type: "stalled" });
         return;
