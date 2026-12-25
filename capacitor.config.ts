@@ -11,6 +11,14 @@ const config: CapacitorConfig = {
   appId: "com.fredfogerty.cadencia",
   appName: "Cadencia",
   webDir: "dist",
+  ios: {
+    // The media session plugin is for Android only (src/lib/media-controls.ts).
+    includePlugins: ["@capacitor/app", "@capacitor/local-notifications"],
+  },
+  plugins: {
+    // Android's status bar icon for the daily reminder.
+    LocalNotifications: { smallIcon: "ic_stat_cadencia", iconColor: "#D62B17" },
+  },
 };
 
 export default config;

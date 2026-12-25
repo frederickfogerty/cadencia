@@ -10,16 +10,19 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
-    "sync": "vite build && cap sync ios",
+    "sync": "vite build && cap sync",
     "ios": "cap open ios",
+    "android": "cap open android",
     "brand": "node brand/build.mjs"
   },
   "dependencies": {
     "@base-ui/react": "^1.7.0",
+    "@capacitor/android": "^8.7.2",
     "@capacitor/app": "^8.1.1",
-    "@capacitor/core": "^8.5.0",
-    "@capacitor/ios": "^8.5.0",
+    "@capacitor/core": "^8.7.2",
+    "@capacitor/ios": "^8.7.2",
     "@capacitor/local-notifications": "^8.3.1",
+    "@capgo/capacitor-media-session": "^8.1.12",
     "@phosphor-icons/react": "^2.1.10",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
@@ -31,7 +34,7 @@
     "zustand": "^5.0.15"
   },
   "devDependencies": {
-    "@capacitor/cli": "^8.5.0",
+    "@capacitor/cli": "^8.7.2",
     "@tailwindcss/vite": "^4.3.3",
     "@types/node": "^26.2.0",
     "@types/react": "^19.2.18",

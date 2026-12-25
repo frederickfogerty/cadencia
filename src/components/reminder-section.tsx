@@ -42,7 +42,7 @@ type ReminderUiStatus =
   | { kind: "failed" };
 
 const RECOVERY_COPY =
-  "Notifications are turned off for Cadencia in iOS Settings. Turn them " +
+  "Notifications are turned off for Cadencia in your phone's settings. Turn them " +
   "back on at Settings → Notifications → Cadencia. Your reminder stays on " +
   "and will resume working once notifications are allowed.";
 
@@ -87,10 +87,10 @@ function statusView(status: ReminderUiStatus): {
         text:
           status.context === "enable"
             ? "Notifications are off for Cadencia, so the reminder wasn't " +
-              "scheduled. Turn them on in iOS Settings → Notifications → " +
+              "scheduled. Turn them on in Settings → Notifications → " +
               "Cadencia, then switch the reminder on again."
             : "Notifications are off for Cadencia, so the time couldn't be " +
-              "updated. Turn them on in iOS Settings → Notifications → " +
+              "updated. Turn them on in Settings → Notifications → " +
               "Cadencia.",
       };
     case "failed":

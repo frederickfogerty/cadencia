@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 
+import { mediaControls } from "@/lib/media-controls";
 import { formatClock } from "@/lib/player-state";
 import { BackButton } from "@/components/back-button";
 import { Button } from "@/components/ui/button";
@@ -34,13 +35,8 @@ export default function SpikePage() {
     const handleDurationChange = () => setDuration(audio.duration);
     const handleTimeUpdate = () => setCurrentTime(audio.currentTime);
     const handleError = () => setStatus("error");
-    const syncPlaybackState = () => {
-      if ("mediaSession" in navigator) {
-        navigator.mediaSession.playbackState = audio.paused
-          ? "paused"
-          : "playing";
-      }
-    };
+    const syncPlaybackState = () =>
+      mediaControls().setPlaying(!audio.paused);
 
     audio.addEventListener("loadedmetadata", handleLoadedMetadata);
     audio.addEventListener("durationchange", handleDurationChange);
@@ -62,29 +58,14 @@ export default function SpikePage() {
   // Lock-screen / OS media controls. Metadata makes the spike show up as a
   // named track; play/pause handlers keep those controls functional.
   useEffect(() => {
-    if (!("mediaSession" in navigator)) return;
-    const { mediaSession } = navigator;
-
-    mediaSession.metadata = new MediaMetadata({
+    const audio = audioRef.current;
+    mediaControls().show({
       title: "Playback spike",
       artist: "10 minute lesson audio",
-      album: "Cadencia",
-      artwork: [
-        { src: "/icons/icon-192.png", sizes: "192x192", type: "image/png" },
-      ],
+      play: () => void audio?.play().catch(() => {}),
+      pause: () => audio?.pause(),
     });
-
-    const audio = audioRef.current;
-    mediaSession.setActionHandler("play", () => {
-      void audio?.play().catch(() => {});
-    });
-    mediaSession.setActionHandler("pause", () => audio?.pause());
-
-    return () => {
-      mediaSession.metadata = null;
-      mediaSession.setActionHandler("play", null);
-      mediaSession.setActionHandler("pause", null);
-    };
+    return () => mediaControls().clear();
   }, []);
 
   const retryLoad = () => {

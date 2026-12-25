@@ -1,5 +1,5 @@
 /**
- * Renders the logo files, app icons and iOS splash from one definition.
+ * Renders the logo files, app icons and splash screens from one definition.
  * Run with `npm run brand` after changing the mark or its colours, and commit
  * the results. src/components/brand/logo.tsx carries the same geometry.
  */
@@ -108,4 +108,25 @@ const splash = at(assets, "Splash.imageset/splash-2732x2732.png");
 await png(tile(GUAVA, INK, 0.16), 2732, splash);
 for (const n of [1, 2]) {
   await copyFile(splash, at(assets, `Splash.imageset/splash-2732x2732-${n}.png`));
+}
+
+// Android shell. Launchers crop the adaptive foreground, and the splash icon,
+// to a circle, so the mark stays well inside it.
+const res = "android/app/src/main/res";
+for (const [density, scale] of Object.entries({
+  mdpi: 1,
+  hdpi: 1.5,
+  xhdpi: 2,
+  xxhdpi: 3,
+  xxxhdpi: 4,
+})) {
+  const mipmap = (name) => at(res, `mipmap-${density}`, `${name}.png`);
+  const clear = { opaque: false };
+  await mkdir(at(res, `drawable-${density}`), { recursive: true });
+  await png(tile(null, PAPER, 0.44), 108 * scale, mipmap("ic_launcher_foreground"), clear);
+  await png(rounded, 48 * scale, mipmap("ic_launcher"), clear);
+  await png(tile(TOMATO, PAPER, 0.6, 0.5), 48 * scale, mipmap("ic_launcher_round"), clear);
+  await png(tile(null, INK, 0.44), 288 * scale, mipmap("ic_splash"), clear);
+  const status = at(res, `drawable-${density}`, "ic_stat_cadencia.png");
+  await png(tile(null, "#ffffff", 0.9), 24 * scale, status, clear);
 }

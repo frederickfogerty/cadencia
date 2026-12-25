@@ -108,6 +108,13 @@ describe("useLockScreenControls", () => {
     expect(handlers.pause).toBeTypeOf("function");
   });
 
+  it("shows a new lesson as playing when it replaces the last one", () => {
+    render("playing");
+    render("playing", "Another lesson");
+    expect(session.metadata).toMatchObject({ title: "Another lesson" });
+    expect(session.playbackState).toBe("playing");
+  });
+
   it("does nothing in a browser without the Media Session API", () => {
     Reflect.deleteProperty(navigator, "mediaSession");
     expect(() => render("playing")).not.toThrow();
