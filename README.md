@@ -5,7 +5,7 @@ you understand Cuban salsa.
 
 ## How it works
 
-Each lesson is a 5–10 minute audio track. For every word:
+Each lesson is a 3–5 minute audio track. For every word:
 
 1. You hear a **Spanish word**
 2. A pause — you recall the English meaning

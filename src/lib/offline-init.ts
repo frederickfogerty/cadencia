@@ -1,6 +1,10 @@
 import { Capacitor } from "@capacitor/core";
 
-import { listCachedAudio, registerServiceWorker } from "@/lib/sw-bridge";
+import {
+  listCachedAudio,
+  onServiceWorkerReplaced,
+  registerServiceWorker,
+} from "@/lib/sw-bridge";
 import { useDownloadsStore } from "@/stores/downloads-store";
 
 /**
@@ -10,6 +14,9 @@ import { useDownloadsStore } from "@/stores/downloads-store";
  * honest after a deploy's version-bump cleanup or cleared browser data:
  * entries whose audio is gone disappear; nothing is ever claimed available
  * without a confirmed cache write behind it.
+ *
+ * Reconciles again when an updated worker takes over: it purges the previous
+ * version's audio, and a lesson still marked as saved would never be re-saved.
  *
  * Production-only by design: registering in dev would serve stale hashed
  * assets from the shell cache across HMR rebuilds.
@@ -21,6 +28,11 @@ export async function initOfflineSupport(): Promise<void> {
   if (Capacitor.isNativePlatform()) return;
   const registration = await registerServiceWorker();
   if (!registration) return;
+  onServiceWorkerReplaced(() => void pruneDownloads());
+  await pruneDownloads();
+}
+
+async function pruneDownloads(): Promise<void> {
   const cachedUrls = await listCachedAudio().catch(() => null);
   if (cachedUrls) useDownloadsStore.getState().pruneToCachedUrls(cachedUrls);
 }

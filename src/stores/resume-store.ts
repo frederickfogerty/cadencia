@@ -19,7 +19,7 @@ import {
  * - savePosition  throttled by the player while playing (and on pause/exit)
  * - clearAttempt  when grading is submitted (attempt graded -> not resumable)
  *
- * Persist key "cadencia:resume", version 1.
+ * Persist key "cadencia:resume", version 2 (2: positions in the shorter audio).
  */
 
 export interface LessonAttempt {
@@ -40,6 +40,45 @@ export interface ResumeState extends ResumeData {
   /** Position writes for a non-matching lesson are ignored (stale async). */
   savePosition: (lessonId: string, positionSeconds: number) => void;
   clearAttempt: () => void;
+}
+
+/** Spoken instructions that open every lesson; their timing did not change. */
+const INSTRUCTIONS_SECONDS = 12.5;
+
+/** Lesson lengths before and after the recall pauses were shortened. */
+const SHORTENED_LESSONS: Record<string, { before: number; after: number }> = {
+  "lesson-01": { before: 327.77, after: 173.78 },
+  "lesson-02": { before: 326.87, after: 171.6 },
+  "lesson-03": { before: 324.84, after: 173.26 },
+};
+
+/** Move a position saved in the long-pause audio to the same phrase now. */
+export function toShortenedPosition(
+  lessonId: string,
+  positionSeconds: number,
+): number {
+  const lesson = SHORTENED_LESSONS[lessonId];
+  if (!lesson || positionSeconds <= INSTRUCTIONS_SECONDS) {
+    return positionSeconds;
+  }
+  const ratio =
+    (lesson.after - INSTRUCTIONS_SECONDS) /
+    (lesson.before - INSTRUCTIONS_SECONDS);
+  return INSTRUCTIONS_SECONDS + (positionSeconds - INSTRUCTIONS_SECONDS) * ratio;
+}
+
+function migrateResume(persisted: unknown, version: number): PersistedResume {
+  const { attempt } = persisted as PersistedResume;
+  if (version >= 2 || !attempt) return { attempt };
+  return {
+    attempt: {
+      ...attempt,
+      positionSeconds: toShortenedPosition(
+        attempt.lessonId,
+        attempt.positionSeconds,
+      ),
+    },
+  };
 }
 
 type PersistedResume = ResumeData;
@@ -75,7 +114,8 @@ function buildResumeStore(storage?: PersistStorage<PersistedResume>) {
       }),
       {
         name: "cadencia:resume",
-        version: 1,
+        version: 2,
+        migrate: migrateResume,
         // Undefined outside browsers (tests/SSR): persist degrades to memory.
         storage: storage ??
           (typeof localStorage === "undefined"

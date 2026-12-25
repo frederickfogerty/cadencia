@@ -13,6 +13,7 @@ import { useDownloadsStore } from "@/stores/downloads-store";
 const bridgeMock = vi.hoisted(() => ({
   registerServiceWorker: vi.fn(),
   listCachedAudio: vi.fn(),
+  onServiceWorkerReplaced: vi.fn(),
 }));
 
 vi.mock("@/lib/sw-bridge", () => bridgeMock);
@@ -75,5 +76,19 @@ describe("initOfflineSupport", () => {
     expect(bridgeMock.listCachedAudio).toHaveBeenCalledTimes(1);
     expect(pruneSpy).toHaveBeenCalledTimes(1);
     expect(pruneSpy).toHaveBeenCalledWith(cached);
+  });
+
+  it("prunes again when an updated worker takes over and purges old audio", async () => {
+    bridgeMock.registerServiceWorker.mockResolvedValue(
+      { scope: "/" } as ServiceWorkerRegistration,
+    );
+    bridgeMock.listCachedAudio.mockResolvedValueOnce([
+      "/audio/lessons/lesson-01.mp3",
+    ]);
+    await initOfflineSupport();
+
+    bridgeMock.listCachedAudio.mockResolvedValueOnce([]);
+    bridgeMock.onServiceWorkerReplaced.mock.lastCall![0]();
+    await vi.waitFor(() => expect(pruneSpy).toHaveBeenLastCalledWith([]));
   });
 });

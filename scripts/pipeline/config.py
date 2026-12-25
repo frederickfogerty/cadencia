@@ -91,10 +91,14 @@ SEED = 20260808
 # Recall pause (after the Spanish clip): proportional to the ACTUAL spoken
 # duration of the synthesized clip (measured with ffprobe), replacing the old
 # syllable-count estimate from scripts/tts-bakeoff/.
-RECALL_PAUSE_BASE_S = 3.0
-RECALL_PAUSE_RATIO = 7.0  # seconds of recall time per second of spoken ES
-RECALL_PAUSE_MIN_S = 4.0
-RECALL_PAUSE_MAX_S = 20.0
+#
+# These seconds are the INSERTED silence. The clips carry about 1 s of their
+# own silence around the speech, so the gap a learner hears is ~1 s longer:
+# about 4 s for a typical phrase.
+RECALL_PAUSE_BASE_S = 0.0
+RECALL_PAUSE_RATIO = 1.75  # seconds of recall time per second of ES clip
+RECALL_PAUSE_MIN_S = 1.0
+RECALL_PAUSE_MAX_S = 4.25
 
 # Repeat pause (after the English translation): fixed, sized for saying the
 # translation out loud once, unhurried.
@@ -104,8 +108,8 @@ REPEAT_PAUSE_S = 6.0
 LEAD_IN_S = 0.5
 TAIL_S = 1.0
 
-# Lesson duration target (AUDIO-PIPELINE.md: lessons target 5–10 minutes).
-LESSON_TARGET_MIN_S = 300.0
+# Lesson duration target (AUDIO-PIPELINE.md). Phrase lessons run ~3 minutes.
+LESSON_TARGET_MIN_S = 150.0
 LESSON_TARGET_MAX_S = 600.0
 
 INSTRUCTION_TEXT = (

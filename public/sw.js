@@ -40,8 +40,11 @@
 
 "use strict";
 
-/** Bump on deploy: renames both caches; old ones are purged on activate. */
-var CADENCIA_CACHE_VERSION = 1;
+/**
+ * Bump whenever lesson audio is regenerated: renames both caches; old ones are
+ * purged on activate, so no device keeps playing the previous recording.
+ */
+var CADENCIA_CACHE_VERSION = 2;
 var AUDIO_CACHE_NAME = "cadencia-audio-v" + CADENCIA_CACHE_VERSION;
 var SHELL_CACHE_NAME = "cadencia-shell-v" + CADENCIA_CACHE_VERSION;
 

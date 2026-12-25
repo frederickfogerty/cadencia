@@ -96,6 +96,12 @@ export function registerServiceWorker(): Promise<ServiceWorkerRegistration | nul
   return registrationPromise;
 }
 
+/** Run a callback whenever a new worker version takes control of this page. */
+export function onServiceWorkerReplaced(callback: () => void): void {
+  if (!isServiceWorkerSupported()) return;
+  navigator.serviceWorker.addEventListener("controllerchange", callback);
+}
+
 function withTimeout<T>(promise: Promise<T>, label: string): Promise<T> {
   return new Promise<T>((resolve, reject) => {
     const timer = setTimeout(

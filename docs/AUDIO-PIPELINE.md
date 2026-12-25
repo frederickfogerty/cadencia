@@ -29,8 +29,8 @@ public/audio + manifest    lessons.json manifest consumed by the app
 
 ## Lesson composition
 
-One linear course mixing both series: phrase lessons (12 entries, ~7 min)
-then word lessons (20 entries: 5 review + 15 new, ~7–8 min). Each lesson has
+One linear course mixing both series: phrase lessons (12 entries, ~3 min)
+then word lessons (20 entries: 5 review + 15 new, ~5 min). Each lesson has
 5 review slots drawing from everything previously taught: **missed-first**
 (entries flagged at last lesson-end come back sooner), then **interval-due**
 (light SRS ladder — ~1/3/7/14 days since last seen).
@@ -38,10 +38,16 @@ then word lessons (20 entries: 5 review + 15 new, ~7–8 min). Each lesson has
 ## Timing rules
 
 - **Recall pause** (after the Spanish word): proportional to the spoken length
-  of the Spanish word — long enough to recall, short enough to keep momentum.
+  of the Spanish word, about 4–5 s as heard — long enough to recall, short
+  enough to keep momentum.
 - **Repeat pause** (after the English translation): fixed, sized for the
   learner to say the translation out loud once, unhurried.
-- Lessons target **5–10 minutes** total, including the spoken instructions.
+- Lessons run about **3–5 minutes** total, including the spoken instructions.
+
+After regenerating audio, bump `CADENCIA_CACHE_VERSION` in `public/sw.js` so
+saved copies are replaced, and if the timing changed add a step to the resume
+store's migration (`src/stores/resume-store.ts`) so saved positions still land
+on the same phrase.
 
 ## Reproducibility
 

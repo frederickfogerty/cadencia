@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 
 import {
   createResumeStoreForTest,
+  toShortenedPosition,
   type ResumeData,
 } from "./resume-store";
 import type { PersistStorage, StorageValue } from "zustand/middleware";
@@ -92,5 +93,39 @@ describe("resume store (ungraded-attempt pointer)", () => {
       // savePosition stamps wall-clock time, not the attempt start.
       updatedAt: expect.any(String),
     });
+  });
+});
+
+describe("positions saved before the pauses were shortened (version 1)", () => {
+  const rehydrate = (positionSeconds: number, version: number) => {
+    const attempt = {
+      lessonId: "lesson-01",
+      positionSeconds,
+      updatedAt: T0.toISOString(),
+    };
+    const store = createResumeStoreForTest({
+      getItem: () => ({ state: { attempt }, version }),
+      setItem: () => {},
+      removeItem: () => {},
+    });
+    return store.getState().attempt?.positionSeconds;
+  };
+
+  it("moves the position to the same phrase in the shorter lesson", () => {
+    // Phrase 7 of lesson 1 starts at 169.5 s in the old audio, 93.3 s now.
+    expect(Math.abs(rehydrate(169.5, 1)! - 93.3)).toBeLessThan(2);
+  });
+
+  it("keeps a finished lesson finished", () => {
+    expect(rehydrate(327.77, 1)).toBeCloseTo(173.78, 1);
+  });
+
+  it("leaves the spoken instructions and unknown lessons alone", () => {
+    expect(rehydrate(8, 1)).toBe(8);
+    expect(toShortenedPosition("lesson-99", 200)).toBe(200);
+  });
+
+  it("does not move a position saved in the shorter audio again", () => {
+    expect(rehydrate(100, 2)).toBe(100);
   });
 });

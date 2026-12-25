@@ -149,7 +149,7 @@ async def run(args) -> int:
         flag = ""
         if durations[spec.id] < config.LESSON_TARGET_MIN_S or \
                 durations[spec.id] > config.LESSON_TARGET_MAX_S:
-            flag = (" ⚠ outside 5–10 min target — tune RECALL_PAUSE_* / "
+            flag = (" ⚠ outside duration target — tune RECALL_PAUSE_* / "
                     "REPEAT_PAUSE_S in pipeline/config.py")
         print(f"  {spec.id}: {durations[spec.id]:7.1f}s  "
               f"(expected {expected:.1f}s, drift {drift:.2f}s {status})"

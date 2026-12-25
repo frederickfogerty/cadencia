@@ -25,7 +25,7 @@ understanding Spanish songs — starting with **Cuban salsa**.
 
 ## Lesson format (the core loop)
 
-Each lesson is a 5–10 minute audio track built from a vocabulary list in
+Each lesson is a 3–5 minute audio track built from a vocabulary list in
 **random order**. The learner's goal: hear a Spanish word and recall the English
 meaning.
 
