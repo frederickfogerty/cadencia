@@ -30,6 +30,10 @@ interface SwTestHooks {
   ) => Promise<{ status: string; bytes?: number }>;
   listCachedAudioUrls: () => Promise<string[]>;
   serveLessonAudio: (request: Request) => Promise<Response>;
+  serveClip: (
+    request: { url: string },
+    event: { waitUntil: (work: Promise<unknown>) => void },
+  ) => Promise<Response>;
   DEVICE_AUDIO_QUERY: string;
   MSG_TYPES: Record<string, string>;
 }
@@ -405,10 +409,11 @@ describe("listCachedAudioUrls (cache listing / registry reconciliation input)", 
     vi.unstubAllGlobals();
   });
 
-  it("returns only lesson audio paths, sorted, ignoring shell/spike entries", async () => {
+  it("returns only lesson and clip paths, sorted, ignoring shell/spike entries", async () => {
     const cache = makeFakeCache([
       ["https://cadencia.test/assets/index-B_oK0YlT.js", new Response("js")],
       ["https://cadencia.test/audio/lessons/lesson-02.mp3", new Response("a")],
+      ["https://cadencia.test/audio/clips/w-es.mp3", new Response("c")],
       ["https://cadencia.test/audio/spike/probe.mp3", new Response("s")],
       ["https://cadencia.test/audio/lessons/lesson-01.mp3", new Response("b")],
       ["https://cadencia.test/icons/icon-192.png", new Response("i")],
@@ -417,8 +422,9 @@ describe("listCachedAudioUrls (cache listing / registry reconciliation input)", 
 
     const urls = await hooks().listCachedAudioUrls();
 
-    // Pathnames only, filtered to /audio/lessons/, sorted deterministically.
+    // Pathnames only, filtered to lesson audio, sorted deterministically.
     expect(urls).toEqual([
+      "/audio/clips/w-es.mp3",
       "/audio/lessons/lesson-01.mp3",
       "/audio/lessons/lesson-02.mp3",
     ]);
@@ -505,5 +511,31 @@ describe("message-protocol consistency (public/sw.js MSG_TYPES <-> WORKER_MSG_TY
     expect(WORKER_MSG_TYPES.audioForgotten).toBe(sw.AUDIO_FORGOTTEN);
     expect(WORKER_MSG_TYPES.listCachedAudio).toBe(sw.LIST_CACHED_AUDIO);
     expect(WORKER_MSG_TYPES.cachedAudioList).toBe(sw.CACHED_AUDIO_LIST);
+  });
+});
+
+describe("serveClip", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it("stores a recording once and then plays it without the network", async () => {
+    const stored = new Map<string, Response>();
+    const cache = {
+      match: async (url: string) => stored.get(url)?.clone(),
+      put: async (url: string, response: Response) =>
+        void stored.set(url, response),
+    };
+    const fetchMock = vi.fn(async () => new Response("clip"));
+    vi.stubGlobal("caches", { open: async () => cache });
+    vi.stubGlobal("fetch", fetchMock);
+    const request = { url: "https://cadencia.test/audio/clips/w-es.mp3" };
+    const event = { waitUntil: () => {} };
+
+    await hooks().serveClip(request, event);
+    const second = await hooks().serveClip(request, event);
+
+    expect(await second.text()).toBe("clip");
+    expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 });

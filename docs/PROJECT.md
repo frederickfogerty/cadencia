@@ -84,6 +84,6 @@ built SPA with a real design system.
    local notifications (ADR 0003).
 
 **Future**
-- **Song mode**: enter a song (e.g. from Spotify), pull its lyrics, inject the
-  song's words into the word list in frequency order, and let the user generate
-  a custom lesson set for that song.
+- **Song mode**: ~~pick favourite songs and get lessons from their words~~ ✅ for
+  the songs in the two playlists. Later: read the learner's own songs from
+  Spotify, then Apple Music.

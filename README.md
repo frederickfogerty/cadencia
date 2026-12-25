@@ -28,5 +28,5 @@ Early scaffold. See:
 
 ## Future
 
-Song mode: paste a song (e.g. from Spotify), extract its lyrics, and generate
-custom lessons from the song's vocabulary in frequency order.
+Song lessons teach the words of one favourite song at a time, from a fixed list
+of songs. Next: read the learner's own songs from Spotify, then Apple Music.

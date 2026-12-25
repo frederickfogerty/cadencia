@@ -6,6 +6,7 @@ import {
   DownloadSimple,
   GearSix,
   Lock,
+  MusicNotes,
   Play,
 } from "@phosphor-icons/react";
 
@@ -27,10 +28,19 @@ import {
 } from "@/lib/lesson-status";
 import { splitLessonTitle } from "@/lib/lesson-title";
 import { lessonCover } from "@/lib/rhythm";
+import {
+  metWords,
+  nextSong,
+  pickSongWords,
+  songLesson,
+  songLessonId,
+} from "@/lib/song-lesson";
+import { useSongCatalog, type SongCatalog } from "@/lib/songs";
 import { cn } from "@/lib/utils";
 import { useDownloadsStore } from "@/stores/downloads-store";
 import { useProgressStore } from "@/stores/progress-store";
 import { useResumeStore } from "@/stores/resume-store";
+import { useSongsStore } from "@/stores/songs-store";
 
 const ACTION_LABEL: Record<Exclude<LessonStatus, "locked">, string> = {
   current: "Start",
@@ -43,16 +53,27 @@ function lessonMeta(lesson: Lesson): string {
   return `${lesson.entries.length} ${noun}, ${formatDuration(lesson.durationSeconds)}`;
 }
 
+/** Long song titles would run into the artwork or off a narrow poster. */
+function fitsPosterType(name: string): boolean {
+  return name.length <= 24 && name.split(" ").every((word) => word.length <= 9);
+}
+
 /** The sleeve of the lesson to play now, with the page's one primary action. */
 function FeaturedLesson({
   lesson,
   status,
+  position,
+  href,
 }: {
   lesson: Lesson;
   status: Exclude<LessonStatus, "locked">;
+  /** "Lesson 2", or where else this lesson belongs. */
+  position: string;
+  href: string;
 }) {
   const { sleeve, rhythm } = lessonCover(lesson.index);
   const { name } = splitLessonTitle(lesson.title);
+  const posterType = fitsPosterType(name);
   const action = ACTION_LABEL[status];
 
   return (
@@ -65,14 +86,23 @@ function FeaturedLesson({
         className="absolute -right-1/2 -bottom-1/12 -z-10 w-full max-w-140 sm:-right-28 sm:-bottom-24 lg:-bottom-1/12 lg:-right-1/3 lg:max-w-none"
       />
       <div className="flex flex-col gap-3">
-        <h2 className="max-w-[9ch] font-display text-poster">{name}</h2>
-        <p className="font-semibold">
-          Lesson {lesson.index}: {lessonMeta(lesson)}
+        <h2
+          className={cn(
+            "font-display",
+            posterType
+              ? "max-w-[9ch] text-poster"
+              : "max-w-[12ch] text-display",
+          )}
+        >
+          {name}
+        </h2>
+        <p className={cn("font-semibold", !posterType && "max-w-60")}>
+          {position}: {lessonMeta(lesson)}
         </p>
       </div>
       <Link
-        href={`/lesson/${lesson.id}`}
-        aria-label={`${action} lesson ${lesson.index}: ${lesson.title}`}
+        href={href}
+        aria-label={`${action} ${position.toLowerCase()}: ${lesson.title}`}
         className={cn(buttonVariants({ size: "lg" }), "self-start")}
       >
         {status === "resumable" ? (
@@ -164,6 +194,73 @@ function LessonRow({
   );
 }
 
+/** The favourite songs, each a way into its next lesson. */
+function YourSongs({
+  catalog,
+  favourites,
+}: {
+  catalog: SongCatalog;
+  favourites: readonly string[];
+}) {
+  const entries = useProgressStore((s) => s.entries);
+  const chosen = favourites.flatMap(
+    (id) => catalog.songs.find((song) => song.id === id) ?? [],
+  );
+
+  return (
+    <section aria-labelledby="songs-heading">
+      <h2
+        id="songs-heading"
+        className="border-b-2 border-foreground pb-3 font-display text-title"
+      >
+        Your songs
+      </h2>
+      {chosen.length > 0 ? (
+        <ul>
+          {chosen.map((song) => (
+            <li key={song.id} className="border-b-2 border-border">
+              <Link
+                href={`/songs/${song.id}`}
+                className="group flex w-full items-center gap-4 py-4"
+              >
+                <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+                  <span lang="es" className="text-heading wrap-break-word">
+                    {song.title}
+                  </span>
+                  <span className="text-label font-medium text-muted-foreground">
+                    {song.artist}
+                  </span>
+                  <span className="text-label font-medium text-muted-foreground">
+                    {metWords(song, entries)} of {song.words.length} words met
+                  </span>
+                </span>
+                <span
+                  aria-hidden
+                  className="grid size-9 shrink-0 place-items-center rounded-full border-2 border-foreground transition-colors duration-(--duration-fast) group-hover:bg-foreground group-hover:text-background"
+                >
+                  <Play size={18} weight="bold" />
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className="pt-4">
+          Pick the salsa songs you love, and learn the words in them one song at
+          a time.
+        </p>
+      )}
+      <Link
+        href="/songs"
+        className={cn(buttonVariants({ variant: "outline" }), "mt-4")}
+      >
+        <MusicNotes weight="bold" aria-hidden />
+        {chosen.length > 0 ? "Change your songs" : "Choose your songs"}
+      </Link>
+    </section>
+  );
+}
+
 function HomeSkeleton() {
   return (
     <div aria-hidden className="grid animate-pulse gap-10 lg:grid-cols-2 lg:gap-14">
@@ -184,8 +281,38 @@ function HomeSkeleton() {
 }
 
 /**
- * Course home: the lesson to play now as a poster, then the whole course as a
- * track list, then the salsa fact. All of it is rendered from the generated
+ * The next lesson from a favourite song, or the started one. The words of a
+ * lesson that has not started are only a preview; opening it picks them again.
+ */
+function useSongLessonPreview(
+  catalog: SongCatalog | null,
+): { lesson: Lesson; started: boolean } | null {
+  const { favourites, plan, completed } = useSongsStore();
+  const entries = useProgressStore((s) => s.entries);
+  const attemptId = useResumeStore((s) => s.attempt?.lessonId);
+
+  return useMemo(() => {
+    if (!catalog) return null;
+    if (plan && attemptId === songLessonId(plan.number)) {
+      const lesson = songLesson(catalog, plan);
+      if (lesson) return { lesson, started: true };
+    }
+    const song = nextSong(catalog, favourites, entries);
+    if (!song) return null;
+    const lesson = songLesson(catalog, {
+      number: completed + 1,
+      songId: song.id,
+      wordIds: pickSongWords(song, entries, new Date()),
+    });
+    return lesson && { lesson, started: false };
+  }, [catalog, favourites, plan, completed, entries, attemptId]);
+}
+
+/**
+ * Course home: the lesson to play now as a poster, then the favourite songs,
+ * then the whole course as a track list, then the salsa fact. With favourite
+ * songs the poster is a lesson made from one of them, unless a course lesson is
+ * already under way. All of it is rendered from the generated
  * manifest and the on-device stores.
  */
 export default function HomePage() {
@@ -209,6 +336,15 @@ export default function HomePage() {
     [lessons, lessonProgress, attempt],
   );
 
+  const catalogState = useSongCatalog();
+  const catalog =
+    catalogState.status === "ready" ? catalogState.catalog : null;
+  const favourites = useSongsStore((s) => s.favourites);
+  const songPreview = useSongLessonPreview(catalog);
+  // Without this the poster would show a course lesson first, then swap.
+  const waitingForSongs =
+    favourites.length > 0 && catalogState.status === "loading";
+
   const facts = useMemo(
     () =>
       manifestState.status === "ready"
@@ -227,6 +363,7 @@ export default function HomePage() {
     ? featuredLesson(lessons, statuses, lessonProgress)
     : null;
   const featuredStatus = featured ? statuses[featured.id] : undefined;
+  const songPoster = featuredStatus === "resumable" ? null : songPreview;
   const completedCount =
     lessons?.filter((l) => statuses[l.id] === "completed").length ?? 0;
 
@@ -253,17 +390,35 @@ export default function HomePage() {
       {manifestState.status === "error" ? (
         <LoadError onRetry={manifestState.retry} />
       ) : null}
-      {manifestState.status === "loading" ? <HomeSkeleton /> : null}
+      {manifestState.status === "loading" || (lessons && waitingForSongs) ? <HomeSkeleton /> : null}
 
-      {lessons ? (
+      {lessons && !waitingForSongs ? (
         <div className="grid gap-10 lg:grid-cols-2 lg:gap-14">
-          {featured && featuredStatus && featuredStatus !== "locked" ? (
+          {songPoster ? (
             <section aria-label="Play now" className="lg:sticky lg:top-6 lg:self-start">
-              <FeaturedLesson lesson={featured} status={featuredStatus} />
+              <FeaturedLesson
+                lesson={songPoster.lesson}
+                status={songPoster.started ? "resumable" : "current"}
+                position={`Song lesson ${songPoster.lesson.index}`}
+                href={`/songs/${songPoster.lesson.song!.id}`}
+              />
+            </section>
+          ) : featured && featuredStatus && featuredStatus !== "locked" ? (
+            <section aria-label="Play now" className="lg:sticky lg:top-6 lg:self-start">
+              <FeaturedLesson
+                lesson={featured}
+                status={featuredStatus}
+                position={`Lesson ${featured.index}`}
+                href={`/lesson/${featured.id}`}
+              />
             </section>
           ) : null}
 
           <div className="flex min-w-0 flex-col gap-10">
+            {catalog ? (
+              <YourSongs catalog={catalog} favourites={favourites} />
+            ) : null}
+
             <section aria-labelledby="lessons-heading">
               <div className="flex items-baseline justify-between gap-base border-b-2 border-foreground pb-3">
                 <h2 id="lessons-heading" className="font-display text-title">

@@ -6,6 +6,8 @@ import { buttonVariants } from "@/components/ui/button";
 import HomePage from "@/pages/home-page";
 import LessonPlayerPage from "@/pages/lesson-player-page";
 import SettingsPage from "@/pages/settings-page";
+import SongLessonPage from "@/pages/song-lesson-page";
+import SongsPage from "@/pages/songs-page";
 import SpikePage from "@/pages/spike-page";
 
 // Reference page for the design system; not linked from the app, so it stays
@@ -46,6 +48,8 @@ export default function App() {
           <Switch>
             <Route path="/" component={HomePage} />
             <Route path="/lesson/:id" component={LessonPlayerPage} />
+            <Route path="/songs" component={SongsPage} />
+            <Route path="/songs/:id" component={SongLessonPage} />
             <Route path="/settings" component={SettingsPage} />
             <Route path="/design">
               <Suspense fallback={null}>

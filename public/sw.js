@@ -27,6 +27,11 @@
  * 3. Course manifest (/audio/lessons.json) - network-first with cache
  *    fallback: fresh online, readable offline.
  *
+ *    The song catalog (/audio/songs.json) works the same way. The word
+ *    recordings it refers to (/audio/clips/) are cache-first: the app fetches
+ *    them whole, without Range requests, and joins them itself, so a song
+ *    lesson that was opened once also opens offline.
+ *
  * 4. App shell - runtime-only caching so an installed/offline PWA can boot
  *    far enough to play cached lessons: navigations are network-first with a
  *    cached-shell fallback; hashed /assets and a small static allowlist are
@@ -51,6 +56,9 @@ var SHELL_CACHE_NAME = "cadencia-shell-v" + CADENCIA_CACHE_VERSION;
 /** Absolute-path prefixes this worker treats as lesson media. */
 var LESSON_AUDIO_PREFIX = "/audio/lessons/";
 var MANIFEST_PATH = "/audio/lessons.json";
+/** Word recordings that the app joins into song lessons. */
+var CLIP_PREFIX = "/audio/clips/";
+var SONGS_PATH = "/audio/songs.json";
 /** Query that asks for the stored copy; mirrored in src/lib/sw-bridge.ts. */
 var DEVICE_AUDIO_QUERY = "?source=device";
 
@@ -309,7 +317,10 @@ function listCachedAudioUrls() {
           return new URL(request.url).pathname;
         })
         .filter(function (pathname) {
-          return pathname.indexOf(LESSON_AUDIO_PREFIX) === 0;
+          return (
+            pathname.indexOf(LESSON_AUDIO_PREFIX) === 0 ||
+            pathname.indexOf(CLIP_PREFIX) === 0
+          );
         })
         .sort();
     });
@@ -353,6 +364,21 @@ function serveLessonAudio(request) {
     return matchStoredAudio(request).then(function (stored) {
       if (stored) return stored;
       throw networkError;
+    });
+  });
+}
+
+/** Word recording: the stored copy, or the network's, which is then stored. */
+function serveClip(request, event) {
+  return caches.open(AUDIO_CACHE_NAME).then(function (cache) {
+    return cache.match(request.url).then(function (cached) {
+      if (cached) return cached;
+      return fetch(request).then(function (fresh) {
+        if (fresh.status === 200) {
+          event.waitUntil(cache.put(request.url, fresh.clone()));
+        }
+        return fresh;
+      });
     });
   });
 }
@@ -483,7 +509,7 @@ function precacheShell() {
           .then(function () {
             var urls = shellAssetUrls(html)
               .concat(STATIC_SHELL_PATHS)
-              .concat([MANIFEST_PATH]);
+              .concat([MANIFEST_PATH, SONGS_PATH]);
             return Promise.all(
               urls.map(function (url) {
                 return fetch(url, { cache: "reload" }).then(function (asset) {
@@ -504,7 +530,8 @@ function precacheShell() {
 function isHandledRequest(url, request) {
   if (url.origin !== self.location.origin) return false;
   var pathname = url.pathname;
-  if (pathname === MANIFEST_PATH) return "manifest";
+  if (pathname === MANIFEST_PATH || pathname === SONGS_PATH) return "manifest";
+  if (pathname.indexOf(CLIP_PREFIX) === 0) return "clip";
   if (pathname.indexOf(LESSON_AUDIO_PREFIX) === 0) return "audio";
   if (pathname.indexOf("/audio/") === 0) return false; // spike harness etc.
   if (request.mode === "navigate") return "navigation";
@@ -627,6 +654,9 @@ if (typeof self !== "undefined" && typeof caches !== "undefined") {
       case "manifest":
         event.respondWith(serveManifest(request, event));
         break;
+      case "clip":
+        event.respondWith(serveClip(request, event));
+        break;
       case "audio":
         event.respondWith(serveLessonAudio(request));
         break;
@@ -657,6 +687,7 @@ function reply(port, message) {
 if (typeof self === "undefined" || typeof caches === "undefined") {
   globalThis.__cadenciaSwTestHooks = {
     parseRangeHeader: parseRangeHeader,
+    serveClip: serveClip,
     resolveByteSlice: resolveByteSlice,
     buildPartialResponse: buildPartialResponse,
     shellAssetUrls: shellAssetUrls,

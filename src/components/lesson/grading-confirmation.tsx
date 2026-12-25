@@ -1,10 +1,13 @@
 import { useEffect, useRef } from "react";
 
+import { ArrowSquareOut } from "@phosphor-icons/react";
+
 import { RhythmArt } from "@/components/brand/rhythm-art";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { gradingConfirmation } from "@/lib/grading";
 import type { Lesson } from "@/lib/course";
 import { lessonCover } from "@/lib/rhythm";
+import { spotifyUrl } from "@/lib/songs";
 
 interface GradingConfirmationProps {
   lesson: Lesson;
@@ -17,7 +20,8 @@ interface GradingConfirmationProps {
  * Post-submit confirmation: proof that the explicit submission committed
  * progress, then the way back to the course list. The summary sentence is
  * generated from store-provable rules (missed -> due tomorrow; clean recall
- * -> nothing due soon).
+ * -> nothing due soon). A song lesson first sends the learner off to hear its
+ * words in the song itself.
  */
 export function GradingConfirmation({
   lesson,
@@ -64,7 +68,35 @@ export function GradingConfirmation({
         {gradingConfirmation(noun, total, missedCount)}
       </p>
 
-      <Button size="lg" onClick={onBackToLessons}>
+      {lesson.song ? (
+        <section
+          aria-labelledby="listen-heading"
+          className="flex max-w-md flex-col items-center gap-4"
+        >
+          <h2 id="listen-heading" className="font-display text-title">
+            Now go and listen to <span lang="es">{lesson.song.title}</span>
+          </h2>
+          <p>See if you can recognise the words from this lesson:</p>
+          <p lang="es" className="text-heading">
+            {lesson.entries.map((entry) => entry.es).join(", ")}
+          </p>
+          <a
+            href={spotifyUrl(lesson.song)}
+            target="_blank"
+            rel="noreferrer"
+            className={buttonVariants({ size: "lg" })}
+          >
+            Listen on Spotify
+            <ArrowSquareOut weight="bold" aria-hidden />
+          </a>
+        </section>
+      ) : null}
+
+      <Button
+        size="lg"
+        variant={lesson.song ? "outline" : "default"}
+        onClick={onBackToLessons}
+      >
         Back to lessons
       </Button>
     </div>

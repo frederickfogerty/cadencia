@@ -36,7 +36,9 @@ export async function removeAllDownloads(
   const devicePaths = await list().catch(() => [] as string[]);
   const urls = [
     ...new Set([...registryPaths, ...devicePaths]).values(),
-  ].filter((url) => url.includes("/audio/lessons/"));
+  ].filter(
+    (url) => url.includes("/audio/lessons/") || url.includes("/audio/clips/"),
+  );
 
   if (urls.length > 0) await forget(urls);
   deps.removeRegistryEntries(Object.keys(deps.registryLessons));

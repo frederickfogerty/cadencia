@@ -116,7 +116,9 @@ All come from shadcn/ui in `src/components/ui`, restyled through tokens.
   Use `size="lg"` for the main action of a screen.
 - **Card:** takes a `sleeve`, paper by default. Do not nest cards.
 - **Lesson poster:** the one lesson to play now. There is only ever one.
-- **Track list:** the whole course as rows between lines, not as cards.
+  Long song titles use the display size instead of the poster size.
+- **Track list:** the whole course as rows between lines, not as cards. The
+  favourite songs and the song picker use the same rows.
 - **Player:** the rhythm with one control at its centre and two ways
   back below it: ten seconds, or "Start again". While audio plays,
   everything else fades out but keeps its space, so the control never moves.

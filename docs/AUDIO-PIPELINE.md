@@ -35,6 +35,19 @@ then word lessons (20 entries: 5 review + 15 new, ~5 min). Each lesson has
 (entries flagged at last lesson-end come back sooner), then **interval-due**
 (light SRS ladder — ~1/3/7/14 days since last seen).
 
+## Song lessons
+
+A song lesson teaches 12 words of one favourite song, chosen on the device from
+the learner's own progress, so it cannot be generated in advance.
+`scripts/generate-clips.py` records every word, song title and spoken line once
+(`public/audio/clips/`, listed in `public/audio/songs.json`), and the app joins
+the clips it needs into one MP3 (`src/lib/song-audio.ts`,
+[adr/0006](adr/0006-song-lessons-joined-on-device.md)). The timing rules below
+apply to both kinds. The lesson ends by sending the learner to the song.
+
+In a manifest `introSeconds` is where the first word starts, which is where
+"Skip introduction" goes.
+
 ## Timing rules
 
 - **Recall pause** (after the Spanish word): proportional to the spoken length

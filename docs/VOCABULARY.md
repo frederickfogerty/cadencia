@@ -25,13 +25,32 @@ lesson generation consumes it per [AUDIO-PIPELINE.md](AUDIO-PIPELINE.md).
 ## Salsa corpus
 
 Track lists are versioned in `data/corpus/playlists/` (two Spotify playlists,
-~200 tracks, Cuban timba-heavy). Lyrics are fetched at build time via
-[lyricsgenius](https://github.com/johnwmillr/LyricsGenius) (needs a free Genius
-API token in `.env` as `GENIUS_ACCESS_TOKEN`).
+~200 tracks, Cuban timba-heavy). Lyrics are fetched at build time from
+[LRCLIB](https://lrclib.net), which needs no token.
+[lyricsgenius](https://github.com/johnwmillr/LyricsGenius) is the alternative
+(`--source genius`, needs a free Genius API token in `.env` as
+`GENIUS_ACCESS_TOKEN`). `data/corpus/coverage-report.md` lists which tracks have
+lyrics; a song without them cannot be offered in the app.
 
 **Copyright rule:** raw lyrics never enter the repo — `data/corpus/lyrics/` is
 gitignored. Only the derived frequency table (`data/frequencies-salsa.json`,
 word → count) is committed.
+
+## Songs in the app
+
+- `data/song-words.json` is written by hand: the words worth teaching, their
+  English, and the sung forms that count as the same word (`pa` is *para*).
+- `data/songs.json` is generated: for each song the ids of the words it uses,
+  the most repeated first, and its Spotify track id. Never lyrics.
+
+To add songs, add the playlist to `data/corpus/playlists/`, then run:
+
+```
+python3 scripts/build-corpus/fetch-lyrics.py
+python3 scripts/build-corpus/fetch-spotify-ids.py
+python3 scripts/build-songs.py      # prints common words not covered yet
+python3 scripts/generate-clips.py   # records what is new, updates the app
+```
 
 ## Fun facts (in-app)
 

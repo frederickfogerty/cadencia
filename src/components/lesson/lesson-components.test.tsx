@@ -171,4 +171,27 @@ describe("GradingConfirmation render surface", () => {
     );
     expect(html).toContain("Back to lessons");
     expect(html).toContain("Grading submitted. Progress saved.");
-  });});
+  });
+  it("sends the learner to the song after a song lesson", () => {
+    const song = {
+      id: "song",
+      title: "La Vida",
+      artist: "Artist",
+      words: ["a", "b"],
+      titleSeconds: 1,
+      spotifyId: "123",
+    };
+    const html = text(
+      renderToString(
+        <GradingConfirmation
+          lesson={{ ...lesson, kind: "words", song }}
+          missedCount={0}
+          onBackToLessons={noop}
+        />,
+      ),
+    );
+    expect(html).toContain("Now go and listen to");
+    expect(html).toContain("La Vida");
+    expect(html).toContain('href="https://open.spotify.com/track/123"');
+  });
+});

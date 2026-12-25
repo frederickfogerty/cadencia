@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
 
+import type { Song } from "./songs";
+
 /**
  * Course manifest access (P2).
  *
@@ -31,6 +33,8 @@ export interface Lesson {
   /** Absolute web path of the pre-generated MP3. */
   audioPath: string;
   entries: LessonEntry[];
+  /** The song a song lesson teaches; absent in the fixed course. */
+  song?: Song;
 }
 
 export interface CourseInfo {
