@@ -34,6 +34,7 @@ const fixtures = vi.hoisted(() => ({
         kind: "words" as const,
         title: "La Clave",
         durationSeconds: 300,
+        introSeconds: 11.5,
         audioPath: "/audio/lessons/lesson-01.mp3",
         entries: [
           { id: "e1", es: "la clave", en: "the key", pos: "noun" as const, tags: [] },
@@ -269,11 +270,12 @@ describe("LessonPlayerPage commit rule (page-level composition)", () => {
 });
 
 describe("LessonPlayerPage start again", () => {
-  it("works only once the lesson is under way, and replays from 0", () => {
+  it("takes the place of skipping the introduction, and replays from 0", () => {
     renderPage();
     fakeAudio.element.duration = DURATION;
     fire("loadedmetadata");
-    expect(buttonByText("Start again")?.disabled).toBe(true);
+    expect(buttonByText("Start again")).toBeFalsy();
+    expect(buttonByText("Skip introduction")).toBeTruthy();
 
     click(buttonByLabel("Play"));
     fakeAudio.element.currentTime = 90;

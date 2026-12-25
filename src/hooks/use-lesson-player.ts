@@ -14,6 +14,7 @@ import {
 import { deviceAudioUrl } from "@/lib/sw-bridge";
 import { lessonDownloadStatus, useDownloadsStore } from "@/stores/downloads-store";
 import { useResumeStore } from "@/stores/resume-store";
+import { useSettingsStore } from "@/stores/settings-store";
 
 /**
  * React seam between an <audio> element and the eyes-free player state
@@ -52,12 +53,18 @@ export interface LessonPlayerController {
   skipBack: () => void;
   /** Go back to the start of the lesson and play from there. */
   restart: () => void;
+  /** The position is still inside the spoken introduction. */
+  inIntro: boolean;
+  /** Go to the first word and play. */
+  skipIntro: () => void;
 }
 
 interface UseLessonPlayerOptions {
   lessonId: string;
   /** Absolute web path of the lesson MP3 (manifest audioPath). */
   audioPath: string;
+  /** Where the first word begins (manifest introSeconds). */
+  introSeconds: number;
 }
 
 const TICK_MS = 1000;
@@ -77,9 +84,15 @@ function sourceUrl(source: AudioSource, audioPath: string): string | null {
   return status === "ready" ? deviceAudioUrl(audioPath) : null;
 }
 
+/** Where a lesson begins: at the first word for learners who skip the intro. */
+function startSeconds(introSeconds: number): number {
+  return useSettingsStore.getState().skipIntroduction ? introSeconds : 0;
+}
+
 export function useLessonPlayer({
   lessonId,
   audioPath,
+  introSeconds,
 }: UseLessonPlayerOptions): LessonPlayerController {
   const [state, setState] = useState<PlayerStateName>("loading");
   const [currentTime, setCurrentTime] = useState(Number.NaN);
@@ -172,16 +185,28 @@ export function useLessonPlayer({
     useResumeStore.getState().savePosition(lessonId, target);
   }, [audio, lessonId]);
 
-  const restart = useCallback(() => {
-    if (!audio) return;
-    pendingSeekRef.current = 0;
-    audio.currentTime = 0;
-    setCurrentTime(0);
-    // Saved now, not on the next tick, so leaving at once keeps the restart.
-    useResumeStore.getState().savePosition(lessonId, 0);
-    dispatch({ type: "restart" });
-    play();
-  }, [audio, dispatch, lessonId, play]);
+  const playFrom = useCallback(
+    (positionSeconds: number) => {
+      if (!audio) return;
+      pendingSeekRef.current = 0;
+      audio.currentTime = positionSeconds;
+      setCurrentTime(positionSeconds);
+      // Saved now, not on the next tick, so leaving at once keeps the change.
+      useResumeStore.getState().savePosition(lessonId, positionSeconds);
+      dispatch({ type: "restart" });
+      play();
+    },
+    [audio, dispatch, lessonId, play],
+  );
+
+  const restart = useCallback(
+    () => playFrom(startSeconds(introSeconds)),
+    [introSeconds, playFrom],
+  );
+  const skipIntro = useCallback(
+    () => playFrom(introSeconds),
+    [introSeconds, playFrom],
+  );
 
   useEffect(() => {
     // The manifest resolves asynchronously; until the real path arrives the
@@ -305,10 +330,12 @@ export function useLessonPlayer({
     // Restore path: seed the seek BEFORE assigning src so the very first
     // load already targets the saved position.
     const previousAttempt = useResumeStore.getState().attempt;
-    pendingSeekRef.current =
+    pendingSeekRef.current = Math.max(
+      startSeconds(introSeconds),
       previousAttempt?.lessonId === lessonId
-        ? Math.max(0, previousAttempt.positionSeconds)
-        : 0;
+        ? previousAttempt.positionSeconds
+        : 0,
+    );
     loadPreferredSource();
 
     // Watchdog + throttled persistence tick. Reads mutable locals so it can
@@ -358,7 +385,15 @@ export function useLessonPlayer({
           );
       }
     };
-  }, [audio, audioPath, dispatch, lessonId, loadPreferredSource, play]);
+  }, [
+    audio,
+    audioPath,
+    dispatch,
+    introSeconds,
+    lessonId,
+    loadPreferredSource,
+    play,
+  ]);
 
   return {
     state,
@@ -370,5 +405,7 @@ export function useLessonPlayer({
     reload,
     skipBack,
     restart,
+    inIntro: !(currentTime >= introSeconds),
+    skipIntro,
   };
 }

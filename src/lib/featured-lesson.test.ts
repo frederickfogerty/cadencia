@@ -11,6 +11,7 @@ const lesson = (index: number): Lesson => ({
   kind: "phrases",
   title: `Lesson ${index}`,
   durationSeconds: 1,
+  introSeconds: 0,
   audioPath: "",
   entries: [],
 });

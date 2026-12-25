@@ -4,7 +4,7 @@ import type { PersistStorage, StorageValue } from "zustand/middleware";
 import {
   createSettingsStoreForTest,
   DEFAULT_REMINDER_TIME,
-  type ReminderSettingsState,
+  type SettingsState,
 } from "./settings-store";
 
 /**
@@ -15,8 +15,8 @@ import {
  */
 
 type PersistedSettings = Pick<
-  ReminderSettingsState,
-  "remindersEnabled" | "reminderTime"
+  SettingsState,
+  "remindersEnabled" | "reminderTime" | "skipIntroduction"
 >;
 
 function createRecordingStorage<T>() {
@@ -50,14 +50,16 @@ describe("settings store", () => {
     expect(store.getState().reminderTime).toBe("19:00");
   });
 
-  it("persists exactly the toggle and the time", () => {
+  it("persists exactly the reminder choices and the introduction choice", () => {
     const rec = createRecordingStorage<PersistedSettings>();
     const store = createSettingsStoreForTest(rec.storage);
     store.getState().setRemindersEnabled(true);
     store.getState().setReminderTime("08:30");
+    store.getState().setSkipIntroduction(true);
     expect(rec.persistedState()).toEqual({
       remindersEnabled: true,
       reminderTime: "08:30",
+      skipIntroduction: true,
     });
   });
 
@@ -83,5 +85,7 @@ describe("settings store", () => {
     const store = createSettingsStoreForTest(rec.storage);
     expect(store.getState().remindersEnabled).toBe(true);
     expect(store.getState().reminderTime).toBe("21:15");
+    // Saved before the setting existed.
+    expect(store.getState().skipIntroduction).toBe(false);
   });
 });

@@ -17,6 +17,8 @@ import {
  * pending. The store itself never flips the toggle - only the UI after a
  * confirmed sync outcome does.
  *
+ * Also persisted: `skipIntroduction`, default false.
+ *
  * Persist key "cadencia:settings", version 2 (v1 carried a single
  * `reminderTime: string | null` from the P3 stub, which no UI ever wrote).
  */
@@ -24,30 +26,35 @@ import {
 /** Contract default reminder time ("HH:mm", 24h). */
 export const DEFAULT_REMINDER_TIME = "19:00";
 
-export interface ReminderSettingsState {
+export interface SettingsState {
   /** Whether a daily local notification is scheduled (see invariant above). */
   remindersEnabled: boolean;
   /** Daily reminder time as "HH:mm" (24h). */
   reminderTime: string;
+  /** Start every lesson at its first word, without the spoken instructions. */
+  skipIntroduction: boolean;
   setRemindersEnabled: (enabled: boolean) => void;
   setReminderTime: (time: string) => void;
+  setSkipIntroduction: (skip: boolean) => void;
 }
 
 type PersistedSettings = Pick<
-  ReminderSettingsState,
-  "remindersEnabled" | "reminderTime"
+  SettingsState,
+  "remindersEnabled" | "reminderTime" | "skipIntroduction"
 >;
 
 type SettingsStore = ReturnType<typeof buildSettingsStore>;
 
 function buildSettingsStore(storage?: PersistStorage<PersistedSettings>) {
-  return create<ReminderSettingsState>()(
+  return create<SettingsState>()(
     persist(
       (set) => ({
         remindersEnabled: false,
         reminderTime: DEFAULT_REMINDER_TIME,
+        skipIntroduction: false,
         setRemindersEnabled: (remindersEnabled) => set({ remindersEnabled }),
         setReminderTime: (reminderTime) => set({ reminderTime }),
+        setSkipIntroduction: (skipIntroduction) => set({ skipIntroduction }),
       }),
       {
         name: "cadencia:settings",
@@ -60,6 +67,7 @@ function buildSettingsStore(storage?: PersistStorage<PersistedSettings>) {
             const old = persisted as { reminderTime?: unknown };
             return {
               remindersEnabled: false,
+              skipIntroduction: false,
               reminderTime:
                 typeof old.reminderTime === "string"
                   ? old.reminderTime
@@ -78,6 +86,7 @@ function buildSettingsStore(storage?: PersistStorage<PersistedSettings>) {
         partialize: (state): PersistedSettings => ({
           remindersEnabled: state.remindersEnabled,
           reminderTime: state.reminderTime,
+          skipIntroduction: state.skipIntroduction,
         }),
       },
     ),

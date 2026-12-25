@@ -42,6 +42,8 @@ const controller = (
   reload: noop,
   skipBack: noop,
   restart: noop,
+  inIntro: false,
+  skipIntro: noop,
   ...overrides,
 });
 
@@ -51,6 +53,7 @@ const lesson: Lesson = {
   kind: "phrases",
   title: "Salsa Phrases - Jaleos & Calls",
   durationSeconds: 327.77,
+  introSeconds: 11.5,
   audioPath: "/audio/lessons/lesson-01.mp3",
   entries: [
     { id: "a", es: "¡Sabroso!", en: "Tasty!", pos: "phrase", tags: [] },
@@ -77,6 +80,15 @@ describe("TransportCard render surface", () => {
     expect(html).toContain("Start again");
     // No entry text may leak into the eyes-free view.
     expect(html).not.toContain("Sabroso");
+  });
+
+  it("offers to skip the introduction only while it lasts", () => {
+    const render = (state: PlayerStateName, inIntro: boolean) =>
+      renderToString(<TransportCard controller={controller(state, { inIntro })} />);
+    expect(render("ready", true)).toContain("Skip introduction");
+    expect(render("playing", true)).toContain("Skip introduction");
+    expect(render("playing", false)).not.toContain("Skip introduction");
+    expect(render("loading", true)).not.toContain("Skip introduction");
   });
 
   it("interrupted offers Resume playback with explanatory copy", () => {
@@ -159,5 +171,4 @@ describe("GradingConfirmation render surface", () => {
     );
     expect(html).toContain("Back to lessons");
     expect(html).toContain("Grading submitted. Progress saved.");
-  });
-});
+  });});

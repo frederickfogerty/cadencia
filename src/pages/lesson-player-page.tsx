@@ -47,6 +47,7 @@ export default function LessonPlayerPage() {
   const player = useLessonPlayer({
     lessonId,
     audioPath: lesson?.audioPath ?? "",
+    introSeconds: lesson?.introSeconds ?? 0,
   });
 
   useLockScreenControls({

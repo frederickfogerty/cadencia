@@ -2,6 +2,7 @@ import {
   ArrowCounterClockwise,
   CheckCircle,
   CircleNotch,
+  FastForward,
   Headphones,
   Pause,
   Play,
@@ -67,10 +68,15 @@ export function TransportCard({
     reload,
     skipBack,
     restart,
+    inIntro,
+    skipIntro,
   } = controller;
 
   const canGoBack =
     currentTime > 0 && state !== "loading" && state !== "error";
+
+  const canSkipIntro =
+    state === "ready" || state === "playing" || state === "paused";
 
   const durationKnown = Number.isFinite(duration) && duration > 0;
 
@@ -180,21 +186,28 @@ export function TransportCard({
       </div>
 
       {/* Always rendered, so nothing moves when the lesson starts. */}
-      <div className="flex gap-2">
-        <Button
-          variant="outline"
-          onClick={skipBack}
-          disabled={!canGoBack}
-          aria-label={`Back ${SKIP_BACK_SECONDS} seconds`}
-        >
-          <Rewind weight="bold" aria-hidden />
-          {SKIP_BACK_SECONDS} sec
+      {inIntro && canSkipIntro ? (
+        <Button variant="outline" onClick={skipIntro}>
+          <FastForward weight="bold" aria-hidden />
+          Skip introduction
         </Button>
-        <Button variant="outline" onClick={restart} disabled={!canGoBack}>
-          <ArrowCounterClockwise weight="bold" aria-hidden />
-          Start again
-        </Button>
-      </div>
+      ) : (
+        <div className="flex gap-2">
+          <Button
+            variant="outline"
+            onClick={skipBack}
+            disabled={!canGoBack}
+            aria-label={`Back ${SKIP_BACK_SECONDS} seconds`}
+          >
+            <Rewind weight="bold" aria-hidden />
+            {SKIP_BACK_SECONDS} sec
+          </Button>
+          <Button variant="outline" onClick={restart} disabled={!canGoBack}>
+            <ArrowCounterClockwise weight="bold" aria-hidden />
+            Start again
+          </Button>
+        </div>
+      )}
 
       {state === "interrupted" ? (
         <p className="max-w-xs">

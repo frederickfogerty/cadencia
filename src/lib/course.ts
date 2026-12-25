@@ -26,6 +26,8 @@ export interface Lesson {
   kind: "phrases" | "words";
   title: string;
   durationSeconds: number;
+  /** Where the spoken introduction ends and the first word begins. */
+  introSeconds: number;
   /** Absolute web path of the pre-generated MP3. */
   audioPath: string;
   entries: LessonEntry[];

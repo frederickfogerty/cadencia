@@ -24,11 +24,13 @@ import { BackButton } from "@/components/back-button";
 import { ReminderSection } from "@/components/reminder-section";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Switch } from "@/components/ui/switch";
 import { removeAllDownloads, resetLearningProgress } from "@/lib/maintenance";
 import { cn } from "@/lib/utils";
 import { useDownloadsStore } from "@/stores/downloads-store";
 import { useProgressStore } from "@/stores/progress-store";
 import { useResumeStore } from "@/stores/resume-store";
+import { useSettingsStore } from "@/stores/settings-store";
 
 /**
  * Settings (docs/PLAN.md P3/P4): destructive maintenance with explicit
@@ -46,6 +48,9 @@ export default function SettingsPage() {
   const [removeError, setRemoveError] = useState(false);
 
   const [resetDialogOpen, setResetDialogOpen] = useState(false);
+
+  const skipIntroduction = useSettingsStore((s) => s.skipIntroduction);
+  const setSkipIntroduction = useSettingsStore((s) => s.setSkipIntroduction);
 
   const nativeAvailable = Capacitor.isNativePlatform();
 
@@ -76,6 +81,30 @@ export default function SettingsPage() {
         <BackButton />
         <h1 className="font-display text-display">Settings</h1>
       </header>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>
+            <h2>Playback</h2>
+          </CardTitle>
+        </CardHeader>
+        <CardContent className="flex items-center justify-between gap-4">
+          <div className="flex flex-col gap-1">
+            <label htmlFor="skip-introduction" className="font-semibold">
+              Skip the introduction
+            </label>
+            <p id="skip-introduction-hint" className="text-muted-foreground">
+              Start every lesson at the first word or phrase.
+            </p>
+          </div>
+          <Switch
+            id="skip-introduction"
+            aria-describedby="skip-introduction-hint"
+            checked={skipIntroduction}
+            onCheckedChange={setSkipIntroduction}
+          />
+        </CardContent>
+      </Card>
 
       <Card>
         <CardHeader>

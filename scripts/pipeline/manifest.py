@@ -19,6 +19,7 @@ Schema (consumed by src/ per docs/AUDIO-PIPELINE.md):
       "kind": "phrases" | "words",
       "title": "Salsa Phrases — Jaleos & Calls",
       "durationSeconds": 321.4,          // ffprobe-measured mp3 duration
+      "introSeconds": 11.5,              // where the first entry begins
       "audioPath": "/audio/lessons/lesson-01.mp3",
       "entries": [                        // playback + reveal-chip order
         {"id": "...", "es": "...", "en": "...", "pos": "...",
@@ -37,7 +38,8 @@ import re
 MANIFEST_VERSION = 1
 
 
-def build_manifest(course, lesson_durations: dict[str, float]) -> dict:
+def build_manifest(course, lesson_durations: dict[str, float],
+                   intro_seconds: dict[str, float]) -> dict:
     lessons = []
     for spec in course.lessons:
         lessons.append({
@@ -46,6 +48,7 @@ def build_manifest(course, lesson_durations: dict[str, float]) -> dict:
             "kind": spec.kind,
             "title": spec.title,
             "durationSeconds": round(lesson_durations[spec.id], 2),
+            "introSeconds": round(intro_seconds[spec.id], 2),
             "audioPath": f"/audio/lessons/{spec.id}.mp3",
             "entries": [e.public() for e in spec.entries],
         })
@@ -80,7 +83,7 @@ def validate_manifest(doc: dict) -> list[str]:
     for i, lesson in enumerate(lessons):
         lid = lesson.get("id", f"<lesson {i}>")
         for key in ("id", "index", "kind", "title", "durationSeconds",
-                    "audioPath", "entries"):
+                    "introSeconds", "audioPath", "entries"):
             if key not in lesson:
                 errors.append(f"{lid}: missing {key}")
         if lid in seen_ids:

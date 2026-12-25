@@ -12,6 +12,7 @@ import {
 import { DEVICE_AUDIO_QUERY } from "@/lib/sw-bridge";
 import { useDownloadsStore } from "@/stores/downloads-store";
 import { useResumeStore } from "@/stores/resume-store";
+import { useSettingsStore } from "@/stores/settings-store";
 import { makeFakeAudio, type FakeAudio } from "@/test/fake-audio";
 
 /** The controllable <audio> instance installed for this test. */
@@ -27,7 +28,11 @@ function Harness({
   lessonId: string;
   audioPath: string;
 }) {
-  controller = useLessonPlayer({ lessonId, audioPath });
+  controller = useLessonPlayer({
+    lessonId,
+    audioPath,
+    introSeconds: INTRO,
+  });
   return null;
 }
 
@@ -40,6 +45,7 @@ interface Mounted {
 const LESSON_ID = "lesson-01";
 const AUDIO_PATH = "/audio/lessons/lesson-01.mp3";
 const DURATION = 300;
+const INTRO = 11.5;
 
 let mounted: Mounted | null = null;
 
@@ -102,6 +108,7 @@ beforeEach(() => {
   (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
   useResumeStore.setState({ attempt: null });
+  useSettingsStore.setState({ skipIntroduction: false });
   // NOTE: vi.restoreAllMocks() does not reliably run while fake timers are
   // installed (vitest scheduling quirk), so each test re-spies and clears
   // history explicitly instead of relying on afterEach restoration.
@@ -555,5 +562,44 @@ describe("useLessonPlayer: device copy and network never mix", () => {
     playTo(30);
     fail();
     expect(controller.state).toBe("error");
+  });
+});
+
+describe("useLessonPlayer: skipping the introduction", () => {
+  it("jumps from the introduction to the first word and plays", () => {
+    mount();
+    load();
+    expect(controller.inIntro).toBe(true);
+
+    React.act(() => controller.skipIntro());
+    expect(fakeAudio.currentTime).toBe(INTRO);
+    expect(controller.state).toBe("playing");
+    expect(controller.inIntro).toBe(false);
+  });
+
+  it("starts and restarts at the first word when the learner always skips", () => {
+    useSettingsStore.setState({ skipIntroduction: true });
+    mount();
+    load();
+    expect(fakeAudio.currentTime).toBe(INTRO);
+
+    play();
+    fakeAudio.currentTime = 100;
+    React.act(() => controller.restart());
+    expect(fakeAudio.currentTime).toBe(INTRO);
+  });
+
+  it("does not move a lesson that is already further on", () => {
+    useSettingsStore.setState({ skipIntroduction: true });
+    useResumeStore.setState({
+      attempt: {
+        lessonId: LESSON_ID,
+        positionSeconds: 42,
+        updatedAt: "2026-12-25T00:00:00.000Z",
+      },
+    } as never);
+    mount();
+    load();
+    expect(fakeAudio.currentTime).toBe(42);
   });
 });

@@ -23,6 +23,7 @@
    "kind": "phrases",
    "title": "Salsa Phrases — Jaleos & Calls",
    "durationSeconds": 173.78,
+   "introSeconds": 11.5,
    "audioPath": "/audio/lessons/lesson-01.mp3",
    "entries": [
     {
@@ -153,6 +154,7 @@
    "kind": "phrases",
    "title": "Salsa Phrases — Street & Dance Floor",
    "durationSeconds": 171.6,
+   "introSeconds": 11.5,
    "audioPath": "/audio/lessons/lesson-02.mp3",
    "entries": [
     {
@@ -283,6 +285,7 @@
    "kind": "phrases",
    "title": "Salsa Phrases — Musical Structure",
    "durationSeconds": 173.26,
+   "introSeconds": 11.5,
    "audioPath": "/audio/lessons/lesson-03.mp3",
    "entries": [
     {
