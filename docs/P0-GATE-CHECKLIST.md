@@ -6,7 +6,7 @@ shell on a physical iPhone**. That shell check is the gate — no player UI work
 (P2) starts before it passes. The Safari-tab and installed-PWA checks are still
 required, but as **non-gating** web compatibility checks.
 
-The spike harness is the `/spike` page (home → "Open playback spike"): a plain
+The spike harness is the `/spike` page (in the app: Settings → "Open playback test"): a plain
 native `<audio>` element playing `public/audio/spike/spike-10min.mp3` — ten
 minutes of near-silence with a soft tone burst every 30 seconds, so you can
 confirm by ear that playback never stopped while the screen was locked.
@@ -54,7 +54,8 @@ build — needs network. Then:
 ## 3. GATING CHECK — Capacitor shell, locked screen
 
 1. Launch Cadencia on the iPhone.
-2. Home → **Open playback spike** (route `#/spike`).
+2. Settings → **Open playback test** (route `#/spike`; the link only shows in
+   the native app).
 3. Confirm the spike audio loaded: Total reads `10:00`, no "Audio unavailable"
    card.
 4. Press play; confirm the first tone sounds within a second.
