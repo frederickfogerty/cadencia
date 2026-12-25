@@ -29,6 +29,9 @@ const bridgeMock = vi.hoisted(() => ({
 
 vi.mock("@/lib/sw-bridge", () => bridgeMock);
 
+const capacitorMock = vi.hoisted(() => ({ isNativePlatform: vi.fn(() => false) }));
+vi.mock("@capacitor/core", () => ({ Capacitor: capacitorMock }));
+
 vi.mock("@/stores/downloads-store", async (importOriginal) => {
   const actual = await importOriginal<
     typeof import("@/stores/downloads-store")
@@ -131,6 +134,18 @@ describe("useSaveLessonOffline", () => {
 
     expect(bridgeMock.requestLessonCache).not.toHaveBeenCalled();
     expect(latest.status).toBe("idle");
+  });
+
+  it("does nothing in the native app, where lessons are built in", async () => {
+    capacitorMock.isNativePlatform.mockReturnValue(true);
+    try {
+      await renderHarness(true);
+
+      expect(bridgeMock.requestLessonCache).not.toHaveBeenCalled();
+      expect(latest.status).toBe("idle");
+    } finally {
+      capacitorMock.isNativePlatform.mockReturnValue(false);
+    }
   });
 
   it("writes a registry entry once the worker confirms the full cache write", async () => {

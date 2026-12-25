@@ -107,4 +107,16 @@ describe("SettingsPage render surface", () => {
     expect(html).toContain('value="19:00"');
     expect(html).toContain('id="reminder-time"');
   });
+
+  it("native: says lessons are built in and links to the playback test", () => {
+    capacitorMock.isNativePlatform = () => true;
+    const html = text(renderToString(<SettingsPage />));
+    expect(html).toContain("built into the app");
+    expect(html).not.toContain("saved for offline");
+    expect(html).toContain('href="/spike"');
+  });
+
+  it("web: does not link to the playback test", () => {
+    expect(renderToString(<SettingsPage />)).not.toContain('href="/spike"');
+  });
 });

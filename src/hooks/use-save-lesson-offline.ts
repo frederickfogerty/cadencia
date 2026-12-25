@@ -1,4 +1,5 @@
 import { useCallback, useEffect } from "react";
+import { Capacitor } from "@capacitor/core";
 
 import { requestLessonCache } from "@/lib/sw-bridge";
 import {
@@ -13,6 +14,9 @@ import {
  * continues from the network. The registry entry appears only after the
  * worker confirms the full write; a failure surfaces as "failed" so the
  * player can offer an explicit retry. Playback itself never waits on this.
+ *
+ * Web only: the native app ships every lesson inside its bundle (ADR 0003), so
+ * there is nothing to save and the status stays "idle".
  */
 
 export interface OfflineSaveController {
@@ -68,7 +72,7 @@ export function useSaveLessonOffline({
   }, [audioPath, lessonId]);
 
   useEffect(() => {
-    if (!playbackStarted) return;
+    if (!playbackStarted || Capacitor.isNativePlatform()) return;
     if (status !== "idle") return;
     beginSave();
   }, [beginSave, playbackStarted, status]);

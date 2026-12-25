@@ -249,7 +249,9 @@ export function ReminderSection() {
             onChange={(event) => {
               void handleTimeChange(event.target.value);
             }}
-            className="h-14 w-full rounded-lg border-2 border-input bg-background px-4 text-heading text-foreground"
+            // iOS sizes its native time control by itself and ignores the
+            // width, so appearance-none is what keeps it inside the card.
+            className="h-14 w-full min-w-0 appearance-none rounded-lg border-2 border-input bg-background px-4 text-heading text-foreground [&::-webkit-date-and-time-value]:text-left"
           />
         </div>
 
