@@ -81,3 +81,12 @@ def test_clips_are_whole_equal_frames():
     assert len(tone) % 192 == 0
     assert clips.seconds(tone) == pytest.approx(0.75, abs=0.05)
     assert len(clips.silent_frame()) == 192
+
+
+def test_lrclib_uses_a_record_chosen_by_hand():
+    client = lrclib.Lrclib(
+        search=lambda params: [],
+        record=lambda record_id: hit("Buey", "Los Van Van", id=record_id),
+        known={("El Buey Cansao", "Formell, Telmary"): 7})
+    assert client.search_song("El Buey Cansao", "Formell, Telmary").id == 7
+    assert client.search_song("El Buey Cansao", "Mola") is None

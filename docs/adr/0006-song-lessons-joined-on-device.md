@@ -2,7 +2,7 @@
 
 A song lesson depends on the learner's favourite songs and progress, so the
 possible lessons cannot be pre-generated, and there is no server to generate
-them. Every word is recorded once (~25 MB of clips in the repo, on top of
+them. Every word is recorded once (~40 MB of clips in the repo, on top of
 [0004](0004-audio-in-repo.md)) and the app joins the ones it needs.
 
 They are joined into one MP3 rather than played as a queue, because one file

@@ -1,0 +1,26 @@
+{
+ "note": "Tracks that LRCLIB lists under another title or artist, with its record id. otherVersions are the same song by another act: the improvised parts differ.",
+ "sameRecording": [
+  ["El Buey Cansao", "Formell y los Van Van, Telmary", 38770104],
+  ["Esto Está", "Maykel Blanco Y Su Salsa Mayor", 28440481],
+  ["Ve Bajando - Remasterizado", "Pupy y Los Que Son Son", 30894182],
+  ["1999 (feat. Alexander Delgado (Gente D' Zona) & Serguei Yera Madera)", "Elito Revé y su Charangón, Alexander Delgado (Gente D' Zona), Serguei Yera Madera", 32740896],
+  ["Sone / La Campana Feat. Fragancia", "Issac Delgado", 10432402],
+  ["Yo Represento", "Los 4", 34700224],
+  ["La Farandula de Miami (feat. \"Los 4\")", "TIMBALIVE, Los 4", 23637272],
+  ["En Mi Solar", "TIMBALIVE, Mayito Rivera", 40010257],
+  ["Popurrí de Son 14", "Mayito Rivera, Alexander Abreu, Alain Pérez", 40618638]
+ ],
+ "otherVersions": [
+  ["Ni Bombones Ni Caramelos", "Pupy y Los Que Son Son", 33598195],
+  ["Disco Azúcar", "Pupy y Los Que Son Son", 33263115],
+  ["Se Acabó el Querer", "Victor Azael", 36806093],
+  ["Yo la agarro bajando", "SOUNDS OF CUBA, EMILIO FRIAS", 31054083],
+  ["Macusa", "Familia Valera Miranda", 33231412],
+  ["Alto Songo", "Banda Caio Rodriguez, Hector Rey, Los Brillantes Cubanos", 28753037],
+  ["Yerbero Moderno - (Cha Cha Cha / 29 Bpm)", "Studio Orchestra and Singers", 19288872],
+  ["Lagrimas Negras", "Jose Lorenzo", 10266789],
+  ["Oye Mi Quinto", "Mayito Rivera", 25494718],
+  ["El son de la madrugada", "Adalberto Álvarez y su Son", 41410538]
+ ]
+}

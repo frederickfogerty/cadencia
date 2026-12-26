@@ -1,8 +1,8 @@
 {
   "spotify_id": "5uZ0VDpP4tHcGeMw5eN1yf",
   "url": "https://open.spotify.com/playlist/5uZ0VDpP4tHcGeMw5eN1yf",
-  "fetched": "2026-08-08",
-  "note": "Track list as fetched from the public embed; duplicates kept, deduped at corpus build.",
+  "fetched": "2026-12-26",
+  "note": "The first 100 tracks came from the public embed, the rest from the playlist page; duplicates kept, deduped at corpus build.",
   "tracks": [
     ["Dundunbanza", "Sierra Maestra", "4bRQmV4juvIq8mqhXZT4PG"],
     ["Vente Negra", "Habana con kola", "0DwuNFM9PCFrxQSRDVjmuL"],
@@ -103,6 +103,19 @@
     ["Uju Ajá", "El Propio", "0V4kh7X889lqfHOFOJ8dg7"],
     ["De la Habana a Perú", "Barbaro Fines y su Mayimbe", "0UPlPDijeYuDOXZCxohLQs"],
     ["Buscando la Verdad", "Dj Ricky Campanelli, Jimmy Bosch", "01cjN53J5U2hPVQIY43UfP"],
-    ["Mulata", "Raul Paz", "1UWJ0OL2dAxIsuYQJLAv4D"]
+    ["Mulata", "Raul Paz", "1UWJ0OL2dAxIsuYQJLAv4D"],
+    ["Vente Negra", "Habana con kola", "2x1M1vpBm3P8qMSNcjUQWA"],
+    ["Nochecita", "Maite Hontelé, Herencia de Timbiqui", "2L20qSzhrScLYpECMvklEi"],
+    ["Crescencio", "PALO!", "5kYjLu2hcJ552jcU7a09WD"],
+    ["Duplicandote la Dosis", "TIMBALIVE, Roberton 'van Van'", "66KTIGJNvDQD44KHtcqHUB"],
+    ["Ya Lo Se", "Calle Real", "30VGVIgOyYH5VTRPI3mzpy"],
+    ["Mi Destino", "Maréh, Monsieur Periné", "0UomygnguJeUILqunpearo"],
+    ["Conmigo No", "TIMBALIVE", "6kkjqIw1fPYS5XbyJwrrn4"],
+    ["Adicto", "Eduardo Moreno & Okocán", "4Rp1luuRKMSWkZzHnQ1Yl9"],
+    ["La Chica Del Escenario", "Alexander Abreu, Havana D'Primera", "6mSxui5xVAs781XMxpvqC6"],
+    ["Wiggle, Wiggle, Wiggle", "Nic N'Taya", "4EiRTBA5NTqutQvJkY9IHK"],
+    ["Que Le Den", "Afro 23", "6SwBWvuOLznBnlQhagvloK"],
+    ["Conmigo No", "TIMBALIVE", "6h0OB2BpGsetm8OcF06ass"],
+    ["Miel y Canela", "Barbaro Fines y su Mayimbe", "4g79dRJO1n7Mb2v0wasALC"]
   ]
 }

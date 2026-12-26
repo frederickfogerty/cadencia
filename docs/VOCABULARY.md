@@ -24,8 +24,8 @@ lesson generation consumes it per [AUDIO-PIPELINE.md](AUDIO-PIPELINE.md).
 
 ## Salsa corpus
 
-Track lists are versioned in `data/corpus/playlists/` (two Spotify playlists,
-~200 tracks, Cuban timba-heavy). Lyrics are fetched at build time from
+Track lists are versioned in `data/corpus/playlists/` (two Spotify playlists
+and songs asked for one by one, ~390 tracks, Cuban timba-heavy). Lyrics are fetched at build time from
 [LRCLIB](https://lrclib.net), which needs no token.
 [lyricsgenius](https://github.com/johnwmillr/LyricsGenius) is the alternative
 (`--source genius`, needs a free Genius API token in `.env` as
@@ -42,6 +42,9 @@ word → count) is committed.
   English, and the sung forms that count as the same word (`pa` is *para*).
 - `data/songs.json` is generated: for each song the ids of the words it uses,
   the most repeated first, and its Spotify track id. Never lyrics.
+
+`data/corpus/lyric-sources.json` names the LRCLIB record for songs that the
+search misses, including a few where only another act's version has lyrics.
 
 To add songs, add the playlist to `data/corpus/playlists/`, then run:
 

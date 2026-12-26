@@ -5,7 +5,9 @@ Usage:
     python3 scripts/build-corpus/fetch-spotify-ids.py
 
 Reads the public embed page of each playlist, which needs no account or
-developer app. It lists at most the first 100 tracks. The ids are only used to
+developer app. It lists at most the first 100 tracks; for a longer playlist,
+copy all rows in the Spotify desktop app, which gives the link of every track.
+Ids that are already in the file stay. The ids are only used to
 link to a song (scripts/build-songs.py).
 """
 
@@ -38,6 +40,8 @@ def fetch_track_list(playlist_id: str) -> list[dict]:
 def main() -> int:
     for path in sorted(config.PLAYLISTS_GLOB.parent.glob("*.json")):
         playlist = json.loads(path.read_text(encoding="utf-8"))
+        if "spotify_id" not in playlist:
+            continue
         ids: dict[str, dict[str, str]] = {}  # title -> artist -> id
         for item in fetch_track_list(playlist["spotify_id"]):
             by_artist = ids.setdefault(lrclib.title_key(item["title"]), {})
@@ -45,7 +49,10 @@ def main() -> int:
                 item["uri"].rsplit(":", 1)[-1])
 
         rows = []
-        for title, artist, *_ in playlist.pop("tracks"):
+        for title, artist, *known in playlist.pop("tracks"):
+            if known:
+                rows.append([title, artist, *known])
+                continue
             by_artist = ids.get(lrclib.title_key(title), {})
             found = by_artist.get(lrclib.title_key(artist))
             if found is None and len(by_artist) == 1:

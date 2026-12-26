@@ -47,7 +47,10 @@ def words_in_song(lyrics: str, index: dict[str, str]) -> list[str]:
 
 
 def display_title(title: str) -> str:
-    return lrclib.base_title(title).lstrip("#").strip()
+    title = re.sub(r"\s+feat\..*$", "", lrclib.base_title(title), flags=re.I)
+    parts = title.split(" / ")
+    # A long medley goes by its first song: the title is spoken in the lesson.
+    return (parts[0] if len(parts) > 2 else title).lstrip("#").strip()
 
 
 def display_artist(artist: str, aliases: dict[str, str]) -> str:

@@ -12,10 +12,11 @@ import re
 import urllib.parse
 import urllib.request
 from dataclasses import dataclass
+from pathlib import Path
 
 from . import corpus
 
-API_URL = "https://lrclib.net/api/search"
+API_URL = "https://lrclib.net/api"
 USER_AGENT = "salsa-vocabulary-builder/1.0"
 TIMEOUT_S = 30
 
@@ -29,15 +30,30 @@ class LrclibSong:
 
     @property
     def url(self) -> str:
-        return f"https://lrclib.net/api/get/{self.id}"
+        return f"{API_URL}/get/{self.id}"
+
+
+def http_get(path: str):
+    request = urllib.request.Request(f"{API_URL}/{path}",
+                                     headers={"User-Agent": USER_AGENT})
+    with urllib.request.urlopen(request, timeout=TIMEOUT_S) as response:
+        return json.load(response)
 
 
 def http_search(params: dict[str, str]) -> list[dict]:
-    request = urllib.request.Request(
-        f"{API_URL}?{urllib.parse.urlencode(params)}",
-        headers={"User-Agent": USER_AGENT})
-    with urllib.request.urlopen(request, timeout=TIMEOUT_S) as response:
-        return json.load(response)
+    return http_get(f"search?{urllib.parse.urlencode(params)}")
+
+
+def http_record(record_id: int) -> dict:
+    return http_get(f"get/{record_id}")
+
+
+def load_known_records(path: Path) -> dict[tuple[str, str], int]:
+    """(title, artist) -> LRCLIB id, chosen by hand (lyric-sources.json)."""
+    doc = json.loads(path.read_text(encoding="utf-8"))
+    return {(title, artist): record_id
+            for title, artist, record_id
+            in doc["sameRecording"] + doc["otherVersions"]}
 
 
 #: Words that many band names share, so sharing one of them proves nothing.
@@ -50,8 +66,11 @@ GENERIC_ARTIST_WORDS = {
 
 def base_title(title: str) -> str:
     """Title without "- Remasterizado", "(feat. X)" or "[Live]"."""
-    title = re.sub(r"\s*[(\[].*?[)\]]", "", title)
-    return re.sub(r"\s+-\s+.*$", "", title).strip() or title
+    previous = None
+    while title != previous:  # from the inside out, brackets can be nested
+        previous = title
+        title = re.sub(r"\s*[(\[][^()\[\]]*[)\]]", "", title)
+    return re.sub(r"\s+-(\s+.*)?$", "", title).strip() or title
 
 
 def title_key(title: str) -> str:
@@ -86,10 +105,18 @@ def same_artist(wanted: str, got: str, title: str) -> bool:
 
 
 class Lrclib:
-    def __init__(self, search=http_search):
+    def __init__(self, search=http_search, record=http_record,
+                 known: dict[tuple[str, str], int] | None = None):
         self.search = search
+        self.record = record
+        self.known = known or {}
 
     def search_song(self, title: str, artist: str) -> LrclibSong | None:
+        if (title, artist) in self.known:
+            hit = self.record(self.known[title, artist])
+            # Under the wanted title: a person checked that it is this song.
+            return LrclibSong(hit["id"], title, hit["artistName"],
+                              hit["plainLyrics"] or "")
         wanted_title = title_key(title)
         queries = [{"track_name": base_title(title), "artist_name": name}
                    for name in credited_artists(artist)[:2]]

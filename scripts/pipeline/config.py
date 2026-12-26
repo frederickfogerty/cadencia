@@ -21,6 +21,7 @@ SONG_WORDS_PATH = DATA_DIR / "song-words.json"
 SONGS_PATH = DATA_DIR / "songs.json"
 FREQUENCIES_SALSA_PATH = DATA_DIR / "frequencies-salsa.json"
 CORPUS_DIR = DATA_DIR / "corpus"
+LYRIC_SOURCES_PATH = CORPUS_DIR / "lyric-sources.json"
 PLAYLISTS_GLOB = CORPUS_DIR / "playlists" / "*.json"
 LYRICS_DIR = CORPUS_DIR / "lyrics"  # gitignored — raw lyrics never enter git
 COVERAGE_REPORT_JSON = CORPUS_DIR / "coverage-report.json"

@@ -86,7 +86,8 @@ def main() -> int:
                     default="lrclib")
     args = ap.parse_args()
 
-    client = genius_client() if args.source == "genius" else lrclib.Lrclib()
+    client = genius_client() if args.source == "genius" else lrclib.Lrclib(
+        known=lrclib.load_known_records(config.LYRIC_SOURCES_PATH))
 
     playlists = corpus.load_playlists(sorted(config.ROOT.glob(
         "data/corpus/playlists/*.json")))
