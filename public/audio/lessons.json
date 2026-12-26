@@ -34,7 +34,9 @@
      "tags": [
       "jaleo"
      ],
-     "fact": "Same root as “sabor” (flavor) — the classic praise for music that feels just right."
+     "fact": "Same root as “sabor” (flavor) — the classic praise for music that feels just right.",
+     "startSeconds": 11.5,
+     "meaningSeconds": 16.75
     },
     {
      "id": "phrase-candelaaa",
@@ -45,7 +47,9 @@
       "jaleo",
       "slang"
      ],
-     "fact": "Candela means fire AND trouble (“meterse en candela”) — context decides."
+     "fact": "Candela means fire AND trouble (“meterse en candela”) — context decides.",
+     "startSeconds": 25.66,
+     "meaningSeconds": 31.11
     },
     {
      "id": "phrase-que-viva",
@@ -54,7 +58,9 @@
      "pos": "phrase",
      "tags": [
       "jaleo"
-     ]
+     ],
+     "startSeconds": 38.77,
+     "meaningSeconds": 43.81
     },
     {
      "id": "phrase-duro",
@@ -64,7 +70,9 @@
      "tags": [
       "jaleo",
       "slang"
-     ]
+     ],
+     "startSeconds": 51.51,
+     "meaningSeconds": 56.55
     },
     {
      "id": "phrase-ricooo",
@@ -74,7 +82,9 @@
      "tags": [
       "jaleo"
      ],
-     "fact": "Literally “delicious” — for smooth moves and tasty rhythms."
+     "fact": "Literally “delicious” — for smooth moves and tasty rhythms.",
+     "startSeconds": 65.27,
+     "meaningSeconds": 70.33
     },
     {
      "id": "phrase-esooo",
@@ -84,7 +94,9 @@
      "tags": [
       "jaleo"
      ],
-     "fact": "Literally just “that!” — aimed at a dancer or musician after a sharp move."
+     "fact": "Literally just “that!” — aimed at a dancer or musician after a sharp move.",
+     "startSeconds": 78.48,
+     "meaningSeconds": 83.99
     },
     {
      "id": "phrase-az-car",
@@ -94,7 +106,9 @@
      "tags": [
       "jaleo"
      ],
-     "fact": "Celia Cruz's signature shout — reportedly born when a waiter asked how she took her coffee."
+     "fact": "Celia Cruz's signature shout — reportedly born when a waiter asked how she took her coffee.",
+     "startSeconds": 92.9,
+     "meaningSeconds": 98.26
     },
     {
      "id": "phrase-dale",
@@ -104,7 +118,9 @@
      "tags": [
       "jaleo",
       "slang"
-     ]
+     ],
+     "startSeconds": 105.88,
+     "meaningSeconds": 110.92
     },
     {
      "id": "phrase-se-fue",
@@ -114,7 +130,9 @@
      "tags": [
       "jaleo"
      ],
-     "fact": "Literally “it left” — used when a break hits and the vibe explodes."
+     "fact": "Literally “it left” — used when a break hits and the vibe explodes.",
+     "startSeconds": 119.9,
+     "meaningSeconds": 124.93
     },
     {
      "id": "phrase-aguaaa",
@@ -124,7 +142,9 @@
      "tags": [
       "jaleo"
      ],
-     "fact": "Nothing to do with water — it means “that's fire, keep flowing!”, shouted when the groove is on point."
+     "fact": "Nothing to do with water — it means “that's fire, keep flowing!”, shouted when the groove is on point.",
+     "startSeconds": 132.65,
+     "meaningSeconds": 138.12
     },
     {
      "id": "phrase-ay-nema",
@@ -135,7 +155,9 @@
       "jaleo",
       "slang"
      ],
-     "fact": "“Nema” is Cuban for bro/dude."
+     "fact": "“Nema” is Cuban for bro/dude.",
+     "startSeconds": 145.82,
+     "meaningSeconds": 152.04
     },
     {
      "id": "phrase-fuego",
@@ -144,7 +166,9 @@
      "pos": "phrase",
      "tags": [
       "jaleo"
-     ]
+     ],
+     "startSeconds": 160.19,
+     "meaningSeconds": 165.2
     }
    ]
   },
@@ -165,7 +189,9 @@
      "tags": [
       "jaleo"
      ],
-     "fact": "Literally “it formed” — shouted when things kick off."
+     "fact": "Literally “it formed” — shouted when things kick off.",
+     "startSeconds": 11.5,
+     "meaningSeconds": 16.56
     },
     {
      "id": "phrase-d-nde-est-mi-gente",
@@ -175,7 +201,9 @@
      "tags": [
       "jaleo"
      ],
-     "fact": "The classic crowd call — the dance floor answers back."
+     "fact": "The classic crowd call — the dance floor answers back.",
+     "startSeconds": 24.17,
+     "meaningSeconds": 30.75
     },
     {
      "id": "phrase-mano-por-arriba",
@@ -184,7 +212,9 @@
      "pos": "phrase",
      "tags": [
       "jaleo"
-     ]
+     ],
+     "startSeconds": 38.68,
+     "meaningSeconds": 44.89
     },
     {
      "id": "phrase-echa-pa-lante",
@@ -193,7 +223,9 @@
      "pos": "phrase",
      "tags": [
       "jaleo"
-     ]
+     ],
+     "startSeconds": 52.52,
+     "meaningSeconds": 58.61
     },
     {
      "id": "phrase-pa-lante",
@@ -204,7 +236,9 @@
       "jaleo",
       "slang"
      ],
-     "fact": "Contraction of “para adelante” — Cuban Spanish swallows syllables everywhere, and jaleos prove it."
+     "fact": "Contraction of “para adelante” — Cuban Spanish swallows syllables everywhere, and jaleos prove it.",
+     "startSeconds": 66.63,
+     "meaningSeconds": 71.89
     },
     {
      "id": "phrase-a-gozar",
@@ -214,7 +248,9 @@
      "tags": [
       "jaleo"
      ],
-     "fact": "Gozar = to enjoy deeply. You'll hear “a gozaaar” stretched across whole breaks."
+     "fact": "Gozar = to enjoy deeply. You'll hear “a gozaaar” stretched across whole breaks.",
+     "startSeconds": 80.97,
+     "meaningSeconds": 86.37
     },
     {
      "id": "phrase-coro",
@@ -224,7 +260,9 @@
      "tags": [
       "structure"
      ],
-     "fact": "Singers shout it to cue the coro (chorus) — listen for it right before the hook returns."
+     "fact": "Singers shout it to cue the coro (chorus) — listen for it right before the hook returns.",
+     "startSeconds": 94.02,
+     "meaningSeconds": 99.03
     },
     {
      "id": "phrase-tumbao",
@@ -235,7 +273,9 @@
       "structure",
       "slang"
      ],
-     "fact": "The interlocking bass/conga groove — in dance it also means swagger."
+     "fact": "The interlocking bass/conga groove — in dance it also means swagger.",
+     "startSeconds": 106.61,
+     "meaningSeconds": 111.07
     },
     {
      "id": "phrase-suena",
@@ -245,7 +285,9 @@
      "tags": [
       "jaleo"
      ],
-     "fact": "Praising the band: “it sounds (great)!” — same word as the verb “to sound/play”."
+     "fact": "Praising the band: “it sounds (great)!” — same word as the verb “to sound/play”.",
+     "startSeconds": 118.72,
+     "meaningSeconds": 123.48
     },
     {
      "id": "phrase-dale-mambo",
@@ -255,7 +297,9 @@
      "tags": [
       "structure"
      ],
-     "fact": "Does NOT mean “dance mambo” — it calls in the mambo: the high-energy instrumental section of the song."
+     "fact": "Does NOT mean “dance mambo” — it calls in the mambo: the high-energy instrumental section of the song.",
+     "startSeconds": 131.13,
+     "meaningSeconds": 136.82
     },
     {
      "id": "phrase-b-ilalo",
@@ -264,7 +308,9 @@
      "pos": "phrase",
      "tags": [
       "jaleo"
-     ]
+     ],
+     "startSeconds": 145.1,
+     "meaningSeconds": 150.21
     },
     {
      "id": "phrase-bulla",
@@ -275,7 +321,9 @@
       "jaleo",
       "slang"
      ],
-     "fact": "Bulla (also spelled buya) literally means racket/noise — shouting it demands more of it."
+     "fact": "Bulla (also spelled buya) literally means racket/noise — shouting it demands more of it.",
+     "startSeconds": 157.82,
+     "meaningSeconds": 162.37
     }
    ]
   },
@@ -296,7 +344,9 @@
      "tags": [
       "structure"
      ],
-     "fact": "Invented by Los Van Van — songo changed Cuban music forever, and they're in your playlist corpus."
+     "fact": "Invented by Los Van Van — songo changed Cuban music forever, and they're in your playlist corpus.",
+     "startSeconds": 11.5,
+     "meaningSeconds": 16.57
     },
     {
      "id": "phrase-temba",
@@ -305,7 +355,9 @@
      "pos": "phrase",
      "tags": [
       "slang"
-     ]
+     ],
+     "startSeconds": 25.17,
+     "meaningSeconds": 30.19
     },
     {
      "id": "phrase-jeva",
@@ -314,7 +366,9 @@
      "pos": "phrase",
      "tags": [
       "slang"
-     ]
+     ],
+     "startSeconds": 37.91,
+     "meaningSeconds": 42.97
     },
     {
      "id": "phrase-son",
@@ -324,7 +378,9 @@
      "tags": [
       "structure"
      ],
-     "fact": "Cuban son is the grandfather of salsa — when singers shout “¡son!” they're pointing at the roots."
+     "fact": "Cuban son is the grandfather of salsa — when singers shout “¡son!” they're pointing at the roots.",
+     "startSeconds": 50.62,
+     "meaningSeconds": 55.64
     },
     {
      "id": "phrase-timba",
@@ -334,7 +390,9 @@
      "tags": [
       "structure"
      ],
-     "fact": "Cubans call their dance music “timba” — “salsa” is the pan-Latin industry term."
+     "fact": "Cubans call their dance music “timba” — “salsa” is the pan-Latin industry term.",
+     "startSeconds": 64.19,
+     "meaningSeconds": 69.13
     },
     {
      "id": "phrase-echa-le-a",
@@ -344,7 +402,9 @@
      "tags": [
       "jaleo"
      ],
-     "fact": "Literally “throw firewood on it” — the demand to raise the energy."
+     "fact": "Literally “throw firewood on it” — the demand to raise the energy.",
+     "startSeconds": 77.07,
+     "meaningSeconds": 82.6
     },
     {
      "id": "phrase-guaguanc",
@@ -354,7 +414,9 @@
      "tags": [
       "structure"
      ],
-     "fact": "A rumba style — when you hear it called, the song is dipping into rumba territory."
+     "fact": "A rumba style — when you hear it called, the song is dipping into rumba territory.",
+     "startSeconds": 91.93,
+     "meaningSeconds": 97.2
     },
     {
      "id": "phrase-asere",
@@ -364,7 +426,9 @@
      "tags": [
       "slang"
      ],
-     "fact": "From the Afro-Cuban Abakuá fraternity — now the all-purpose Cuban greeting between friends."
+     "fact": "From the Afro-Cuban Abakuá fraternity — now the all-purpose Cuban greeting between friends.",
+     "startSeconds": 106.01,
+     "meaningSeconds": 110.79
     },
     {
      "id": "phrase-montuno",
@@ -374,7 +438,9 @@
      "tags": [
       "structure"
      ],
-     "fact": "The call-and-response section where the singer improvises over the chorus — the heart of salsa."
+     "fact": "The call-and-response section where the singer improvises over the chorus — the heart of salsa.",
+     "startSeconds": 118.87,
+     "meaningSeconds": 123.94
     },
     {
      "id": "phrase-qu-bol",
@@ -384,7 +450,9 @@
      "tags": [
       "slang"
      ],
-     "fact": "“Bolá” isn't even a word — THE Cuban greeting, untranslatable and everywhere."
+     "fact": "“Bolá” isn't even a word — THE Cuban greeting, untranslatable and everywhere.",
+     "startSeconds": 132.1,
+     "meaningSeconds": 137.73
     },
     {
      "id": "phrase-dale-tromb-n",
@@ -394,7 +462,9 @@
      "tags": [
       "structure"
      ],
-     "fact": "Soloist calls — swap in any instrument (¡Dale piano!, ¡Dale conga!) to hand them the spotlight."
+     "fact": "Soloist calls — swap in any instrument (¡Dale piano!, ¡Dale conga!) to hand them the spotlight.",
+     "startSeconds": 145.35,
+     "meaningSeconds": 151.18
     },
     {
      "id": "phrase-clave",
@@ -404,7 +474,9 @@
      "tags": [
       "structure"
      ],
-     "fact": "The 2-3 or 3-2 pattern everything is built on. Dancers say “con clave” = on the beat that matters."
+     "fact": "The 2-3 or 3-2 pattern everything is built on. Dancers say “con clave” = on the beat that matters.",
+     "startSeconds": 159.28,
+     "meaningSeconds": 164.29
     }
    ]
   }

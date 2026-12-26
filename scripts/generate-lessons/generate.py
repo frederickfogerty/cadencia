@@ -162,7 +162,10 @@ async def run(args) -> int:
             (opening["text"], opening["voice"], opening["rate"])]
 
     intros = {lid: intro_seconds(segs) for lid, segs in finalized.items()}
-    doc = manifest_mod.build_manifest(course, durations, intros)
+    doc = manifest_mod.build_manifest(
+        course, durations, intros,
+        {lid: lesson_script.entry_times(segs, durations_by_key)
+         for lid, segs in finalized.items()})
     manifest_mod.write_manifest(doc, config.LESSONS_MANIFEST_PATH)
     total_min = sum(durations.values()) / 60
     print(f"\nwrote {config.LESSONS_OUT_DIR}/lesson-*.mp3 and "

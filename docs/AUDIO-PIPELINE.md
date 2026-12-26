@@ -46,7 +46,10 @@ the clips it needs into one MP3 (`src/lib/song-audio.ts`,
 apply to both kinds. The lesson ends by sending the learner to the song.
 
 In a manifest `introSeconds` is where the first word starts, which is where
-"Skip introduction" goes.
+"Skip introduction" goes. Each entry has `startSeconds` and `meaningSeconds`,
+where its Spanish and its English start; the player uses them to show the word
+and to go back to its beginning. Song lessons compute the same times on the
+device (`src/lib/song-lesson.ts`).
 
 ## Timing rules
 

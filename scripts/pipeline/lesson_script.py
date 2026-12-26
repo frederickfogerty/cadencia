@@ -120,6 +120,20 @@ def script_duration_seconds(segments: list[dict],
     return total
 
 
+def entry_times(segments: list[dict],
+                clip_durations: dict[tuple[str, str, str], float],
+                ) -> list[tuple[float, float]]:
+    """Where each entry's Spanish and English clips begin, in lesson order."""
+    now = config.LEAD_IN_S
+    starts: dict[str, list[float]] = {"es": [], "en": []}
+    for seg in segments:
+        if seg["type"] in starts:
+            starts[seg["type"]].append(now)
+        now += (seg["seconds"] if seg["type"] == "pause" else
+                clip_durations[(seg["text"], seg["voice"], seg["rate"])])
+    return list(zip(starts["es"], starts["en"], strict=True))
+
+
 def clip_keys(segments: list[dict]) -> list[ClipKey]:
     seen: dict[str, ClipKey] = {}
     for seg in segments:

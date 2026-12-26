@@ -23,7 +23,9 @@ Schema (consumed by src/ per docs/AUDIO-PIPELINE.md):
       "audioPath": "/audio/lessons/lesson-01.mp3",
       "entries": [                        // playback + reveal-chip order
         {"id": "...", "es": "...", "en": "...", "pos": "...",
-         "tags": [...], "fact": "..."}   // tags/fact optional
+         "tags": [...], "fact": "...",    // tags/fact optional
+         "startSeconds": 11.5,            // where its Spanish begins
+         "meaningSeconds": 16.8}          // where its English begins
       ]
     }
   ]
@@ -39,7 +41,8 @@ MANIFEST_VERSION = 1
 
 
 def build_manifest(course, lesson_durations: dict[str, float],
-                   intro_seconds: dict[str, float]) -> dict:
+                   intro_seconds: dict[str, float],
+                   entry_times: dict[str, list[tuple[float, float]]]) -> dict:
     lessons = []
     for spec in course.lessons:
         lessons.append({
@@ -50,7 +53,11 @@ def build_manifest(course, lesson_durations: dict[str, float],
             "durationSeconds": round(lesson_durations[spec.id], 2),
             "introSeconds": round(intro_seconds[spec.id], 2),
             "audioPath": f"/audio/lessons/{spec.id}.mp3",
-            "entries": [e.public() for e in spec.entries],
+            "entries": [
+                {**e.public(), "startSeconds": round(es, 2),
+                 "meaningSeconds": round(en, 2)}
+                for e, (es, en) in zip(spec.entries, entry_times[spec.id],
+                                       strict=True)],
         })
     return {
         "version": MANIFEST_VERSION,
@@ -101,7 +108,8 @@ def validate_manifest(doc: dict) -> list[str]:
             errors.append(f"{lid}: entries must be non-empty")
             continue
         for e in entries:
-            if not all(k in e for k in ("id", "es", "en", "pos")):
+            if not all(k in e for k in ("id", "es", "en", "pos",
+                                        "startSeconds", "meaningSeconds")):
                 errors.append(f"{lid}: entry missing required keys: {e}")
     if course.get("totalLessons") != len(lessons):
         errors.append("course.totalLessons does not match lessons length")

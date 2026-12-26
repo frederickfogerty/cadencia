@@ -24,7 +24,9 @@ def manifest_doc():
     course = course_mod.build_course(phrases, words)
     durations = {l.id: 321.5 for l in course.lessons}
     intros = {l.id: 11.5 for l in course.lessons}
-    return m.build_manifest(course, durations, intros), course
+    times = {l.id: [(11.5 + 14 * i, 17.0 + 14 * i)
+                    for i in range(len(l.entries))] for l in course.lessons}
+    return m.build_manifest(course, durations, intros, times), course
 
 
 def test_manifest_shape_and_course_order(manifest_doc):
@@ -40,6 +42,8 @@ def test_manifest_shape_and_course_order(manifest_doc):
     assert first["audioPath"] == "/audio/lessons/lesson-01.mp3"
     assert first["durationSeconds"] == 321.5
     assert first["introSeconds"] == 11.5
+    assert first["entries"][1]["startSeconds"] == 25.5
+    assert first["entries"][1]["meaningSeconds"] == 31.0
     assert m.validate_manifest(doc) == []
 
 

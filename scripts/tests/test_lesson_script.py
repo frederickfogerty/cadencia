@@ -141,3 +141,17 @@ def test_script_duration_sums_everything(monkeypatch):
                 + config.REPEAT_PAUSE_S + ls.recall_seconds(1.0)
                 + 1.0 + 2 * 0.5)  # ES clip + instruction & EN clips at 0.5s
     assert total == pytest.approx(expected)
+
+
+def test_entry_times_point_at_the_clips(monkeypatch):
+    monkeypatch.setattr(config, "WILDCARD_PROBABILITY", 0.0)
+    raw = ls.build_segments(make_entries(2), random.Random(5))
+    durations = {(s["text"], s["voice"], s["rate"]):
+                 1.0 if s["type"] == "es" else 0.5
+                 for s in raw if s["type"] != "pause"}
+    times = ls.entry_times(ls.finalize_timings(raw, durations), durations)
+    first = config.LEAD_IN_S + 0.5
+    meaning = 1.0 + ls.recall_seconds(1.0)
+    step = meaning + 0.5 + config.REPEAT_PAUSE_S
+    assert times == [pytest.approx((first, first + meaning)),
+                     pytest.approx((first + step, first + step + meaning))]
