@@ -112,7 +112,7 @@ try {
     const base = path.join(out, post.day);
     await writeFile(`${base}-story-1.jpg`, await shot("story", post, 1));
     await writeFile(`${base}-story-2.jpg`, await shot("story", post, 2));
-    await writeFile(`${base}-cover.jpg`, await shot("reel", post, 1.2));
+    await writeFile(`${base}-cover.jpg`, await shot("cover", post));
 
     const wav = `${base}.f32`;
     await writeFile(wav, soundtrack(post));
