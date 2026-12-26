@@ -6,7 +6,7 @@ import {
   Headphones,
   Pause,
   Play,
-  Rewind,
+  SkipBack,
   SpeakerHigh,
   Warning,
   WarningCircle,
@@ -20,7 +20,6 @@ import type { LessonPlayerController } from "@/hooks/use-lesson-player";
 import {
   formatClock,
   PLAYER_STATUS_LABEL,
-  SKIP_BACK_SECONDS,
   type PlayerStateName,
 } from "@/lib/player-state";
 import { RHYTHMS, type Rhythm } from "@/lib/rhythm";
@@ -46,17 +45,19 @@ interface TransportCardProps {
   controller: LessonPlayerController;
   /** The lesson's rhythm; it is the artwork around the control. */
   rhythm?: Rhythm;
+  /** What the lesson teaches, for the control that goes back to its start. */
+  noun?: "word" | "phrase";
 }
 
 /**
  * The eyes-free transport: the lesson's rhythm necklace with ONE primary
  * control at its centre and the ways back below it. The track around it is the
- * position, and while audio plays a pulse runs through the beads. During
- * playback this is the ONLY thing the page shows - no entry text is visible (docs/PLAN.md P2).
+ * position, and while audio plays a pulse runs through the beads.
  */
 export function TransportCard({
   controller,
   rhythm = RHYTHMS[0]!,
+  noun = "word",
 }: TransportCardProps) {
   const {
     state,
@@ -197,10 +198,12 @@ export function TransportCard({
             variant="outline"
             onClick={skipBack}
             disabled={!canGoBack}
-            aria-label={`Back ${SKIP_BACK_SECONDS} seconds`}
           >
-            <Rewind weight="bold" aria-hidden />
-            {SKIP_BACK_SECONDS} sec
+            <SkipBack weight="bold" aria-hidden />
+            {/* The smallest phones have room for one word here. */}
+            <span>
+              Replay<span className="max-[374px]:sr-only"> {noun}</span>
+            </span>
           </Button>
           <Button variant="outline" onClick={restart} disabled={!canGoBack}>
             <ArrowCounterClockwise weight="bold" aria-hidden />

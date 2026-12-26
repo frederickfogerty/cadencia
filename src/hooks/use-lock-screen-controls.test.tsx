@@ -76,7 +76,7 @@ describe("useLockScreenControls", () => {
 
     handlers.pause?.();
     handlers.play?.();
-    handlers.seekbackward?.();
+    handlers.previoustrack?.();
     expect(controls.pause).toHaveBeenCalledTimes(1);
     expect(controls.play).toHaveBeenCalledTimes(1);
     expect(controls.skipBack).toHaveBeenCalledTimes(1);
@@ -100,7 +100,7 @@ describe("useLockScreenControls", () => {
   it("keeps the other buttons when a browser rejects one action", () => {
     const set = session.setActionHandler;
     session.setActionHandler = (action, handler) => {
-      if (action === "seekbackward") throw new TypeError("unsupported");
+      if (action === "previoustrack") throw new TypeError("unsupported");
       set(action, handler);
     };
     render("playing");

@@ -16,7 +16,7 @@ import {
 
 type PersistedSettings = Pick<
   SettingsState,
-  "remindersEnabled" | "reminderTime" | "skipIntroduction"
+  "remindersEnabled" | "reminderTime" | "skipIntroduction" | "showWords"
 >;
 
 function createRecordingStorage<T>() {
@@ -50,16 +50,18 @@ describe("settings store", () => {
     expect(store.getState().reminderTime).toBe("19:00");
   });
 
-  it("persists exactly the reminder choices and the introduction choice", () => {
+  it("persists exactly the reminder and playback choices", () => {
     const rec = createRecordingStorage<PersistedSettings>();
     const store = createSettingsStoreForTest(rec.storage);
     store.getState().setRemindersEnabled(true);
     store.getState().setReminderTime("08:30");
     store.getState().setSkipIntroduction(true);
+    store.getState().setShowWords(true);
     expect(rec.persistedState()).toEqual({
       remindersEnabled: true,
       reminderTime: "08:30",
       skipIntroduction: true,
+      showWords: true,
     });
   });
 
@@ -85,7 +87,8 @@ describe("settings store", () => {
     const store = createSettingsStoreForTest(rec.storage);
     expect(store.getState().remindersEnabled).toBe(true);
     expect(store.getState().reminderTime).toBe("21:15");
-    // Saved before the setting existed.
+    // Saved before these settings existed.
     expect(store.getState().skipIntroduction).toBe(false);
+    expect(store.getState().showWords).toBe(false);
   });
 });

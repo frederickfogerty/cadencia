@@ -17,7 +17,7 @@ import {
  * pending. The store itself never flips the toggle - only the UI after a
  * confirmed sync outcome does.
  *
- * Also persisted: `skipIntroduction`, default false.
+ * Also persisted: `skipIntroduction` and `showWords`, default false.
  *
  * Persist key "cadencia:settings", version 2 (v1 carried a single
  * `reminderTime: string | null` from the P3 stub, which no UI ever wrote).
@@ -33,14 +33,17 @@ export interface SettingsState {
   reminderTime: string;
   /** Start every lesson at its first word, without the spoken instructions. */
   skipIntroduction: boolean;
+  /** Show the word being taught while a lesson plays. */
+  showWords: boolean;
   setRemindersEnabled: (enabled: boolean) => void;
   setReminderTime: (time: string) => void;
   setSkipIntroduction: (skip: boolean) => void;
+  setShowWords: (show: boolean) => void;
 }
 
 type PersistedSettings = Pick<
   SettingsState,
-  "remindersEnabled" | "reminderTime" | "skipIntroduction"
+  "remindersEnabled" | "reminderTime" | "skipIntroduction" | "showWords"
 >;
 
 type SettingsStore = ReturnType<typeof buildSettingsStore>;
@@ -52,9 +55,11 @@ function buildSettingsStore(storage?: PersistStorage<PersistedSettings>) {
         remindersEnabled: false,
         reminderTime: DEFAULT_REMINDER_TIME,
         skipIntroduction: false,
+        showWords: false,
         setRemindersEnabled: (remindersEnabled) => set({ remindersEnabled }),
         setReminderTime: (reminderTime) => set({ reminderTime }),
         setSkipIntroduction: (skipIntroduction) => set({ skipIntroduction }),
+        setShowWords: (showWords) => set({ showWords }),
       }),
       {
         name: "cadencia:settings",
@@ -68,6 +73,7 @@ function buildSettingsStore(storage?: PersistStorage<PersistedSettings>) {
             return {
               remindersEnabled: false,
               skipIntroduction: false,
+              showWords: false,
               reminderTime:
                 typeof old.reminderTime === "string"
                   ? old.reminderTime
@@ -87,6 +93,7 @@ function buildSettingsStore(storage?: PersistStorage<PersistedSettings>) {
           remindersEnabled: state.remindersEnabled,
           reminderTime: state.reminderTime,
           skipIntroduction: state.skipIntroduction,
+          showWords: state.showWords,
         }),
       },
     ),

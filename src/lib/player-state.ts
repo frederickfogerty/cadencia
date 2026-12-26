@@ -44,7 +44,7 @@ export const STALL_TIMEOUT_MS = 5000;
 /** How often the player persists the resume pointer position while playing. */
 export const POSITION_SAVE_INTERVAL_MS = 5000;
 
-/** How far the player's back control jumps. */
+/** How far the player's back control jumps where no word has begun. */
 export const SKIP_BACK_SECONDS = 10;
 
 export type PlayerStateName =

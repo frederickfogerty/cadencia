@@ -18,7 +18,8 @@ understanding Spanish songs — starting with **Cuban salsa**.
   a TTS engine and shipped as static assets committed to the repo (see
   [adr/0004](adr/0004-audio-in-repo.md)).
 - **Eyes-free by design**: during playback the screen shows only transport
-  controls (play/pause, progress) — pure ear training, nothing to read.
+  controls (play/pause, progress) — pure ear training, nothing to read. A
+  learner who wants to read along can turn on "Show words".
   Entries are revealed at lesson end, which doubles as the grading surface:
   tap the chips you missed. Progress (per-entry `lastSeen`/`dueAt`/
   `missedCount`, lesson completion) lives in localStorage.

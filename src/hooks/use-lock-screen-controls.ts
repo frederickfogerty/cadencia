@@ -12,8 +12,8 @@ const ACTIVE_STATES: ReadonlySet<PlayerStateName> = new Set([
 
 /**
  * Shows the lesson on the lock screen and in the system media controls, and
- * connects their buttons to the player: play, pause and back 10 seconds, the
- * same choices as on the page. There is no skip forward and no seek bar
+ * connects their buttons to the player: play, pause and back to the start of
+ * the word, the same choices as on the page. There is no skip forward and no seek bar
  * handler, because a lesson is meant to be heard straight through.
  */
 export function useLockScreenControls({

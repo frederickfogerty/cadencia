@@ -17,6 +17,10 @@ export interface LessonEntry {
   en: string;
   pos: string;
   tags: string[];
+  /** Where the Spanish begins in the lesson audio. */
+  startSeconds: number;
+  /** Where the English begins, after the pause for recalling it. */
+  meaningSeconds: number;
   /** Optional salsa culture fun-fact shown by the rotating banner. */
   fact?: string;
 }
@@ -30,6 +34,8 @@ export interface Lesson {
   durationSeconds: number;
   /** Where the spoken introduction ends and the first word begins. */
   introSeconds: number;
+  /** Where the last word is over, when the lesson goes on after it. */
+  outroStartSeconds?: number;
   /** Absolute web path of the pre-generated MP3. */
   audioPath: string;
   entries: LessonEntry[];

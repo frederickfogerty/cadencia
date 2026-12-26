@@ -16,7 +16,10 @@ export interface MediaControlsInfo {
   artist: string;
   play: () => void;
   pause: () => void;
-  /** Back 10 seconds. Not offered on Android, whose button shows "30". */
+  /**
+   * Back to the start of the word. Shown as "previous track", because the
+   * rewind button of a phone promises a number of seconds.
+   */
   skipBack?: () => void;
 }
 
@@ -41,7 +44,7 @@ const browserControls: MediaControls = {
     });
     setBrowserHandler("play", play);
     setBrowserHandler("pause", pause);
-    setBrowserHandler("seekbackward", skipBack ?? null);
+    setBrowserHandler("previoustrack", skipBack ?? null);
   },
   setPlaying: (playing) => {
     if (!("mediaSession" in navigator)) return;
@@ -53,7 +56,7 @@ const browserControls: MediaControls = {
     navigator.mediaSession.playbackState = "none";
     setBrowserHandler("play", null);
     setBrowserHandler("pause", null);
-    setBrowserHandler("seekbackward", null);
+    setBrowserHandler("previoustrack", null);
   },
 };
 
@@ -83,10 +86,13 @@ function onAndroid(call: (plugin: MediaSessionPlugin) => Promise<unknown>): void
 }
 
 const androidControls: MediaControls = {
-  show: ({ title, artist, play, pause }) => {
+  show: ({ title, artist, play, pause, skipBack }) => {
     onAndroid((plugin) => plugin.setMetadata({ title, artist, album: ALBUM }));
     onAndroid((plugin) => plugin.setActionHandler({ action: "play" }, play));
     onAndroid((plugin) => plugin.setActionHandler({ action: "pause" }, pause));
+    onAndroid((plugin) =>
+      plugin.setActionHandler({ action: "previoustrack" }, skipBack ?? null),
+    );
   },
   setPlaying: (playing) =>
     onAndroid((plugin) =>
@@ -96,6 +102,9 @@ const androidControls: MediaControls = {
     onAndroid((plugin) => plugin.setPlaybackState({ playbackState: "none" }));
     onAndroid((plugin) => plugin.setActionHandler({ action: "play" }, null));
     onAndroid((plugin) => plugin.setActionHandler({ action: "pause" }, null));
+    onAndroid((plugin) =>
+      plugin.setActionHandler({ action: "previoustrack" }, null),
+    );
   },
 };
 

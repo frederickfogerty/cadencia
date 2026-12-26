@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
+import { backTarget } from "@/lib/current-word";
 import {
   COMPLETION_EPSILON_SECONDS,
   PLAYER_ANNOUNCEMENT,
   POSITION_SAVE_INTERVAL_MS,
-  SKIP_BACK_SECONDS,
   STALL_TIMEOUT_MS,
   isNearEnd,
   transitionPlayer,
@@ -49,7 +49,7 @@ export interface LessonPlayerController {
   pause: () => void;
   /** Reload the source and seek back to the last good position. */
   reload: () => void;
-  /** Jump back SKIP_BACK_SECONDS; playing stays playing, paused stays paused. */
+  /** Back to the start of the word (see backTarget); playing stays playing, paused stays paused. */
   skipBack: () => void;
   /** Go back to the start of the lesson and play from there. */
   restart: () => void;
@@ -65,6 +65,8 @@ interface UseLessonPlayerOptions {
   audioPath: string;
   /** Where the first word begins (manifest introSeconds). */
   introSeconds: number;
+  /** Where each word begins, in order; keep the array stable. */
+  wordStarts: readonly number[];
 }
 
 const TICK_MS = 1000;
@@ -93,6 +95,7 @@ export function useLessonPlayer({
   lessonId,
   audioPath,
   introSeconds,
+  wordStarts,
 }: UseLessonPlayerOptions): LessonPlayerController {
   const [state, setState] = useState<PlayerStateName>("loading");
   const [currentTime, setCurrentTime] = useState(Number.NaN);
@@ -178,12 +181,12 @@ export function useLessonPlayer({
     if (!audio) return;
     // During a source switch the element reads 0 and the position is pending.
     const pending = pendingSeekRef.current;
-    const target = Math.max(0, (pending || audio.currentTime) - SKIP_BACK_SECONDS);
+    const target = backTarget(wordStarts, pending || audio.currentTime);
     if (pending > 0) pendingSeekRef.current = target;
     else audio.currentTime = target;
     setCurrentTime(target);
     useResumeStore.getState().savePosition(lessonId, target);
-  }, [audio, lessonId]);
+  }, [audio, lessonId, wordStarts]);
 
   const playFrom = useCallback(
     (positionSeconds: number) => {

@@ -32,6 +32,7 @@ function Harness({
     lessonId,
     audioPath,
     introSeconds: INTRO,
+    wordStarts: WORD_STARTS,
   });
   return null;
 }
@@ -46,6 +47,7 @@ const LESSON_ID = "lesson-01";
 const AUDIO_PATH = "/audio/lessons/lesson-01.mp3";
 const DURATION = 300;
 const INTRO = 11.5;
+const WORD_STARTS = Array.from({ length: 20 }, (_, i) => 12 + i * 8);
 
 let mounted: Mounted | null = null;
 
@@ -361,17 +363,17 @@ describe("useLessonPlayer: skip back", () => {
     React.act(() => fakeAudio.dispatch("timeupdate"));
   }
 
-  it("jumps 10 seconds back and keeps playing", () => {
+  it("goes to the start of the word and keeps playing", () => {
     mount();
-    playTo(60);
+    playTo(58);
     skipBack();
-    expect(fakeAudio.currentTime).toBe(50);
-    expect(controller.currentTime).toBe(50);
+    expect(fakeAudio.currentTime).toBe(52);
+    expect(controller.currentTime).toBe(52);
     expect(controller.state).toBe("playing");
-    expect(savePositionSpy()).toHaveBeenLastCalledWith(LESSON_ID, 50);
+    expect(savePositionSpy()).toHaveBeenLastCalledWith(LESSON_ID, 52);
   });
 
-  it("stops at the start and stays paused when paused", () => {
+  it("stops at the start of the introduction and stays paused when paused", () => {
     mount();
     playTo(4);
     pause();
@@ -498,7 +500,7 @@ describe("useLessonPlayer: device copy and network never mix", () => {
     fail();
     React.act(() => controller.skipBack());
     load();
-    expect(fakeAudio.currentTime).toBe(110);
+    expect(fakeAudio.currentTime).toBe(116);
   });
 
   it("stays paused when the source breaks while paused", () => {

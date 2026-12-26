@@ -47,7 +47,8 @@ describe("mediaControls on Android", () => {
     expect(plugin.calls).toEqual(["show Jaleos", "playing"]);
     plugin.handlers.pause?.();
     expect(info.pause).toHaveBeenCalledTimes(1);
-    expect(plugin.handlers).not.toHaveProperty("seekbackward");
+    plugin.handlers.previoustrack?.();
+    expect(info.skipBack).toHaveBeenCalledTimes(1);
   });
 
   it("stops the background service when cleared", async () => {
@@ -57,7 +58,11 @@ describe("mediaControls on Android", () => {
     await settled();
 
     expect(plugin.calls.at(-1)).toBe("none");
-    expect(plugin.handlers).toEqual({ play: null, pause: null });
+    expect(plugin.handlers).toEqual({
+      play: null,
+      pause: null,
+      previoustrack: null,
+    });
   });
 
   it("still starts the service when another call fails", async () => {

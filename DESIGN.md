@@ -120,8 +120,10 @@ All come from shadcn/ui in `src/components/ui`, restyled through tokens.
 - **Track list:** the whole course as rows between lines, not as cards. The
   favourite songs and the song picker use the same rows.
 - **Player:** the rhythm with one control at its centre and two ways
-  back below it: ten seconds, or "Start again". While audio plays,
+  back below it: "Replay word", or "Start again". While audio plays,
   everything else fades out but keeps its space, so the control never moves.
+  "Show words" puts the word being taught where the title was: the Spanish at
+  once, the English only after it is said. It is off until asked for.
 - **Phrase card:** paper with an empty circle, or ink with a cross once marked.
 
 ## Layout

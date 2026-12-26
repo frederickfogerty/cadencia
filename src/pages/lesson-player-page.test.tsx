@@ -37,8 +37,8 @@ const fixtures = vi.hoisted(() => ({
         introSeconds: 11.5,
         audioPath: "/audio/lessons/lesson-01.mp3",
         entries: [
-          { id: "e1", es: "la clave", en: "the key", pos: "noun" as const, tags: [] },
-          { id: "e2", es: "el son", en: "the sound", pos: "noun" as const, tags: [] },
+          { id: "e1", es: "la clave", en: "the key", pos: "noun" as const, tags: [], startSeconds: 11.5, meaningSeconds: 17 },
+          { id: "e2", es: "el son", en: "the sound", pos: "noun" as const, tags: [], startSeconds: 26, meaningSeconds: 31 },
         ],
       },
     ],
@@ -302,5 +302,33 @@ describe("LessonPlayerPage start again", () => {
     expect(progressHarness.commitGrading).toHaveBeenCalledWith(
       expect.objectContaining({ missedEntryIds: [] }),
     );
+  });
+});
+
+describe("LessonPlayerPage show words", () => {
+  const playAt = (seconds: number) => {
+    fakeAudio.element.currentTime = seconds;
+    fire("timeupdate");
+  };
+
+  it("writes the word being said only when asked to", () => {
+    renderPage();
+    fakeAudio.element.duration = DURATION;
+    fire("loadedmetadata");
+    click(buttonByLabel("Play"));
+    playAt(12);
+    expect(page().textContent).not.toContain("la clave");
+
+    click(buttonByText("Show words"));
+    expect(page().textContent).toContain("la clave");
+    playAt(27);
+    expect(page().textContent).not.toContain("la clave");
+    expect(page().textContent).toContain("el son");
+
+    click(buttonByLabel("Pause"));
+    expect(page().textContent).toContain("el son");
+
+    click(buttonByText("Hide words"));
+    expect(page().textContent).not.toContain("el son");
   });
 });

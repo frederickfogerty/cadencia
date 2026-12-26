@@ -113,24 +113,17 @@ export function recallSeconds(timing: LessonTiming, esSeconds: number): number {
   );
 }
 
-function lessonSeconds(
-  timing: LessonTiming,
-  song: Song,
-  words: readonly SongWord[],
-): number {
-  return words.reduce(
-    (total, word) =>
-      total +
-      word.esSeconds +
-      recallSeconds(timing, word.esSeconds) +
-      word.enSeconds +
-      timing.repeatSeconds,
-    timing.leadInSeconds +
-      timing.instructionSeconds +
-      timing.outroSeconds +
-      song.titleSeconds +
-      timing.tailSeconds,
-  );
+/** Each word with its place in the audio, and where the last one is over. */
+function placeWords(timing: LessonTiming, words: readonly SongWord[]) {
+  let now = timing.leadInSeconds + timing.instructionSeconds;
+  const entries = words.map(({ id, es, en, esSeconds, enSeconds }) => {
+    const startSeconds = now;
+    const meaningSeconds =
+      startSeconds + esSeconds + recallSeconds(timing, esSeconds);
+    now = meaningSeconds + enSeconds + timing.repeatSeconds;
+    return { id, es, en, pos: "word", tags: [], startSeconds, meaningSeconds };
+  });
+  return { entries, endSeconds: now };
 }
 
 /**
@@ -146,21 +139,19 @@ export function songLesson(
   const byId = new Map(catalog.words.map((word) => [word.id, word]));
   const words = plan.wordIds.flatMap((id) => byId.get(id) ?? []);
   if (!song || words.length < plan.wordIds.length) return null;
+  const { timing } = catalog;
+  const { entries, endSeconds } = placeWords(timing, words);
   return {
     id: songLessonId(plan.number),
     index: plan.number,
     kind: "words",
     title: song.title,
-    durationSeconds: lessonSeconds(catalog.timing, song, words),
-    introSeconds: catalog.timing.leadInSeconds + catalog.timing.instructionSeconds,
+    durationSeconds:
+      endSeconds + timing.outroSeconds + song.titleSeconds + timing.tailSeconds,
+    introSeconds: timing.leadInSeconds + timing.instructionSeconds,
+    outroStartSeconds: endSeconds,
     song,
     audioPath: "",
-    entries: words.map(({ id, es, en }) => ({
-      id,
-      es,
-      en,
-      pos: "word",
-      tags: [],
-    })),
+    entries,
   };
 }

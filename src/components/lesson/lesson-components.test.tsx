@@ -56,8 +56,8 @@ const lesson: Lesson = {
   introSeconds: 11.5,
   audioPath: "/audio/lessons/lesson-01.mp3",
   entries: [
-    { id: "a", es: "¡Sabroso!", en: "Tasty!", pos: "phrase", tags: [] },
-    { id: "b", es: "¡Dale!", en: "Go for it!", pos: "phrase", tags: [] },
+    { id: "a", es: "¡Sabroso!", en: "Tasty!", pos: "phrase", tags: [], startSeconds: 11.5, meaningSeconds: 17 },
+    { id: "b", es: "¡Dale!", en: "Go for it!", pos: "phrase", tags: [], startSeconds: 26, meaningSeconds: 31 },
   ],
 };
 
@@ -76,7 +76,7 @@ describe("TransportCard render surface", () => {
     const html = renderToString(<TransportCard controller={controller("playing")} />);
     expect(html).toContain('aria-label="Pause"');
     expect(html).toContain("Playing");
-    expect(html).toContain('aria-label="Back 10 seconds"');
+    expect(html.replace(/<[^>]*>/g, "")).toContain("Replay word");
     expect(html).toContain("Start again");
     // No entry text may leak into the eyes-free view.
     expect(html).not.toContain("Sabroso");

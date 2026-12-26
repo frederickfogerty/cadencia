@@ -127,6 +127,21 @@ describe("songLesson", () => {
     expect(lesson.durationSeconds).toBeCloseTo(40.5);
   });
 
+  it("knows where each word is in the audio", () => {
+    const { entries, outroStartSeconds } = songLesson(c, {
+      number: 1,
+      songId: "a",
+      wordIds: ["y", "x"],
+    })!;
+    expect(
+      entries.map((e) => [e.startSeconds, e.meaningSeconds]),
+    ).toEqual([
+      [10.5, 15],
+      [22, 26.5],
+    ]);
+    expect(outroStartSeconds).toBeCloseTo(33.5);
+  });
+
   it("is null when the song or a word left the catalog", () => {
     const plan = { number: 1, songId: "a", wordIds: ["x"] };
     expect(songLesson(c, { ...plan, wordIds: ["x", "gone"] })).toBeNull();
