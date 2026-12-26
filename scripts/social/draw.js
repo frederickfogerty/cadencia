@@ -229,7 +229,7 @@ window.slide = (posts, index) => {
   ctx.fillStyle = sleeve.bg;
   ctx.fillRect(0, 0, 1080, 1350);
   if (index === 0) {
-    rhythm(posts[0].hits, sleeve, 760, 1130, 430);
+    rhythm(posts[0].hits, sleeve, 780, 1190, 430);
     wordmark(sleeve, 84);
     ctx.font = "168px Shrikhand";
     ctx.fillStyle = sleeve.text;
